@@ -11,9 +11,11 @@ export const MAPS = [
   {name:'雷暴走廊',color:'#59467e',rule:'横向气流 · 注意修正航向',wind:.45,elite:.3,supply:780},
   {name:'珊瑚海岸',color:'#246c6a',rule:'密集补给 · 高速低空战',wind:0,elite:.15,supply:480},
   {name:'赤曜熔谷',color:'#773b48',rule:'精英机群 · 更强守卫',wind:-.35,elite:.5,supply:720},
+  {name:'冰环峡湾',color:'#3983ab',rule:'拾取时晶 · 减缓弹幕',wind:.2,elite:.24,supply:450,relic:'time' as const},
+  {name:'磁暴群岛',color:'#65578f',rule:'拾取磁环 · 牵引补给',wind:-.22,elite:.3,supply:420,relic:'magnet' as const},
 ];
 export const MISSIONS=MAPS.flatMap((map,m)=>['前哨','截击','守卫'].map((part,i)=>({name:map.name+' · '+part,description:map.rule,map:m,rank:i,color:map.color})));
-export type Supply = "weapon" | "shield" | "health";
+export type Supply = "weapon" | "shield" | "health" | "time" | "magnet";
 export const DIFFICULTIES = {
   easy: {
     label: "简单",
@@ -121,6 +123,9 @@ export class Game {
   }
   spawnTimer = 0;
   supplyTimer = 0;
+  relicNext=true;
+  timeLeft=0;
+  magnetLeft=0;
   spawnInterval: number;
   private events: GameEvent[] = [];
   private rng: () => number;
@@ -146,6 +151,7 @@ export class Game {
   }
   nextStage() {
     if (this.phase !== "cleared") return;
+    if (this.mission === MISSIONS.length-1) return;
     this.stage++;
     if(this.mission>=0)this.mission=Math.min(MISSIONS.length-1,this.mission+1);
     this.stageKills = 0;
@@ -157,6 +163,10 @@ export class Game {
       this.spawnInterval = Math.max(30, this.spawnInterval - 6);
     }
     this.spawnTimer = 0;
+    if(this.map.relic){
+      this.powerUps=[];this.supplyTimer=0;this.relicNext=true;
+      this.timeLeft=this.magnetLeft=0;
+    }
     this.bullets = [];
     this.enemyBullets = [];
     this.enemies = [];
@@ -281,6 +291,8 @@ export class Game {
     const p = this.player;
     if (kind === "weapon") p.weapon = Math.min(5, p.weapon + 1);
     else if (kind === "shield") p.shield = true;
+    else if (kind === "time") this.timeLeft = 360;
+    else if (kind === "magnet") this.magnetLeft = 720;
     else p.lives = Math.min(p.maxLives, p.lives + 1);
     this.emit("supply");
   }
@@ -367,7 +379,10 @@ export class Game {
       this.spawnTimer = 0;
     }
     if (++this.supplyTimer >= (this.mission>=0?this.map.supply:900)) {
-      this.spawnSupply();
+      if(this.mission>=0 && this.map.relic){
+        this.spawnSupply(this.relicNext?this.map.relic:undefined);
+        this.relicNext=!this.relicNext;
+      }else this.spawnSupply();
       this.supplyTimer = 0;
     }
     if (
@@ -397,11 +412,21 @@ export class Game {
       }
       if (--boss.cooldown <= 0 && boss.y >= 100) this.enemyFire(boss);
     }
-    for (const bullet of [...this.bullets, ...this.enemyBullets]) {
+    for (const bullet of this.bullets) {
       bullet.x += bullet.vx;
       bullet.y += bullet.vy;
     }
-    for (const supply of this.powerUps) supply.y += 2;
+    const flow=this.timeLeft>0?.5:1;
+    for(const b of this.enemyBullets){b.x+=b.vx*flow;b.y+=b.vy*flow;}
+    for (const supply of this.powerUps){
+      supply.y+=2;
+      if(this.magnetLeft>0){
+        supply.x+=clamp(p.x-supply.x,-5,5);
+        supply.y+=clamp(p.y-supply.y,-5,5);
+      }
+    }
+    if(this.timeLeft)this.timeLeft--;
+    if(this.magnetLeft)this.magnetLeft--;
     for (const bullet of this.bullets) {
       if (!bullet.alive) continue;
       const target =

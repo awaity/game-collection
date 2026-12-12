@@ -178,7 +178,7 @@ export class World {
     }
     c.globalAlpha = 1;
     for (const p of g.powerUps) {
-      const color =
+      const color = p.kind==='time'?'#9aeaff':p.kind==='magnet'?'#ffbf76':
         p.kind === "weapon"
           ? palette.cyan
           : p.kind === "shield"
@@ -191,7 +191,7 @@ export class World {
       c.stroke();
       text(
         c,
-        p.kind === "weapon" ? "↑" : p.kind === "shield" ? "◇" : "+",
+        p.kind==='time'?'时':p.kind==='magnet'?'磁':p.kind === "weapon" ? "↑" : p.kind === "shield" ? "◇" : "+",
         p.x,
         p.y,
         22,
@@ -245,6 +245,10 @@ export class World {
     }
     const p = g.player;
     ship(c, p.x, p.y, p.radius, g.skinColor);
+    if(g.timeLeft||g.magnetLeft){
+      const ticks=g.timeLeft||g.magnetLeft;
+      text(c,`${g.timeLeft?'时晶':'磁环'} ${Math.ceil(ticks/60)}`,Math.max(40,Math.min(WIDTH-40,p.x)),p.y<60?p.y+50:p.y-42,13,g.timeLeft?'#9aeaff':'#ffbf76');
+    }
     if(g.skinMark)text(c,g.skinMark,p.x,p.y+8,15,"#ffffff");
     if (p.shield) {
       c.strokeStyle = palette.green;
