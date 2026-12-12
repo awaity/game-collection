@@ -1,5 +1,5 @@
 import{Color,Graphics,Label,UITransform,Vec3}from'cc';import{GameView}from'db://assets/collection/runtime';import{FrostGame}from'./camp';import{BALANCE,RESOURCE,STATIONS,PURCHASES,AI_CAMPS,RELIC_SPOTS}from'./domain/simulation/Balance';import{STAFF_ROLES,STAFF_STATUS}from'./domain/simulation/CounterStaff';import{chapterOf,chapterSize}from'./domain/systems/QuestSystem';import{POWERS}from'./domain/simulation/Prestige';
-import {ORDERS} from './domain/simulation/GameState';
+import {ORDERS,ORDER_BUFF_SECONDS} from './domain/simulation/GameState';
 export interface Settings{sound:boolean;quality:'high'|'low';classic:boolean;zoom:number}
 type Row={id:string;title:string;detail?:string;action?:()=>void;enabled?:boolean};
 const stance:Record<string,string>={hostile:'敌对',neutral:'中立',allied:'结盟',dependent:'依附',merged:'已吞并'},pathNames:Record<string,string>={hegemony:'霸权',wonder:'奇观',relics:'圣物',conquest:'征服'};
@@ -49,7 +49,7 @@ export class FrostHUD{
   switch(this.panel){
    case'menu':return[{id:'resume',title:'继续经营 →',action:()=>this.close()},...([['routes','营地导航'],['orders',`雪线订单 · ${s.orders.index}/${ORDERS.length}`],['upgrades','工人与建筑'],['staff','柜台员工'],['era','营地时代与地标'],['factions','邻近势力与商路'],['supply','声望补给'],['powers','祖灵大招'],['events','邻营待办'],['endgame','雪原霸主 · 四条道路'],['settings','声音、画面与进度'],['help','玩法说明']]as const).map(([id,title])=>({id,title,action:()=>this.open(id)}))];
    case'orders':{
-    const {index,teaUntil,coalUntil}=s.orders,bill=s.order;
+    const {index}=s.orders,bill=s.order;
     const rows:Row[]=[];
     if(bill){
      const cargo=(['wood','raw','cooked'] as const).filter(k=>bill[k]>0);
@@ -58,8 +58,8 @@ export class FrostHUD{
      rows.push({id:'deliver',title:`交付背包物资 · $${bill.reward} + ${bill.item==='tea'?'热茶':'暖炉炭'}`,enabled:cargo.every(k=>s.count(k)>=bill[k]),action:()=>this.act(()=>s.deliverOrder(index),'订单已交付')});
     }else rows.push({id:'orders-done',title:'雪线订单全部送达'});
     for(const id of ['tea','coal'] as const){
-     const remains=Math.ceil((id==='tea'?teaUntil:coalUntil)-s.elapsed);
-     rows.push({id:'use-'+id,title:`${id==='tea'?'热茶':'暖炉炭'} ×${s.orders[id]}`,detail:`${id==='tea'?'采集速度 ×1.5':'烹饪速度 ×2'} · ${remains>0?`剩余 ${remains}`:'持续 45'} 秒`,enabled:s.orders[id]>0&&remains<=0,action:()=>this.act(()=>s.useOrderItem(id),'加成已生效')});
+     const remains=s.orderSeconds(id);
+     rows.push({id:'use-'+id,title:`${id==='tea'?'热茶':'暖炉炭'} ×${s.orders[id]}`,detail:`${id==='tea'?'采集速度 ×1.5':'烹饪速度 ×2'} · ${remains>0?'剩余 '+remains:'持续 '+ORDER_BUFF_SECONDS} 秒`,enabled:s.orders[id]>0&&remains<=0,action:()=>this.act(()=>s.useOrderItem(id),'加成已生效')});
     }
     return [...rows,route('order-forest','松林采木',g.resources.gatherTarget('wood',STATIONS.forest)),route('order-hunt','南门狩猎',g.resources.gatherTarget('raw',STATIONS.hunt)),route('order-fire','营火烤制',STATIONS.fire)];
    }

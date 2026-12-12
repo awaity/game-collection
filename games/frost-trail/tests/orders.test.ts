@@ -4,6 +4,23 @@ import {FrostGame} from '../assets/scripts/camp';
 import {STATIONS} from '../assets/scripts/domain/simulation/Balance';
 import {ORDERS} from '../assets/scripts/domain/simulation/GameState';
 
+test('order countdown starts at 45 on fractional ticks and expires exactly on tick 2700',()=>{
+  const game=new FrostGame();
+  try{
+    const s=game.state;
+    for(let i=0;i<7164;i++)s.elapsed+=1/60;
+    s.orders.tea=s.orders.coal=2;
+    for(const id of ['tea','coal'] as const){
+      assert.ok(s.useOrderItem(id));assert.equal(s.orderSeconds(id),45);
+    }
+    for(let tick=1;tick<=2700;tick++){
+      s.elapsed+=1/60;
+      for(const id of ['tea','coal'] as const)assert.equal(s.orderSeconds(id),45-Math.floor(tick/60));
+    }
+    assert.ok(s.useOrderItem('tea'));assert.ok(s.useOrderItem('coal'));
+  }finally{game.destroy()}
+});
+
 test('deliver all six orders using movement and the production chain',()=>{
   let game=new FrostGame();
   const visit=(station:'forest'|'hunt'|'fire',key:'wood'|'raw'|'cooked',count:number)=>{

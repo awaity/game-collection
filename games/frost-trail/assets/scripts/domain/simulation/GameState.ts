@@ -87,6 +87,7 @@ export const ORDERS = [
     {name:'山口宴席',wood:2,raw:2,cooked:4,reward:180,item:'coal'},
 ] as const;
 const cargo=['wood','raw','cooked'] as const;
+export const ORDER_BUFF_SECONDS=45;
 
 /** Authoritative, serializable rules. No Three.js objects and no real-time timers. */
 export class GameState {
@@ -105,11 +106,16 @@ export class GameState {
         this.orders.index++;this.orders[bill.item]++;
         this.credit(bill.reward);this.changed('delivery',index);return true;
     }
+    orderSeconds(id:'tea'|'coal'){
+        const until=id==='tea'?this.orders.teaUntil:this.orders.coalUntil;
+        // Accumulated 1/60-second ticks can give 45.000000000000014 at activation.
+        return Math.max(0,Math.ceil(until-this.elapsed-1e-7));
+    }
     useOrderItem(id:'tea'|'coal'){
         if((id!=='tea'&&id!=='coal')||!this.orders[id])return false;
         const end=id==='tea'?'teaUntil':'coalUntil';
-        if(this.orders[end]>this.elapsed)return false;
-        this.orders[id]--;this.orders[end]=this.elapsed+45;
+        if(this.orderSeconds(id)>0)return false;
+        this.orders[id]--;this.orders[end]=this.elapsed+ORDER_BUFF_SECONDS;
         this.changed('delivery-buff',id);return true;
     }
     events: EventBus;
@@ -707,7 +713,7 @@ export class GameState {
             if (m.kind === 'exclusive' && m.target === 'lakeCenterFishing' && resource === 'fish')
                 mult *= FISH_YIELD_MULT;
         }
-        return this.orders.teaUntil>this.elapsed?mult*1.5:mult;
+        return this.orderSeconds('tea')>0?mult*1.5:mult;
     }
     /** 吞并雪口商会：商路抽税 8% 归玩家（商队收益加成，可调）。 */
     getCaravanBonus() {
@@ -834,7 +840,7 @@ export class GameState {
     /** 加工提速卡：当天烤制耗时 ÷1.5。 */
     getCookTime() {
         const haste = this.buffs.cookHasteDay === this.dayNight.getDay() ? 1.5 : 1;
-        const heat=this.orders.coalUntil>this.elapsed?2:1;
+        const heat=this.orderSeconds('coal')>0?2:1;
         return BALANCE.cookTime / haste / (1 + (this.ages.getActiveModifiers().cooking ?? 0)) / heat;
     }
     /** 呼叫补给卡：声望扣点在 Prestige 内完成，payload 在此落地。返回卡片名或 null。 */
@@ -1313,7 +1319,7 @@ export class GameState {
         this.elapsed = bounded(data.elapsed, 1e12); // 64 = 章节化目标链上限冗余
         const index=integer(data.orders?.index,ORDERS.length);
         this.orders={index,tea:integer(data.orders?.tea,Math.ceil(index/2)),coal:integer(data.orders?.coal,Math.floor(index/2)),
-            teaUntil:index?bounded(data.orders?.teaUntil,this.elapsed+45):0,coalUntil:index>=2?bounded(data.orders?.coalUntil,this.elapsed+45):0};
+            teaUntil:index?bounded(data.orders?.teaUntil,this.elapsed+ORDER_BUFF_SECONDS):0,coalUntil:index>=2?bounded(data.orders?.coalUntil,this.elapsed+ORDER_BUFF_SECONDS):0};
         if (data.version === 1) {
             // v1 tutorial order was different. Do not replay old rewards on migration.
             this.quest = data.quest >= 4 ? 4 : integer(data.quest, 3);
