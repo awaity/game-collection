@@ -5,8 +5,7 @@ import {presentCocos} from '../../../scripts/cocos-browser.mjs';
 export async function verify({p,native,target,viewport,state,click,advance,event,fits,capture}){
  const readState=state;let checkedOrbOffers=0;
  const traits={observedKinds:{},paralyzed:0,frozen:0,shieldWithoutExtraBarrier:0};
- state=async()=>{
-  const s=await readState();
+ function checkState(s){
   for(const e of s?.enemies??[]){
    traits.observedKinds[e.kind]=(traits.observedKinds[e.kind]??0)+1;
    for(const key of ['freeze','paralysis','stun','burn'])assert.ok(Number.isFinite(e[key])&&e[key]>=0,'compiled status '+key);
@@ -28,7 +27,18 @@ export async function verify({p,native,target,viewport,state,click,advance,event
    if(card.id==='orb:tide')assert.ok(s.profile.research.orb>=10,'tide cannot be offered before research ten');
   }
   return s;
- };
+ }
+ state=async()=>checkState(await readState());
+ // The QA tick already updates the scene and snapshot. Only present GPU frames
+ // for actual controls and captures, not for every intermediate combat sample.
+ async function sample(count){
+  if(native){
+   const result=await p.evaluate(count=>call({type:'advance',count}),count);
+   assert.deepEqual(result.errors,[]);
+   return checkState(result.state);
+  }
+  return checkState(await p.evaluate(count=>{__collectionAdvance(count);return window.__collectionSnapshot;},count));
+ }
  const fresh=async()=>{if(native)await p.evaluate(()=>call({type:'frames',count:2}));else await presentCocos(p);return state();};
  async function play(count){if(native)await p.evaluate(count=>call({type:'zombie-fire-play',count}),count);else await p.evaluate(count=>__zombieFire.play(count),count);return fresh();}
  async function armorBattle(){
@@ -68,13 +78,13 @@ export async function verify({p,native,target,viewport,state,click,advance,event
     if(s.battlePhase==='choice'){
      if(!s.learned[skill]&&!s.cards.some(c=>c.id==='learn:'+skill)&&s.rerolls>0){await click('reroll');s=await fresh();continue;}
      const score=c=>c.id==='learn:'+skill?1000:c.skill===skill?500:c.kind==='learn'?0:100;
-     const card=[...s.cards].sort((a,b)=>score(b)-score(a))[0];await click('choose:'+s.cards.findIndex(c=>c.id===card.id));
+     const card=[...s.cards].sort((a,b)=>score(b)-score(a))[0];await click('choose:'+s.cards.findIndex(c=>c.id===card.id));s=await fresh();
     }else if(s.battlePhase==='playing'){
      // Same deterministic rules, no automatic card choice or health/currency grants.
      const count=s.skinProgress.hits>=s.skinProgress.threshold/2?24:180;
-     if(native)await p.evaluate(count=>call({type:'advance',count}),count);else await p.evaluate(count=>__collectionAdvance(count),count);
+     s=await sample(count);
     }else break;
-    s=await fresh();assert.ok(Number.isFinite(s.skinProgress.hits)&&s.skinProgress.hits>=0&&s.skinProgress.hits<s.skinProgress.threshold,'exported charge display must stay finite and within its threshold');
+    assert.ok(Number.isFinite(s.skinProgress.hits)&&s.skinProgress.hits>=0&&s.skinProgress.hits<s.skinProgress.threshold,'exported charge display must stay finite and within its threshold');
     if(!s.learned[skill]&&Object.keys(s.learned).length>=5)break;
    }
    triggered=s.skinProgress.triggers>0;
@@ -117,11 +127,11 @@ export async function verify({p,native,target,viewport,state,click,advance,event
      if(card.luckChange!==undefined)selectedLuck={before:s.orbLuck,change:card.luckChange,after:card.luckAfter,overflow:s.orbLuck+card.luckChange>21};
      if(requiredUpgrade&&card.id===requiredUpgrade){tideBefore={...s.weaponStats.orb};await fits();await capture('research-tide-choice');}
      await click('choose:'+s.cards.findIndex(c=>c.id===card.id));
+     s=await fresh();
     }else if(s.battlePhase==='playing'){
      const count=s.learned[skill]?24:180;
-     if(native)await p.evaluate(count=>call({type:'advance',count}),count);else await p.evaluate(count=>__collectionAdvance(count),count);
+     s=await sample(count);
     }else break;
-    s=await fresh();
     if(tideBefore){
      const after=s.weaponStats.orb;assert.equal(after.count,tideBefore.count+1);assert.equal(after.repeat,tideBefore.repeat+1);assert.equal(after.bounce,tideBefore.bounce+2);
      tideEvidence={research:s.profile.research.orb,attempt:attempt+1,selectedAt:s.tick,before:tideBefore,after,luck:s.lastLuck};
@@ -153,6 +163,7 @@ export async function verify({p,native,target,viewport,state,click,advance,event
     }
    }
    await home();
+   if(requiredUpgrade)console.log(`${target}/${viewport.width} ${requiredUpgrade} attempt ${attempt+1}: selected=${!!tideEvidence}, observed=${observed}`);
   }
   assert.ok(observed,skill+' must be acquired through visible cards and produce its actual battle effect');
  }
@@ -185,10 +196,7 @@ export async function verify({p,native,target,viewport,state,click,advance,event
      const card=[...s.cards].sort((a,b)=>score(b)-score(a))[0];await click('choose:'+s.cards.findIndex(c=>c.id===card.id));s=await fresh();
     }else if(s.battlePhase==='playing'){
      const count=s.projectiles.some(p=>p.quality)?12:120;
-     // The existing QA step advances the real rules and updates the scene/snapshot.
-     // Render and read GPU pixels for captures, not every 0.2 simulated seconds.
-     if(native){const result=await p.evaluate(count=>call({type:'advance',count}),count);assert.deepEqual(result.errors,[]);s=result.state;}
-     else s=await p.evaluate(count=>{__collectionAdvance(count);return window.__collectionSnapshot;},count);
+     s=await sample(count);
     }else break;
     if(!s.learned.orb&&Object.keys(s.learned).length>=5)break;
     const progress=s.luckyProgress;
@@ -239,7 +247,7 @@ export async function verify({p,native,target,viewport,state,click,advance,event
       selection={attempt:attempt+1,research:s.profile.research.orb,beforeDamage:before.weaponStats.orb.damage,afterDamage:s.weaponStats.orb.damage,selectedAt:s.tick,luck:s.lastLuck};
      }
     }else if(s.battlePhase==='playing'){
-     if(native)await p.evaluate(()=>call({type:'advance',count:24}));else await p.evaluate(()=>__collectionAdvance(24));s=await fresh();
+     s=await sample(24);
     }else break;
     if(!s.learned.orb&&Object.keys(s.learned).length>=5)break;
     const ball=selection&&s.projectiles.find(p=>p.skill==='orb'&&p.source==='weapon'&&p.hits>0&&Math.abs(p.damage-selection.afterDamage)<1e-8);
@@ -279,6 +287,10 @@ export async function verify({p,native,target,viewport,state,click,advance,event
  if(native){const playback=await p.evaluate(()=>call({type:'frames',count:0}));assert.ok(playback.sounds>0,'native combat must play loaded audio');await writeFile(`artifacts/cocos/zombie-fire/${target}-audio.json`,JSON.stringify({verifiedAt:new Date().toISOString(),target,playsBeforeRestart:playback.sounds},null,2)+'\n');}
  await play(120000);assert.equal((await state()).battlePhase,'won');assert.equal((await state()).unlocked,2);assert.ok((await state()).coins>=700);await fits();await capture('victory');
  await click('next');assert.equal((await state()).stage,1);await home();
+ await click('harbor');await fits();await capture('harbor');
+ assert.ok((await state()).controls.some(b=>b.id==='harbor'&&b.label==='回主线'));
+ await click('harbor');assert.equal((await state()).unlocked,2);
+ assert.ok((await state()).controls.some(b=>b.id==='harbor'&&b.label==='潮汐灯港'));
  await click('open:supply');await choose('checkin');const checked=(await state()).coins;await choose('checkin');assert.equal((await state()).coins,checked);await choose('chest:free');const gems=(await state()).profile.gems.length;await choose('chest:free');assert.equal((await state()).profile.gems.length,gems);await home();
  await click('open:gear');await choose('upgrade:weapon');assert.equal((await state()).profile.weapon,1);await choose('gear:gloves');assert.equal((await state()).profile.gear.gloves.level,1);await home();
  await click('open:research');await choose('research:thermo');assert.equal((await state()).profile.research.thermo,1);await home();
@@ -315,5 +327,5 @@ export async function verify({p,native,target,viewport,state,click,advance,event
  assert.ok(checkedOrbOffers>0);assert.equal(restored.profile.research.orb,10);
  assert.ok(traits.paralyzed>0&&traits.frozen>0&&traits.shieldWithoutExtraBarrier>0,'actual exports must exercise separate control and shield traits');
  await writeFile(`artifacts/cocos/zombie-fire/${target}-${viewport.width}-enemy-traits.json`,JSON.stringify({verifiedAt:new Date().toISOString(),...traits},null,2)+'\n');
- return ['six-hit-armor-block-break-and-pause','enemy-traits-and-distinct-paralysis','legal-first-clear','three-choice-and-reroll','priority-aim-and-touch-cancel','pause-freezes-rules','endless-waves','checkin-and-free-supply','actual-weapon-and-wall-upgrades','research','research-six-replaces-rise-with-real-damage','research-ten-unlocks-tide-and-real-volley','orb-offers-enforce-caps-and-prerequisites','mercenary-upgrade','five-skins','four-hit-triggered-outfits','drone-wall-rebound','diamond-rift','merging-matrix','energy-gated-dragon-slam','electrode-wire-hits','orb-lucky-21-evolution-and-rebounds','orb-boundaries-preserve-target-redirects','orb-fixed-luck-preview-and-selection','lucky-three-qualities-piercing-lights-and-blasts','lucky-preparation-pause','gem-equip','idempotent-rewards','codex-with-outfit-rules','sound-motion-quality-volume','daily-seed','persistent-restart'];
+ return ['harbor-unlock-and-return','six-hit-armor-block-break-and-pause','enemy-traits-and-distinct-paralysis','legal-first-clear','three-choice-and-reroll','priority-aim-and-touch-cancel','pause-freezes-rules','endless-waves','checkin-and-free-supply','actual-weapon-and-wall-upgrades','research','research-six-replaces-rise-with-real-damage','research-ten-unlocks-tide-and-real-volley','orb-offers-enforce-caps-and-prerequisites','mercenary-upgrade','five-skins','four-hit-triggered-outfits','drone-wall-rebound','diamond-rift','merging-matrix','energy-gated-dragon-slam','electrode-wire-hits','orb-lucky-21-evolution-and-rebounds','orb-boundaries-preserve-target-redirects','orb-fixed-luck-preview-and-selection','lucky-three-qualities-piercing-lights-and-blasts','lucky-preparation-pause','gem-equip','idempotent-rewards','codex-with-outfit-rules','sound-motion-quality-volume','daily-seed','persistent-restart'];
 }

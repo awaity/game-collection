@@ -1,4 +1,5 @@
 import {DAILY_RULES,ENEMIES,LUCKY_ORB,MAPS,ORB_MOTION,ORB_TIMING,SKILLS,SKILL_DELIVERY,SKIN_ABILITIES,STAGES,UPGRADES,describeUpgrade,enemyById,skinAbility,skillById,upgradeById,upgradeForResearch,type DamageDelivery,type EnemyId,type Modifier,type OrbQuality,type SkillId,type SkinId,type StatusKind} from './content';
+import {HARBOR,MAIN_STAGES} from './content';
 export const DT=1/60,FIELD={halfWidth:170,height:640,wall:60},LIMITS={enemies:180,projectiles:320,fields:64,events:320,links:12,volleys:32};
 export type Mode='campaign'|'endless'|'daily';
 export type Phase='ready'|'playing'|'choice'|'paused'|'won'|'lost';
@@ -50,7 +51,9 @@ export class Battle {
   this.hp=this.maxHp=Math.round(this.loadout.health*(this.dailyRule?.wall??1));this.ammo=this.stats('rifle').magazine;
  }
  get dailyRule(){return this.mode==='daily'?DAILY_RULES[this.seed%DAILY_RULES.length]:null;}
- get mapIndex(){return this.mode==='daily'?(this.seed>>>4)%MAPS.length:this.mode==='endless'?(STAGES[this.stage].map+Math.floor(Math.max(0,this.wave-1)/8))%MAPS.length:STAGES[this.stage].map;}
+ get harbor(){return this.mode==='campaign'?HARBOR[this.stage-MAIN_STAGES]:undefined;}
+ get pressureIndex(){return this.harbor?this.stage-MAIN_STAGES:this.stage;}
+ get mapIndex(){const mainMaps=MAIN_STAGES/6;return this.mode==='daily'?(this.seed>>>4)%mainMaps:this.mode==='endless'?(STAGES[this.stage].map+Math.floor(Math.max(0,this.wave-1)/8))%mainMaps:STAGES[this.stage].map;}
  get map(){return MAPS[this.mapIndex];}
  get maxWaves(){return this.mode==='endless'?Infinity:this.mode==='daily'?10:STAGES[this.stage].waves;}
  get xpNeeded(){return 5+(this.level-1)*3;}
@@ -80,6 +83,10 @@ export class Battle {
   while(chosen.length<3&&pool.length){const weights=pool.map(c=>c.kind==='evolution'?5:c.kind==='learn'?1:2.5);let r=this.random()*weights.reduce((a,b)=>a+b,0),i=0;for(;i<weights.length-1&&r>=weights[i];i++)r-=weights[i];chosen.push(pool.splice(i,1)[0]);}
   // Resolve only the visible cards. Reading the catalogue/snapshot cannot reroll
   // luck, and selection applies exactly the value already shown to the player.
+  if(this.harbor&&this.level%3===0){
+   const repair=this.level%6===0;
+   chosen.splice(2,1,{kind:'supply',skill:'rifle',rank:1,id:repair?'supply:beacon':'supply:tide',name:repair?'灯塔急救箱':'潮汐电池',description:repair?'恢复 20% 防线耐久，补充一次重选。':'立即装填，所有技能冷却清零，伤害加 10%。'});
+  }
   this.cards=chosen.map(card=>{
    const base=upgradeById[card.id];if(!base?.luck)return card;const def=upgradeForResearch(base,this.loadout.research[base.skill]);
    const [min,max]=base.luck.delta,luckChange=min+Math.floor(this.random()*(max-min+1));
@@ -92,7 +99,9 @@ export class Battle {
   else if(card.kind==='supply'){
    if(id==='supply:repair')this.hp=Math.min(this.maxHp,this.hp+this.maxHp*.12);
    if(id==='supply:power')this.upgrades['global:power']=(this.upgrades['global:power']??0)+1;
-   if(id==='supply:reload'){this.ammo=this.stats('rifle').magazine;this.reload=0;this.cooldowns={};}
+   if(id==='supply:beacon'){this.hp=Math.min(this.maxHp,this.hp+this.maxHp*.2);this.rerolls++;}
+   if(id==='supply:tide')this.upgrades['global:power']=(this.upgrades['global:power']??0)+2;
+   if(id==='supply:reload'||id==='supply:tide'){this.ammo=this.stats('rifle').magazine;this.reload=0;this.cooldowns={};}
   }else {const def=upgradeById[id];if(!def||!this.availableCards().some(c=>c.id===id))return false;
    if(def.luck&&(!Number.isInteger(card.luckChange)||card.luckChange!<def.luck.delta[0]||card.luckChange!>def.luck.delta[1]||card.luckAfter!==nextLuck(this.orbLuck,card.luckChange!)))return false;
    this.upgrades[id]=(this.upgrades[id]??0)+1;this.learned[card.skill]=(this.learned[card.skill]??1)+1;
@@ -107,11 +116,11 @@ export class Battle {
   for(const u of UPGRADES)if(u.skill===id&&this.upgrades[u.id])for(const [key,value]of Object.entries(upgradeForResearch(u,this.loadout.research[id]).mods))mods[key as Modifier]+=(value??0)*this.upgrades[u.id];
   return {damage:s.damage*Math.max(.1,1+mods.damage+(this.upgrades['global:power']??0)*.05+(this.loadout.research[id]??0)*.04)*this.loadout.damage,interval:s.interval*Math.max(.24,1-mods.haste)/this.loadout.haste,count:1+mods.count,radius:(s.radius+mods.radius)*Math.max(.25,1+mods.size),pierce:s.pierce+mods.pierce,duration:s.duration+mods.duration,burn:mods.burn,freeze:(id==='frost'?.7:0)+mods.freeze,paralysis:(id==='electro'?.6:0)+mods.paralysis,stun:mods.stun,bounce:Math.max(0,(id==='orb'?ORB_MOTION.targetRebounds:id==='electron'?4:0)+mods.bounce),crit:Math.min(.85,this.loadout.crit+mods.crit),magazine:12+mods.magazine+(this.dailyRule?.ammo??0),knock:(id==='thermo'?20:id==='dryice'?7:id==='vehicle'?12:id==='orb'?10:0)+mods.knock,vulnerability:mods.vulnerability,repeat:mods.repeat,speed:1+mods.speed};
  }
- private nextWave(){this.wave++;this.waveTime=0;this.spawnClock=.25;this.spawned=0;this.waveQuota=12+Math.min(72,Math.floor(this.stage*.6)+this.wave*3);this.bossSpawned=false;this.event('wave',0,400,{value:this.wave});}
+ private nextWave(){this.wave++;this.waveTime=0;this.spawnClock=.25;this.spawned=0;this.waveQuota=12+Math.min(72,Math.floor(this.pressureIndex*.6)+this.wave*3);this.bossSpawned=false;this.event('wave',0,400,{value:this.wave});}
  private spawn(kind:EnemyId,child=false,x?:number,y?:number){
   if(this.enemies.filter(e=>e.hp>0).length>=LIMITS.enemies)return false;
-  const def=enemyById[kind],scaling=(1+this.stage*.105+Math.max(0,this.wave-1)*.055)*(this.mode==='endless'?Math.pow(1.065,Math.max(0,this.wave-8)):1),hp=def.hp*scaling*(child?.5:1)*(this.dailyRule?.health??1);
-  this.enemies.push({id:++this.serial,kind,x:x??(this.random()*2-1)*150,y:y??(kind==='burrower'?240+this.random()*160:FIELD.height+this.random()*35),hp,maxHp:hp,shield:0,armorHits:def.armorHits??0,speed:def.speed*(this.dailyRule?.speed??1)*(1+Math.min(.45,this.stage*.009))*(this.mode==='endless'?1+Math.min(1.2,Math.max(0,this.wave-8)*.014):1),haste:child?.3:0,hinder:0,radius:def.radius*(child?.7:1),attack:1+this.random(),ability:4+this.random()*4,warning:0,burn:0,burnPower:0,freeze:0,paralysis:0,stun:0,slow:0,root:0,bind:0,wound:0,vulnerable:0,orbSlow:0,orbSlowPower:0,fractures:0,fractureTime:0,age:0,child});if(def.armorHits)this.armorSpawned++;return true;
+  const def=enemyById[kind],scaling=(1+this.pressureIndex*.105+Math.max(0,this.wave-1)*.055)*(this.mode==='endless'?Math.pow(1.065,Math.max(0,this.wave-8)):1),hp=def.hp*scaling*(child?.5:1)*(this.dailyRule?.health??1);
+  this.enemies.push({id:++this.serial,kind,x:x??(this.random()*2-1)*150,y:y??(kind==='burrower'?240+this.random()*160:FIELD.height+this.random()*35),hp,maxHp:hp,shield:0,armorHits:def.armorHits??0,speed:def.speed*(this.dailyRule?.speed??1)*(1+Math.min(.45,this.pressureIndex*.009))*(this.mode==='endless'?1+Math.min(1.2,Math.max(0,this.wave-8)*.014):1),haste:child?.3:0,hinder:0,radius:def.radius*(child?.7:1),attack:1+this.random(),ability:4+this.random()*4,warning:0,burn:0,burnPower:0,freeze:0,paralysis:0,stun:0,slow:0,root:0,bind:0,wound:0,vulnerable:0,orbSlow:0,orbSlowPower:0,fractures:0,fractureTime:0,age:0,child});if(def.armorHits)this.armorSpawned++;return true;
  }
  private target(excluded:number[]=[]){return this.enemies.filter(e=>e.hp>0&&e.y<=FIELD.height-70&&!excluded.includes(e.id)).sort((a,b)=>(a.id===this.priority?-10000:a.y)-(b.id===this.priority?-10000:b.y)||a.id-b.id)[0];}
  private statusDuration(e:Enemy,status:StatusKind,seconds:number){
@@ -376,7 +385,7 @@ export class Battle {
    this.fields.push({id:++this.serial,skill:'dragon',variant:'dragon-slam',x:e.x,y:e.y,radius:stats.radius*(this.upgrades['dragon:awaken']?1.9:1.5),life:.6,total:.6,delay:.6,tick:0,vy:0,damage:damage*2.2,mods:{...mods,freeze:Math.max(.6,mods.freeze)},pulse:0,source:'weapon'});
   }
  }
- private wallDamage(damage:number,x:number){const pressure=this.mode==='endless'?1+Math.max(0,this.wave-8)*.035:1,actual=damage*(1-this.loadout.armor)*(1+this.stage*.035)*pressure;this.hp=Math.max(0,this.hp-actual);this.damageTaken+=actual;this.event('wall',x,FIELD.wall,{value:Math.round(actual)});if(this.hp<=0){this.phase='lost';this.cards=[];this.event('lose');}}
+ private wallDamage(damage:number,x:number){const pressure=this.mode==='endless'?1+Math.max(0,this.wave-8)*.035:1,actual=damage*(1-this.loadout.armor)*(1+this.pressureIndex*.035)*pressure;this.hp=Math.max(0,this.hp-actual);this.damageTaken+=actual;this.event('wall',x,FIELD.wall,{value:Math.round(actual)});if(this.hp<=0){this.phase='lost';this.cards=[];this.event('lose');}}
  private area(x:number,y:number,radius:number,damage:number,skill:SkillId,mods:Stats,ground=false,source:AttackSource='secondary',alreadyHit?:number,delivery:DamageDelivery=ground?'ground':SKILL_DELIVERY[skill]){
   const applied:number[]=[];
   for(const e of [...this.enemies])if(e.hp>0&&Math.hypot(e.x-x,e.y-y)<=radius+e.radius&&this.hurt(e,damage,skill,mods,false,e.id===alreadyHit?'secondary':source,delivery))applied.push(e.id);
@@ -426,9 +435,9 @@ export class Battle {
   if(this.phase!=='playing')return;
   this.tick++;this.time+=DT;this.waveTime+=DT;this.spawnClock-=DT;
   for(const link of this.links)link.life-=DT;
-  if(this.spawned<this.waveQuota&&this.spawnClock<=0){const pool=this.wave<=2&&this.stage===0?['walker','runner'] as EnemyId[]:this.map.enemies;const kind=pool[Math.floor(this.random()*pool.length)] as EnemyId;if(this.spawn(kind)){this.spawned++;this.spawnClock=Math.max(.2,.66-this.wave*.012-this.stage*.004);}}
+  if(this.spawned<this.waveQuota&&this.spawnClock<=0){const pool=this.wave<=2&&this.stage===0?['walker','runner'] as EnemyId[]:this.harbor?.enemies??this.map.enemies;const kind=pool[Math.floor(this.random()*pool.length)] as EnemyId;if(this.spawn(kind)){this.spawned++;this.spawnClock=Math.max(.2,.66-this.wave*.012-this.pressureIndex*.004);}}
   const bossWave=this.wave%4===0||this.wave===this.maxWaves;
-  if(bossWave&&!this.bossSpawned&&this.spawned>=this.waveQuota){if(this.spawn(this.map.boss)){this.bossSpawned=true;if(this.mode==='campaign'&&STAGES[this.stage].elite&&this.wave===this.maxWaves)this.spawn(this.map.boss,true);}}
+  if(bossWave&&!this.bossSpawned&&this.spawned>=this.waveQuota){const boss=this.harbor?.boss??this.map.boss;if(this.spawn(boss)){this.bossSpawned=true;if(this.mode==='campaign'&&STAGES[this.stage].elite&&this.wave===this.maxWaves)this.spawn(boss,true);}}
   for(const e of [...this.enemies]){
    if(e.hp<=0)continue;e.age+=DT;const def=enemyById[e.kind],enraged=this.isEnraged(e);
    if(enraged){e.freeze=0;e.paralysis=0;e.stun=0;e.slow=0;e.root=0;e.bind=0;e.orbSlow=0;e.orbSlowPower=0;e.hinder=0;}

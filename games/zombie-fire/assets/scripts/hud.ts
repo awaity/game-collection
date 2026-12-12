@@ -2,6 +2,8 @@ import {Graphics,UITransform} from 'cc';
 import {GameView,color} from 'db://assets/collection/runtime';
 import {Session} from './session';
 import {DAILY_RULES,ENEMIES,LUCKY_ORB,MAPS,SKILLS,STAGES,UPGRADES,describeUpgrade,signedLuck,skinAbility,skillById,upgradeById} from './content';
+import {MAIN_STAGES} from './content';
+import {stageOpen} from './profile';
 import {daySeed,GEM_TYPES,GRADES,MERCENARIES,QUESTS,SKINS,SLOTS,SLOT_NAMES,type Slot} from './profile';
 import type {Mode} from './core';
 import {skillIcon} from './icons';
@@ -31,12 +33,18 @@ export class BattlefieldUI {
    this.button('codex','图鉴',-w/2+30,top,60,()=>this.open('codex'));
    const pictureTop=titleY-86,pictureBottom=wide?Math.max(bottom+28,startY-142):startY+139,pictureHeight=Math.max(32,pictureTop-pictureBottom),pictureY=(pictureTop+pictureBottom)/2,pictureWidth=wide?titleW:Math.min(340,w);
    this.ui.panel('camp:illustration',titleX,pictureY,pictureWidth,pictureHeight,'#00000000');drawCamp(this.ui.objects.get('panel:camp:illustration')!.getComponent(Graphics)!,pictureWidth,pictureHeight,p.skin,MAPS[STAGES[this.stage].map].accent);
-   this.text('stage',`第 ${this.stage+1} 关\n${STAGES[this.stage].name}`,menuX,startY+109,16,paper,menuW-160,true);
-   this.button('stage-prev','上一关',menuX-menuW/2+38,startY+109,72,()=>{this.stage=Math.max(0,this.stage-1)});
-   this.button('stage-next','下一关',menuX+menuW/2-38,startY+109,72,()=>{this.stage=Math.min(p.unlocked-1,this.stage+1)});
+   const branch=this.stage>=MAIN_STAGES;
+   this.text('stage',`${branch?'灯港 '+(this.stage-MAIN_STAGES+1):'第 '+(this.stage+1)+' 关'}\n${STAGES[this.stage].name}`,menuX,startY+109,16,paper,menuW-160,true);
+   this.button('stage-prev','上一关',menuX-menuW/2+38,startY+109,72,()=>{this.stage=Math.max(branch?MAIN_STAGES:0,this.stage-1)});
+   this.button('stage-next','下一关',menuX+menuW/2-38,startY+109,72,()=>{if(this.stage+1!==MAIN_STAGES&&stageOpen(p,this.stage+1))this.stage++;});
    this.text('stars',p.stars[this.stage]?'★'.repeat(p.stars[this.stage]):'完成防守，解锁下一处战场',menuX,startY+78,12,orange,menuW);
-   this.button('endless','无尽挑战',menuX-menuW/4-4,startY+43,menuW/2-10,()=>this.begin('endless',this.stage),false,38);
-   this.button('daily','每日试炼',menuX+menuW/4+4,startY+43,menuW/2-10,()=>this.begin('daily',0),false,38);
+   const slot=menuW/3;
+   this.button('endless','无尽挑战',menuX-slot,startY+43,slot-6,()=>this.begin('endless',branch?0:this.stage),false,38);
+   this.button('harbor',branch?'回主线':p.stars[0]?'潮汐灯港':'首关后开放',menuX,startY+43,slot-6,()=>{
+    if(branch)this.stage=p.unlocked-1;
+    else{this.stage=MAIN_STAGES;while(stageOpen(p,this.stage+1))this.stage++;}
+   },false,38,!p.stars[0]);
+   this.button('daily','每日试炼',menuX+slot,startY+43,slot-6,()=>this.begin('daily',0),false,38);
    this.button('start','开始守卫',menuX,startY-8,menuW-6,()=>this.begin('campaign',this.stage),true,50);
    const links=[['gear','装备'],['research','研究'],['wall','防线'],['merc','佣兵'],['supply','补给'],['quests','任务']];
    links.forEach(([id,label],i)=>this.button('open:'+id,label,menuX+(i%3-1)*(menuW/3+1),startY-64-Math.floor(i/3)*50,menuW/3-7,()=>this.open(id)));
@@ -69,7 +77,7 @@ export class BattlefieldUI {
    this.ui.panel('result:shade',0,0,this.ui.width,this.ui.height,'#24333df0');this.text('result:title',b.phase==='won'?'防守成功':'防线失守',0,135,32,b.phase==='won'?orange:'#e9957a',w,true);
    this.text('result:detail',`坚持 ${Math.floor(b.time)} 秒 · 消灭 ${b.kills} 名敌人\n本局获得 ${this.session.earned} 金币`,0,78,16,paper,w);
    this.text('result:hint',this.session.saveFailed?'存档写入失败，请重试保存。':b.phase==='won'?'整备装备，向下一处战场出发。':'在营地强化装备，尝试不同的技能组合。',0,20,13,'#bccbc8',w);
-   const next=b.phase==='won'&&b.mode==='campaign'&&b.stage+1<p.unlocked;
+   const next=b.phase==='won'&&b.mode==='campaign'&&b.stage+1!==MAIN_STAGES&&stageOpen(p,b.stage+1);
    this.button(next?'next':'retry',next?'前往下一关':'重新挑战',0,-46,230,()=>this.begin(b.mode,b.stage+(next?1:0)),true,48);this.button('home','返回营地',0,-107,230,this.home);
    if(this.session.saveFailed)this.button('retry-save','重试保存奖励',0,-163,230,()=>this.session.checkpoint(),false,40);
   }

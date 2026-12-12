@@ -1,5 +1,9 @@
 import {Battle,defaultLoadout,type Loadout,type Mode} from './core';
-import {SKILLS,STAGES,type SkillId,type SkinId} from './content';
+import {SKILLS,STAGES,MAIN_STAGES,type SkillId,type SkinId} from './content';
+export function stageOpen(p:Profile,stage:number){
+ if(!Number.isInteger(stage)||stage<0||stage>=STAGES.length)return false;
+ return stage<MAIN_STAGES?stage<p.unlocked:p.stars[stage===MAIN_STAGES?0:stage-1]>0;
+}
 export const SLOTS=['weapon','helmet','armor','gloves','trousers','boots'] as const;
 export type Slot=typeof SLOTS[number];
 export const SLOT_NAMES:Record<Slot,string>={weapon:'枪械',helmet:'头盔',armor:'战甲',gloves:'手套',trousers:'护腿',boots:'战靴'};
@@ -31,7 +35,7 @@ function rollDay(p:Profile,day:string){if(day>p.date){p.date=day;p.daily=metrics
 export function normalize(raw:unknown,day=dayKey()):Profile{
  const p=fresh(day);if(!raw||typeof raw!=='object'||(raw as Profile).version!==1)return p;const s=raw as Partial<Profile>;
  for(const k of ['coins','diamonds','scrap','serial','gemSerial','chests','endlessBest','dailyBest'] as const)p[k]=integer(s[k]);
- p.unlocked=Math.max(1,integer(s.unlocked,STAGES.length));p.weapon=integer(s.weapon,30);p.wall=integer(s.wall,30);p.streak=integer(s.streak,7);p.tutorial=s.tutorial===true;
+ p.unlocked=Math.max(1,integer(s.unlocked,MAIN_STAGES));p.weapon=integer(s.weapon,30);p.wall=integer(s.wall,30);p.streak=integer(s.streak,7);p.tutorial=s.tutorial===true;
  for(const k of ['date','checkin','freeChest'] as const)if(typeof s[k]==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s[k]!))p[k]=s[k]!;
  for(const k of ['stars','best'] as const)if(Array.isArray(s[k]))p[k]=p[k].map((_,i)=>integer(s[k]?.[i],k==='stars'?3:10000000));
  if(Array.isArray(s.gems)){const seen=new Set<number>();for(const g of s.gems){if(!g||!Number.isSafeInteger(g.id)||g.id<1||g.id>100000000||seen.has(g.id)||!GEM_TYPES.some(t=>t.id===g.type))continue;seen.add(g.id);p.gems.push({id:g.id,type:g.type,grade:integer(g.grade,5)});if(p.gems.length>=500)break;}}
@@ -66,7 +70,7 @@ export class Armory {
  claim(id:string){return this.change(p=>{const q=QUESTS.find(q=>q.id===id);if(!q)return false;const claimed=q.daily?p.claimed:p.achievements,counts=q.daily?p.daily:p.totals;if(claimed.includes(id)||counts[q.metric]<q.target)return false;claimed.push(id);p.coins+=q.reward;p.diamonds+=q.daily?5:20;this.message=`${q.name}奖励已领取。`;return true;});}
  setting(key:keyof Profile['settings']){return this.change(p=>{if(key==='volume')p.settings.volume=Math.round((p.settings.volume+.25)*100)%125/100;else if(key==='quality')p.settings.quality=p.settings.quality==='low'?'high':'low';else if(['sound','music','motion'].includes(key))p.settings[key]=!p.settings[key];else return false;return true;});}
  completeTutorial(){return this.data.tutorial||this.change(p=>{p.tutorial=true;return true;});}
- begin(stage:number,mode:Mode){let id=0;const result=this.change(p=>{if(!Number.isInteger(stage)||stage<0||stage>=STAGES.length||stage>=p.unlocked||!['campaign','endless','daily'].includes(mode))return false;id=++p.serial;p.active={id,stage,mode,kills:0,waves:0,bosses:0,finished:false};return true;});return result?id:0;}
+ begin(stage:number,mode:Mode){let id=0;const result=this.change(p=>{if(!stageOpen(p,stage)||(stage>=MAIN_STAGES&&mode!=='campaign')||!['campaign','endless','daily'].includes(mode))return false;id=++p.serial;p.active={id,stage,mode,kills:0,waves:0,bosses:0,finished:false};return true;});return result?id:0;}
  checkpoint(id:number,b:Battle,finish=false){
   this.lastEarned=0;const a=this.data.active;if(!a||a.id!==id||a.finished||a.stage!==b.stage||a.mode!==b.mode)return false;
   let reward=0;const result=this.change(p=>{const a=p.active!;const terminal=finish||b.phase==='won'||b.phase==='lost',completed=Math.max(0,b.wave-(b.phase==='won'?0:1));
@@ -74,7 +78,7 @@ export class Armory {
    for(const [metric,delta]of [['kills',kills],['waves',waves],['bosses',bosses]] as [Metric,number][]){p.totals[metric]+=delta;p.daily[metric]+=delta;}
    a.kills=Math.max(a.kills,b.kills);a.waves=Math.max(a.waves,completed);a.bosses=Math.max(a.bosses,b.bossKills);p.scrap+=waves*3+bosses*2;
    if(b.mode==='endless')p.endlessBest=Math.max(p.endlessBest,completed);if(b.mode==='daily')p.dailyBest=Math.max(p.dailyBest,b.kills);
-   if(terminal){a.finished=true;p.totals.runs++;p.daily.runs++;if(b.phase==='won'){p.totals.wins++;p.daily.wins++;reward+=180;if(b.mode==='campaign'){if(!p.stars[b.stage]){reward+=200;p.diamonds+=20;if(STAGES[b.stage].elite){reward+=400;p.diamonds+=15;p.scrap+=30;}}p.stars[b.stage]=Math.max(p.stars[b.stage],b.hp/b.maxHp>=.8?3:b.hp/b.maxHp>=.4?2:1);p.best[b.stage]=Math.max(p.best[b.stage],Math.round(100000/b.time));p.unlocked=Math.max(p.unlocked,Math.min(STAGES.length,b.stage+2));}}}
+   if(terminal){a.finished=true;p.totals.runs++;p.daily.runs++;if(b.phase==='won'){p.totals.wins++;p.daily.wins++;reward+=180;if(b.mode==='campaign'){if(!p.stars[b.stage]){reward+=200;p.diamonds+=20;if(STAGES[b.stage].elite){reward+=400;p.diamonds+=15;p.scrap+=30;}}p.stars[b.stage]=Math.max(p.stars[b.stage],b.hp/b.maxHp>=.8?3:b.hp/b.maxHp>=.4?2:1);p.best[b.stage]=Math.max(p.best[b.stage],Math.round(100000/b.time));if(b.stage<MAIN_STAGES)p.unlocked=Math.max(p.unlocked,Math.min(MAIN_STAGES,b.stage+2));}}}
    p.coins+=reward;return true;});if(result)this.lastEarned=reward;return result;
  }
  loadout():Loadout{

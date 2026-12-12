@@ -199,8 +199,19 @@ export const MAPS=[
  {id:'frozen',name:'极寒站台',ground:'#92abb7',edge:'#4c6273',accent:'#c9e4eb',enemies:['frostguard','brute','bat','runner'],boss:'mech'},
  {id:'refinery',name:'燃烧炼厂',ground:'#937f6d',edge:'#594c48',accent:'#de9a5d',enemies:['fireguard','bomber','armor','burrower'],boss:'butcher'},
  {id:'reactor',name:'零号反应堆',ground:'#768681',edge:'#394e4e',accent:'#9fc58c',enemies:['shockguard','healer','splitter','bat','burrower'],boss:'queen'},
+ {id:'harbor',name:'潮汐灯港',ground:'#658391',edge:'#27465c',accent:'#80e4cd',enemies:['walker','runner','bat','brute'],boss:'butcher'},
 ] as const;
-export const STAGES=Array.from({length:36},(_,i)=>({id:i,map:Math.floor(i/6),name:`${MAPS[Math.floor(i/6)].name} ${i%6+1}`,waves:8+Math.floor(i/6)*2+(i%6===5?2:0),elite:i%6===5}));
+export const MAIN_STAGES=36;
+export const HARBOR=[
+ {name:'灯塔起雾',enemies:['walker','runner'],boss:'butcher'},
+ {name:'涨潮栈道',enemies:['walker','bat','runner'],boss:'queen'},
+ {name:'船坞巡夜',enemies:['walker','brute','bomber'],boss:'butcher'},
+ {name:'候船大厅',enemies:['runner','walker','spitter'],boss:'mech'},
+ {name:'冷库回声',enemies:['bat','walker','frostguard'],boss:'queen'},
+ {name:'灯港终潮',enemies:['walker','bat','brute','runner'],boss:'butcher'},
+] as const;
+export const STAGES=Array.from({length:MAIN_STAGES},(_,i)=>({id:i,map:Math.floor(i/6),name:`${MAPS[Math.floor(i/6)].name} ${i%6+1}`,waves:8+Math.floor(i/6)*2+(i%6===5?2:0),elite:i%6===5}));
+HARBOR.forEach(({name},i)=>STAGES.push({id:MAIN_STAGES+i,map:6,name,waves:4+i,elite:i===5}));
 /** Local daily variants; these are not claimed to be the reference game's event table. */
 export const DAILY_RULES=[
  {id:'rush',name:'疾行尸潮',description:'敌人移动加快 25%，击杀和波次奖励提高。',speed:1.25,health:1,damage:1,wall:1,ammo:0},

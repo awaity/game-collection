@@ -167,6 +167,7 @@ export class BattlefieldArt {
  hitTest(x:number,y:number){return {x:(x-this.offset)*360/this.width,y:(y-this.bottom)*FIELD.height/this.height};}
  private landmarks(map:number,w:number,h:number,bottom:number,time:number){
   for(const side of [-1,1]){const x=side*(w/2-32),y=bottom+h*(side===1?.62:.32);
+   if(map===6){this.rect(x,y,20,56,'#b9dfd8',4);for(const dy of [-15,8])this.rect(x,y+dy,20,8,'#bf6143');this.ellipse(x,y+31,12,7,'#ffd587');this.ellipse(x,y+31,9+Math.sin(time*3)*3,5,'#fffad8');}
    if(map===0){this.rect(x,y,28,62,'#485f63',7);this.rect(x,y+4,22,25,'#a7b4b2',4);this.rect(x,y+5,18,17,'#344a52',3);this.rect(x,y+24,17,5,'#74898b',2);this.line([[x-8,y-17],[x+8,y-23]],'#bcb39a',2);}
    if(map===1){this.rect(x,y,29,75,'#4d5b61',3);for(let n=0;n<7;n++)this.line([[x-11,y-30+n*9],[x+11,y-30+n*9]],'#88928e',3);this.line([[x-7,y+48],[x+9,y+48],[x+9,y+32]],'#af956c',6);}
    if(map===2){this.rect(x,y,29,47,'#647d78',3);this.rect(x,y+3,25,35,'#d5d6c5',3);this.rect(x,y+14,21,8,'#a4b9b4',3);this.rect(x,y-5,5,14,'#a8615b');this.rect(x,y-5,14,5,'#a8615b');}
