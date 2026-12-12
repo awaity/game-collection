@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Orbit,bays} from '../src/core';
+import {clearArena} from '../../../packages/arcade/tests/duo';
+for(const [stage,[name]] of bays.entries())test(`${name} 2P`,()=>clearArena(new Orbit(stage,2),true));
 import {A,B,Down,Left,Right,idle} from '@game-collection/arcade/input';
 test('a trapped but untouched spirit escapes without a score',()=>{
   const r=new Orbit(0,1);

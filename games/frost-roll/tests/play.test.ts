@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {A,B,Left,Right,idle} from '@game-collection/arcade/input';
 import {Frost,slopes} from '../src/core';
+import {clearArena} from '../../../packages/arcade/tests/duo';
+for(const [stage,[name]] of slopes.entries())test(`${name} 2P`,()=>clearArena(new Frost(stage,2),false));
 test('freeze and then push with a second player',()=>{
   const g=new Frost(0,2);
   for(let i=0;i<47;i++)g.step([idle,{held:A,pressed:0}]);
