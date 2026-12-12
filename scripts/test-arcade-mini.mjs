@@ -18,6 +18,12 @@ function makeCanvas(){
     setTransform(a,b,c,d,e,f){state={a,b,c,d,e,f};},
     translate(x,y){state.e+=x*state.a;state.f+=y*state.d;},
     scale(x,y){state.a*=x;state.d*=y;},
+    rotate(angle){state.angle=angle;},
+    stroke(){
+      // Direction keys are drawn paths. Record the unrotated right arrow at its real center.
+      if(state.angle===0&&this.lineWidth===3)this.right={identifier:1,clientX:state.e,clientY:state.f};
+    },
+    strokeText(){},bezierCurveTo(){},
     beginPath(){},moveTo(){},lineTo(){},quadraticCurveTo(){},closePath(){},clip(){},rect(){},arc(){},fill(){},
     fillText(){},fillRect(){},clearRect(){},
   };
@@ -52,7 +58,8 @@ for(const target of ['weixin','douyin'])test(`${pkg.name}/${target} native bundl
     const point=find(label);
     await event('TouchStart',point);await event('TouchEnd',point);await advance();
   };
-  await send({type:'boot',target,canvas:makeCanvas(),root:''});
+  const canvas=makeCanvas();
+  await send({type:'boot',target,canvas,root:''});
   await advance();find('开局游戏');
   const skip={identifier:1,clientX:200,clientY:750};
   await event('TouchStart',skip);await event('TouchEnd',skip);await advance(4);
@@ -67,7 +74,9 @@ for(const target of ['weixin','douyin'])test(`${pkg.name}/${target} native bundl
   }
   await tap('声音：开');await tap('声音：关');await tap('开始游戏');
   find('暂停');assert.ok(state.audioPlays>0);
-  const right=find('▶');await event('TouchStart',right);await advance(18);
+  const right=canvas.getContext('2d').right;
+  assert.ok(right&&right.clientX>0&&right.clientX<195&&right.clientY>422&&right.clientY<810,'right arrow in control area');
+  await event('TouchStart',right);await advance(18);
   await event('TouchCancel',right);await event('Hide');await event('Show');await advance(10);
   await tap('继续游戏');await tap('暂停');await tap('返回选关');
   find('开始游戏');assert.ok(state.storage[`arcade.${pkg.name}.v1`]);

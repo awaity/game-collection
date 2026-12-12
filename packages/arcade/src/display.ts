@@ -268,15 +268,19 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
         c,
         s,
         left + part * (i + 0.5),
-        top + header / 2,
+        top + header / 2 - (app.daily ? 8 : 0),
         16,
         part - 7,
         i === 1 && rows === 2 ? P.persimmon : P.ink,
       ),
     );
     button('pause', '暂停', left + hudWidth + 36, top + header / 2, 60, 44, 'plain');
-    if (app.daily)
-      meter(c, left + hudWidth + 11, top + header / 2 + 11, 50, 6, (app.daily.index + 1) / 3);
+    if (app.daily) {
+      const progress = app.daily.index + 1;
+      const y = top + header / 2 + 10;
+      caption(c, `连闯 ${progress}/3`, left + 40, y, 12, 60);
+      meter(c, left + 75, y - 4, hudWidth - 91, 8, progress / 3);
+    }
     for (let p = 0; p < rows; p++) {
       const slot = wings ? areaH / rows : padHeight;
       const mid = wings ? top + header + slot * (p + 0.5) : bottom - padHeight * (rows - p - 0.5);
