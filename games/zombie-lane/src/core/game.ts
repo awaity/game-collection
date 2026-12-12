@@ -5,6 +5,12 @@ export const MAX_BULLETS = 160;
 export const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 export type Phase = 'ready' | 'playing' | 'paused' | 'won' | 'lost';
 export type Difficulty = 'normal' | 'hard';
+export const ROUTES = [
+  { name:'东港高架', hint:'三波尸潮', surge:[14,32,51], boss:58, supply:'none' },
+  { name:'霜雾堤岸', hint:'疾跑者 · 冰晶减速', surge:[12,27,44,56], boss:61, supply:'ice' },
+  { name:'重载隧道', hint:'重甲来袭 · 屏障抵挡', surge:[16,35,45,54], boss:62, supply:'barrier' },
+  { name:'信号枢纽', hint:'密集小队 · 空袭电池', surge:[13,23,34,46,58], boss:64, supply:'cell' },
+] as const;
 export type EnemyKind = 'walker' | 'runner' | 'brute' | 'boss';
 export type GateKind = 'double' | 'damage' | 'gatling' | 'repair' | 'cannon';
 export type EventKind = 'shot' | 'hit' | 'kill' | 'upgrade' | 'damage' | 'wave' | 'boss' | 'blast' | 'airstrike' | 'win' | 'lose';
@@ -66,7 +72,11 @@ export class Game {
   id = 1;
   stats: Stats = { kills: 0, shots: 0, hits: 0, upgrades: 0, airstrikes: 0, damageTaken: 0, peakEnemies: 0 };
   random: () => number;
-  constructor(public difficulty: Difficulty = 'normal', public seed = 61728) {
+  freezeUntil=0;
+  barrier=0;
+  supplies=0;
+  constructor(public difficulty: Difficulty = 'normal', public seed = 61728, public route=0) {
+    if(!Number.isInteger(route)||!ROUTES[route])this.route=0;
     this.random = randomGenerator(seed);
     this.gate = this.makeGate();
   }
@@ -74,6 +84,7 @@ export class Game {
   get weapon() { return WEAPONS[this.tier]; }
   get score() { return this.stats.kills * 100 + this.stats.upgrades * 300 + (this.phase === 'won' ? Math.ceil(this.hp) * 30 + 5000 : 0); }
   get boss() { return this.enemies.find(e => e.kind === 'boss'); }
+  get mission(){return ROUTES[this.route];}
   get gateConfig() { return GATES[Math.min(this.gateIndex, GATES.length - 1)]; }
   start() { if (this.phase === 'ready') this.phase = 'playing'; }
   pause() { if (this.phase === 'playing') this.phase = 'paused'; }
@@ -135,6 +146,9 @@ export class Game {
     if (kind === 'gatling' || kind === 'cannon') this.explode(2, 3, kind === 'cannon' ? 220 : 110, 7);
   }
   takeDamage(amount: number, x: number) {
+    if(this.barrier){
+      this.barrier--;this.emit({kind:'wave',x,z:0,text:'屏障抵挡了一次突破'});return;
+    }
     const actual = Math.min(this.hp, amount);
     this.hp -= actual;
     this.stats.damageTaken += actual;
@@ -170,10 +184,26 @@ export class Game {
     const wave = this.time < 24 ? 1 : this.time < 48 ? 2 : 3;
     if (wave !== this.wave) { this.wave = wave; this.emit({ kind: 'wave', x: 0, z: 0, value: wave, text: wave === 2 ? '第二波 · 疾跑者来袭' : '最终波 · 守住防线' }); }
     // Authored surges create a decision: keep charging the gate, or turn back now.
-    if ([14 * 60, 32 * 60, 51 * 60].includes(this.tick)) {
-      const count = this.wave === 1 ? 12 : this.wave === 2 ? 18 : 24;
-      for (let i = 0; i < count; i++) this.spawn(this.wave > 1 && i % 6 === 0 ? 'brute' : this.wave > 1 && i % 4 === 0 ? 'runner' : 'walker', 13 + Math.floor(i / 5) * 1.5, .6 + (i % 5) * .72);
+    if (this.mission.surge.some(t=>this.tick===t*60)) {
+      const count = this.route===3 ? 10+this.wave*2 : this.wave === 1 ? 12 : this.wave === 2 ? 18 : 24;
+      for (let i = 0; i < count; i++) {
+        const kind=this.route===1&&i%3===0?'runner':this.route===2&&i%5===0?'brute':this.wave > 1 && i % 6 === 0 ? 'brute' : this.wave > 1 && i % 4 === 0 ? 'runner' : 'walker';
+        this.spawn(kind,13+Math.floor(i/5)*1.5,.6+(i%5)*.72);
+      }
       this.emit({ kind: 'wave', x: 2, z: 14, text: '尸潮逼近！右移开火' });
+    }
+    // Hold the upgrade lane at the signal to intercept a supply instead of
+    // defending immediately. The deadline belongs to simulation time.
+    if(this.route && this.mission.surge.some(t=>this.tick===(t-4)*60)){
+      this.emit({kind:'wave',x:-2.6,z:0,text:'补给倒计时 3 秒 · 左侧接收'});
+    }
+    if(this.route && this.mission.surge.some(t=>this.tick===(t-1)*60) && this.side==='upgrade'){
+      this.supplies++;
+      let text='冰晶到手 · 减速 7 秒';
+      if(this.mission.supply==='ice')this.freezeUntil=this.time+7;
+      if(this.mission.supply==='barrier'){this.barrier=Math.min(3,this.barrier+1);text='屏障 +1 · 抵挡一次突破';}
+      if(this.mission.supply==='cell'){this.bombReadyAt=Math.max(this.time,this.bombReadyAt-13);text='空袭电池 · 等待减少 13 秒';}
+      this.emit({kind:'upgrade',x:-2.6,z:0,text});
     }
     if (this.time >= this.nextSpawn && this.time < 74) {
       const count = this.wave + (this.time > 10 ? 1 : 0);
@@ -183,7 +213,7 @@ export class Game {
       }
       this.nextSpawn = this.time + (this.difficulty === 'hard' ? 1.0 : 1.3);
     }
-    if (this.time >= 58 && !this.bossSpawned) {
+    if (this.time >= this.mission.boss && !this.bossSpawned) {
       // Reserve the boss slot even if a player has left the whole horde alive.
       if (this.enemies.length >= MAX_ENEMIES) this.enemies.pop();
       this.spawn('boss', 31, 2);
@@ -221,7 +251,7 @@ export class Game {
     this.bullets = this.bullets.filter(b => b.age < 1.8 && b.z < 38 && b.z > -.5);
     for (const enemy of this.enemies) {
       if (enemy.hp <= 0) continue;
-      enemy.z -= enemy.speed * STEP;
+      enemy.z -= enemy.speed * STEP * (this.time<this.freezeUntil&&enemy.kind!=='boss'?.45:1);
       if (enemy.z < .2) {
         if (enemy.kind === 'boss') {
           enemy.z = .2;

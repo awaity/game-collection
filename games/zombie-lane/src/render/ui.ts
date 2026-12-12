@@ -25,7 +25,7 @@ export class UI {
   private home(ctx:CanvasRenderingContext2D,g:Game,h:number,s:UIState){
     const gradient=ctx.createLinearGradient(0,0,0,300);gradient.addColorStop(0,'#e7eddce6');gradient.addColorStop(1,'#e7eddc00');ctx.fillStyle=gradient;ctx.fillRect(0,0,420,300);
     const top=s.safeTop+24;
-    shield(ctx,35,top+6,24);text(ctx,'东港高架 · 最后一道防线',56,top+6,12,'#375d50',700);
+    shield(ctx,35,top+6,24);text(ctx,`${g.mission.name} · 最后一道防线`,56,top+6,12,'#375d50',700);
     const titleY=top+63;
     ctx.save();ctx.font=`900 75px ${FONT}`;ctx.lineJoin='round';ctx.lineWidth=8;ctx.textAlign='left';ctx.textBaseline='middle';
     for(const [v,y] of [['尸潮',titleY],['防线',titleY+79]] as const){ctx.strokeStyle='#eff2df';ctx.strokeText(v,31,y);ctx.fillStyle='#244b3f';ctx.fillText(v,34,y+4);ctx.fillStyle='#244b3f';ctx.fillText(v,31,y);}
@@ -34,6 +34,7 @@ export class UI {
     // The CTA sits below the battlefield so the actual game remains visible.
     const y=h-151-s.safeBottom;
     const fade=ctx.createLinearGradient(0,y-55,0,h);fade.addColorStop(0,'#24493a00');fade.addColorStop(.7,'#24493ab0');fade.addColorStop(1,'#24493ae6');ctx.fillStyle=fade;ctx.fillRect(0,y-55,420,h-y+55);
+    this.button(ctx,'route',`${g.route+1} / 4    ${g.mission.name}    ${g.mission.hint}    ›`,32,y-77,356,38,false,true);
     text(ctx,s.best?`个人最佳  ${s.best.toLocaleString()} 分`:'一局三波 · 击败尸王就能突围',210,y-20,12,'#f2f1d6',700,'center');
     this.button(ctx,'start','开始守线    ›',32,y,356,58,true);
     this.button(ctx,'help','怎么玩',32,y+78,106,34,false,true);
@@ -47,6 +48,10 @@ export class UI {
     text(ctx,'尸潮',187,top+20,10,'#adc6b3');text(ctx,`${g.wave} / 3`,218,top+20,16,'#f3f0d2',900);
     for(let i=0;i<3;i++)rect(ctx,187+i*24,top+45,18,5,i<g.wave?'#f5c451':'#527568',2);
     text(ctx,`击败 ${g.stats.kills}`,187,top+64,10,'#bed0bb',600);
+    if(g.route){
+      const supply=g.barrier?`屏障 ×${g.barrier}`:g.freezeUntil>g.time?`减速 ${Math.ceil(g.freezeUntil-g.time)}s`:`补给 ${g.supplies}`;
+      text(ctx,supply,27,top+66,10,'#bed0bb',600);
+    }
     this.button(ctx,'sound',s.sound?'♪':'♩',291,top+17,38,38,false,true);
     this.button(ctx,'pause','Ⅱ',346,top+17,38,38,false,true);
     if(g.boss){
@@ -85,7 +90,7 @@ export class UI {
   private result(ctx:CanvasRenderingContext2D,g:Game,h:number,s:UIState){
     this.scrim(ctx,h);const y=h/2-202,won=g.phase==='won';
     shield(ctx,210,y+15,62,won?'#f5c451':'#d49c81');text(ctx,won?'防线，守住了。':'差一点，就翻盘。',210,y+89,29,'#f5f0d3',900,'center');
-    text(ctx,won?'尸王已击败，东港高架解除封锁。':'打爆左边的门，记得回右边清场。',210,y+128,12,'#b8ceba',500,'center');
+    text(ctx,won?`尸王已击败，${g.mission.name}解除封锁。`:'打爆左边的门，记得回右边清场。',210,y+128,12,'#b8ceba',500,'center');
     text(ctx,g.score.toLocaleString(),210,y+190,46,'#f5c451',900,'center');text(ctx,'本局得分',210,y+226,11,'#b8ceba',600,'center');
     for(const [x,v,label] of [[89,g.stats.kills,'击败僵尸'],[210,g.stats.upgrades,'获得升级'],[331,g.maxCombo,'最高连击']] as const){text(ctx,String(v),x,y+272,24,'#edf0d5',900,'center');text(ctx,label,x,y+300,10,'#a6c3af',500,'center');}
     this.button(ctx,'retry',won?'再来一局    ›':'再试一次    ›',43,y+338,334,52,true);

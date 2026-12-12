@@ -3,6 +3,30 @@ import assert from 'node:assert/strict';
 import { Game, MAX_BULLETS, MAX_ENEMIES } from '../src/core/game.ts';
 import { steer } from './strategy.ts';
 
+for(const route of [1,2,3])for(const difficulty of ['normal','hard'] as const){
+  test(`route ${route} ${difficulty}: intercept every delivery and clear the actual boss`,()=>{
+    const g=new Game(difficulty,61728,route);g.start();
+    for(let t=0;t<8000&&g.phase==='playing';t++){
+      const target=steer(g);
+      const collect=g.mission.surge.some(s=>t>=(s-1.55)*60&&t<(s-1)*60);
+      g.step(collect?-2.6:target);g.drainEvents();
+    }
+    assert.equal(g.supplies,g.mission.surge.length);
+    assert.equal(g.phase,'won');assert.ok(g.time>g.mission.boss);
+  });
+}
+test('delivery cutoff checks actual position and only the selected route changes',()=>{
+  for(const route of [1,2,3]){
+    const g=new Game('normal',61728,route),miss=new Game('normal',61728,route);
+    g.start();miss.start();g.airstrike();
+    for(let i=0;i<(g.mission.surge[0]-1)*60;i++){g.step(-2.6);miss.step(2.6);}
+    assert.equal(miss.supplies,0);assert.equal(g.supplies,1);
+    if(route===1)assert.equal(g.freezeUntil,g.time+7);
+    if(route===2){g.takeDamage(9,2);assert.equal(g.hp,100);g.takeDamage(9,2);assert.equal(g.hp,91);}
+    if(route===3)assert.equal(g.bombReadyAt,15);
+  }
+});
+
 test('a real player input sequence earns every weapon and defeats the boss on both difficulties',()=>{
   for(const difficulty of ['normal','hard'] as const)for(const seed of [1,2,3,61728,998172]){
     const game=new Game(difficulty,seed);game.start();const upgrades:string[]=[],waves:number[]=[];

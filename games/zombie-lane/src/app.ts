@@ -1,4 +1,4 @@
-import { Game, STEP, clamp } from './core/game';
+import { Game, ROUTES, STEP, clamp } from './core/game';
 import type { Difficulty } from './core/game';
 import type { Platform, PointerInput } from './platform/types';
 import { World } from './render/world';
@@ -9,7 +9,8 @@ export class App {
   ui=new UI();
   sound=true;
   help=false;
-  records={normal:0,hard:0};
+  records:Record<string,number>={normal:0,hard:0};
+  private get recordKey(){return this.game.route?`${this.game.route}:${this.game.difficulty}`:this.game.difficulty;}
   height=800;
   clock=0;
   toast='';
@@ -28,19 +29,22 @@ export class App {
   private helpWasPlaying=false;
   constructor(public platform:Platform){
     const ctx=platform.canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('无法创建 Canvas 2D 渲染环境');this.ctx=ctx;
-    const saved=platform.read('zombie.settings.v1') as {sound?:unknown;difficulty?:unknown}|null;
+    const saved=platform.read('zombie.settings.v1') as {sound?:unknown;difficulty?:unknown;route?:unknown}|null;
     this.sound=saved?.sound!==false;platform.setSound(this.sound);
     const records=platform.read('zombie.records.v1') as Record<string,unknown>|null;
-    for(const difficulty of ['normal','hard'] as const){const n=records?.[difficulty];if(typeof n==='number'&&Number.isFinite(n))this.records[difficulty]=clamp(n,0,10000000);}
-    this.game=new Game(saved?.difficulty==='hard'?'hard':'normal');this.world=new World(platform);
+    for(const route of ROUTES.keys())for(const difficulty of ['normal','hard'] as const){
+      const key=route?`${route}:${difficulty}`:difficulty,n=records?.[key];
+      this.records[key]=typeof n==='number'&&Number.isFinite(n)?clamp(n,0,10000000):0;
+    }
+    this.game=new Game(saved?.difficulty==='hard'?'hard':'normal',61728,typeof saved?.route==='number'?saved.route:0);this.world=new World(platform);
     this.preview();this.resize();this.last=platform.now();
     this.cleanups.push(platform.onPointer(e=>this.pointer(e)),platform.onKey((key,down)=>this.key(key,down)),platform.onResize(()=>this.resize()),platform.onVisibility(visible=>{if(!visible){this.pause();this.keys.clear();this.drag=null;}this.last=platform.now();this.accumulator=0;}));
     this.frame=platform.requestFrame(now=>this.loop(now));
   }
   private preview(){for(let i=0;i<16;i++)this.game.spawn(i===11?'brute':i%5===0?'runner':'walker',8+(i*5.1)%25,.5+(i*1.1)%3.2);}
-  private settings(){this.platform.write('zombie.settings.v1',{sound:this.sound,difficulty:this.game.difficulty});}
-  start(){this.platform.unlockAudio();this.game=new Game(this.game.difficulty);this.game.start();this.help=false;this.resultSaved=false;this.manual=false;this.keys.clear();this.drag=null;this.accumulator=0;this.world.reset();this.notify('先向左打门，拿到双发子弹',4);}
-  home(){const difficulty=this.game.difficulty;this.game=new Game(difficulty);this.help=false;this.manual=false;this.world.reset();this.preview();this.keys.clear();this.drag=null;this.toastTime=0;}
+  private settings(){this.platform.write('zombie.settings.v1',{sound:this.sound,difficulty:this.game.difficulty,route:this.game.route});}
+  start(){this.platform.unlockAudio();this.game=new Game(this.game.difficulty,61728,this.game.route);this.game.start();this.help=false;this.resultSaved=false;this.manual=false;this.keys.clear();this.drag=null;this.accumulator=0;this.world.reset();this.notify('先向左打门，拿到双发子弹',4);}
+  home(){this.game=new Game(this.game.difficulty,61728,this.game.route);this.help=false;this.manual=false;this.world.reset();this.preview();this.keys.clear();this.drag=null;this.toastTime=0;}
   pause(){if(this.game.phase==='playing'){this.game.pause();this.keys.clear();this.drag=null;this.accumulator=0;}}
   notify(message:string,seconds=2.4){this.toast=message;this.toastTime=seconds;}
   action(id:string){
@@ -53,6 +57,7 @@ export class App {
     else if(id==='close-help'){this.help=false;if(this.game.phase==='ready')this.start();else if(this.helpWasPlaying)this.game.resume();}
     else if(id==='sound'){this.sound=!this.sound;this.platform.setSound(this.sound);this.settings();}
     else if(id==='difficulty'&&this.game.phase==='ready'){this.game.difficulty=this.game.difficulty==='normal'?'hard':'normal';this.settings();}
+    else if(id==='route'&&this.game.phase==='ready'){this.game.route=(this.game.route+1)%ROUTES.length;this.settings();}
     else if(id==='airstrike'){this.game.airstrike();this.consumeEvents();}
     else if(id==='left'&&this.game.phase==='playing')this.game.setTarget(-2.6);
     else if(id==='right'&&this.game.phase==='playing')this.game.setTarget(2.2);
@@ -95,7 +100,7 @@ export class App {
       if(e.kind==='win'||e.kind==='lose'){this.platform.sound(e.kind);this.saveResult();}
     }
   }
-  private saveResult(){if(this.resultSaved)return;this.resultSaved=true;this.records[this.game.difficulty]=Math.max(this.records[this.game.difficulty],this.game.score);this.platform.write('zombie.records.v1',this.records);}
+  private saveResult(){if(this.resultSaved)return;this.resultSaved=true;this.records[this.recordKey]=Math.max(this.records[this.recordKey],this.game.score);this.platform.write('zombie.records.v1',this.records);}
   advance(ticks:number,target?:number,bomb=false){
     this.manual=true;if(bomb)this.game.airstrike();
     for(let i=0;i<Math.min(12000,ticks);i++){this.game.step(target);this.consumeEvents();this.world.animate(STEP);}
@@ -119,7 +124,7 @@ export class App {
     const v=this.platform.viewport(),scale=this.platform.canvas.width/420;this.ctx.setTransform(scale,0,0,scale,0,0);
     const time=this.game.phase==='ready'?(this.platform.reducedMotion?0:this.clock):this.game.time;
     this.world.draw(this.ctx,this.game,this.height,time);
-    this.ui.draw(this.ctx,this.game,this.height,{sound:this.sound,help:this.help,best:this.records[this.game.difficulty],toast:this.toast,toastTime:this.toastTime,clock:this.clock,safeTop:v.safeTop/v.height*this.height,safeBottom:v.safeBottom/v.height*this.height});
+    this.ui.draw(this.ctx,this.game,this.height,{sound:this.sound,help:this.help,best:this.records[this.recordKey],toast:this.toast,toastTime:this.toastTime,clock:this.clock,safeTop:v.safeTop/v.height*this.height,safeBottom:v.safeBottom/v.height*this.height});
     const signature=this.ui.buttons.map(b=>b.id+':'+b.label).join('|')+this.game.phase+this.game.tier+this.game.wave+Math.floor(this.game.hp/25);
     if(signature!==this.uiSignature){this.uiSignature=signature;this.onUIChange?.();}
   }
