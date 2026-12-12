@@ -35,6 +35,9 @@ export const CHAPTERS = Object.freeze([
   {name:'冰川电网',english:'GLACIER GRID',length:180,speed:3.4,density:14,enemyHp:1.2,bossHp:[950,2600],bossDistance:[74,160],gateHp:[30,150,470],tint:3},
   {name:'沙丘风场',english:'DUNE CURRENT',length:195,speed:3.8,density:15,enemyHp:1.35,bossHp:[1100,3000],bossDistance:[78,173],gateHp:[28,170,530],tint:4},
   {name:'星港脉冲',english:'ORBITAL PULSE',length:215,speed:3.65,density:16,enemyHp:1.5,bossHp:[1300,3600],bossDistance:[84,194],gateHp:[32,180,570],tint:5},
+  {name:'潮汐变电站',english:'TIDAL GRID',length:185,speed:3.6,density:15,enemyHp:1.4,bossHp:[1150,3100],bossDistance:[75,163],gateHp:[33,155,505],tint:6},
+  {name:'山脊中继台',english:'RIDGE RELAY',length:205,speed:3.85,density:17,enemyHp:1.6,bossHp:[1350,3450],bossDistance:[82,183],gateHp:[28,170,540],tint:7},
+  {name:'极夜灯阵',english:'POLAR NIGHT',length:230,speed:3.9,density:18,enemyHp:1.75,bossHp:[1480,3900],bossDistance:[90,210],gateHp:[32,190,590],tint:8},
 ]);
 export function clamp(value:number, min:number, max:number) { return Math.max(min, Math.min(max, value)); }
 export function visibleTroops(count:number) { return Math.min(CONFIG.maxVisibleTroops, Math.max(0, count)); }
@@ -134,6 +137,16 @@ export function makeLevel(index = 0, seed = 17429):Level {
   if(index===3)for(const e of enemies)e.d+=Math.sin(e.x*3)*1.2;
   if(index===4)for(const c of cells)if(c.kind==='blue'&&Math.floor(c.d/12)%3===1)c.taken=true;
   if(index===5)for(const c of cells)if(c.kind==='gold')c.d-=5;
+  if(index>=6){
+    for(let wave=0,d=18;d<chapter.length-8;wave++,d+=24){
+      const guard=index===6||(index===8&&wave%2===0);
+      const x=wave===0?0:guard?-3.12:3.18;
+      cells.push({d,x,kind:guard?'guard':'relay',taken:false});
+    }
+    if(index===6)for(const enemy of enemies)enemy.d+=Math.sin(enemy.d*.29)*2;
+    if(index===7)for(const enemy of enemies)enemy.x+=Math.cos(enemy.d*.18)*.4;
+    if(index===8)for(const cell of cells)if(cell.kind==='blue'&&Math.floor(cell.d/10)%4===3)cell.taken=true;
+  }
   enemies.sort((a,b)=>a.d-b.d);cells.sort((a,b)=>a.d-b.d);
   return { chapter, enemies, gates, cells, bosses, seed, index };
 }
@@ -369,6 +382,17 @@ export class Game {
       cell.taken = true; this.stats.cells++; this.stats.score += cell.kind === 'blue' ? 3 : 50;
       p.energy = Math.min(CONFIG.energyMax, p.energy + (cell.kind === 'gold' ? 99 : 1));
       if (cell.kind === 'gold') p.boost = 8;
+      if(cell.kind==='guard'){
+        p.invincible=Math.max(3.5,p.invincible);
+        this.emit('guard',{x:cell.x,d:cell.d});
+      }
+      if(cell.kind==='relay'){
+        const gain=Math.min(2,CONFIG.maxTroops-p.troops);
+        p.troops+=gain;this.stats.recruits+=gain;
+        const limit=squadLimit(p.troops);
+        p.targetX=clamp(p.targetX,-limit,limit);p.x=clamp(p.x,-limit,limit);
+        this.emit('recruit',{x:cell.x,value:gain});
+      }
       p.charging = true;
       this.emit('cell', { x: cell.x, d: cell.d, gold: cell.kind === 'gold', full: p.energy === CONFIG.energyMax });
     }

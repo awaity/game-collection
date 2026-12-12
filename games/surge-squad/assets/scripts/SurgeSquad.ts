@@ -13,7 +13,7 @@ export class SurgeSquad extends Component{
  private get width(){return this.ui.width<=600?this.ui.width:Math.min(this.ui.width,this.ui.height*.5625,760)}
  async start(){
   this.ui=new GameView('surge-squad.save.v1','#081320');this.save=normalizeSave(this.ui.platform.load({}));this.save.settings.reducedMotion ||= this.ui.services.reducedMotion;
-  this.career=loadCareer('surge-squad');this.careerPanel=new CareerPanel(this.career,()=>CHAPTERS.map((c,i)=>({name:c.name,description:['中央充能 · 放电突破','密集敌群 · 赤潮来袭','双首领封锁','冰川交错阵列','断续充能带 · 控制电量','提前金色电站 · 超载爆发'][i],unlocked:i<this.save.unlocked})),(map,endless)=>this.begin(map,false,endless),'电涌补给站');
+  this.career=loadCareer('surge-squad');this.careerPanel=new CareerPanel(this.career,()=>CHAPTERS.map((c,i)=>({name:c.name,description:['中央充能 · 放电突破','密集敌群 · 赤潮来袭','双首领封锁','冰川交错阵列','断续充能带 · 控制电量','提前金色电站 · 超载爆发','潮汐涌动 · 青色护盾','山脊弯道 · 红色增援','断电带 · 双补给'][i],unlocked:i<this.save.unlocked})),(map,endless)=>this.begin(map,false,endless),'电涌补给站');
   this.careerPanel.guardDescription='每级增加 1 名初始队员';
   this.audio=this.node.addComponent(AudioSource);this.music=this.node.addComponent(AudioSource);this.music.loop=true;this.music.volume=.20;
   resources.loadDir('audio',AudioClip,(e,clips)=>{if(!e){for(const c of clips)this.clips.set(c.name,c);this.music.clip=this.clips.get('music')??null}});
@@ -53,6 +53,7 @@ this.art?.feedback.clear();this.frozen=false;this.sim=new Game(chapter,17429+(th
   for(const e of this.sim.drainEvents()){
    this.art?.feedback.event(e,this.sim);
    const messages:Record<string,string|undefined>={start:'中央蓝带蓄能，横移自动放电',recruit:`+${e.value} 队员加入`,overcharge:'金色电能 +99 · 超载强化',arena:'巨兽封锁前路 · 躲开致命重击',warning:e.bossType==='titan'?'终局重击 · 立刻离开红色区域':undefined,combo:`${e.value} 连破`,victory:'防线突破',defeat:'重新集结，再来一次','missed-gate':`错过 +${e.value} 补给`};
+   if(e.type==='guard')this.message('护盾电池 · 3.5 秒防护',1.8);
    if(messages[e.type])this.message(messages[e.type]!,e.type==='start'?4:1.8);
    if(e.type==='victory'&&this.rewardEligible&&!this.endless){this.save=recordVictory(this.save,this.sim.level.index,this.sim.stats.score);this.persist()}
    if(this.save.settings.sound){const name=e.type==='overcharge'?'recruit':e.type==='cell'?(e.gold?'gold':'cell'):e.type;const clip=this.clips.get(name);if(clip&&(name!=='shot'||this.sim.time-this.lastShot>.10)){this.audio.playOneShot(clip,.35);if(name==='shot')this.lastShot=this.sim.time;}}
@@ -97,7 +98,12 @@ this.art?.feedback.clear();this.frozen=false;this.sim=new Game(chapter,17429+(th
   u.text('title','电涌小队',0,base+(small?222:250),small?35:Math.min(59,u.height*.050),'#f4f7fb',w-24).isBold=true;
   u.text('english','S U R G E   S Q U A D',0,base+(small?187:210),11,'#c1dbed',w-30);
   u.text('tagline','蓄满电能，击穿整条防线。',0,base+(small?155:176),11,'#96aec5',w-30);
-  CHAPTERS.slice(0,3).forEach((c,i)=>{const unlocked=i<this.save.unlocked;this.button('chapter'+i,`0${i+1} ${unlocked?c.name:'· 锁定'}`,(i-1)*81,base+(small?120:133),75,()=>{if(unlocked){this.selected=i;this.sim=new Game(i)}},i===this.selected,31);this.ui.buttons.get('chapter'+i)!.label.fontSize=9});
+  const first=3*Math.floor(this.selected/3),row=base+(small?120:133),spacing=Math.min(81,(w-72)/3);
+  CHAPTERS.slice(first,first+3).forEach((c,slot)=>{const i=first+slot,unlocked=i<this.save.unlocked;this.button('chapter'+i,`0${i+1} ${unlocked?c.name:'· 锁定'}`,(slot-1)*spacing,row,spacing-6,()=>{if(unlocked){this.selected=i;this.sim=new Game(i)}},i===this.selected,31);this.ui.buttons.get('chapter'+i)!.label.fontSize=9});
+  for(const side of [-1,1]){
+    const target=first+side*3;
+    if(target>=0&&target<this.save.unlocked)this.button('chapter-page'+side,side<0?'◀':'▶',side*(spacing*1.5+14),row,28,()=>{this.selected=target;this.sim=new Game(target)},false,31);
+  }
   this.button('start','开始行动      →',0,base+73,w*.82,()=>this.begin(this.selected,false),true,52);
   this.button('demo','观看实机演示  ↗',0,base+18,210,()=>this.begin(this.selected,true),false,32);
   u.text('instruction','拖动 / A D 横移　 ·　 自动开火',0,base-15,9,'#557088',w-20);
@@ -129,7 +135,7 @@ this.art?.feedback.clear();this.frozen=false;this.sim=new Game(chapter,17429+(th
   u.panel('overlay',0,0,this.width,u.height,'#06111dc9');u.panel('result',0,0,w,height,'#102437fa');u.text('result-kicker',win?'MISSION COMPLETE':'REGROUP & RETURN',0,top-31,8,'#90b8d3',w-30);
   const stars=win?(s.stats.kills>1800&&s.stats.bosses===2?3:s.stats.kills>800?2:1):0;u.text('stars',win?[0,1,2].map(i=>i<stars?'✦':'✧').join(' '):'ϟ',0,top-73,30,win?'#f7cf70':'#fa7782',w-30);
   u.text('result-title',win?(this.endless?`无尽第 ${this.wave} 波突破`:'防线已突破'):'电涌暂时熄灭',0,top-115,small?23:27,'#f4f7fb',w-26).isBold=true;
-  u.text('result-copy',win?(this.endless?`无尽第 ${this.wave} 波 · 已获 ${this.career.lastReward} 金币`:s.level.index===CHAPTERS.length-1?'六张地图已全部打通。':'小队已抵达下一座电站。'):'先在中央蓄能，再横移清场与扩编。',0,top-150,11,'#8faec3',w-30);
+  u.text('result-copy',win?(this.endless?`无尽第 ${this.wave} 波 · 已获 ${this.career.lastReward} 金币`:s.level.index===CHAPTERS.length-1?'极夜灯阵已点亮。':'小队已抵达下一座电站。'):'先在中央蓄能，再横移清场与扩编。',0,top-150,11,'#8faec3',w-30);
   u.text('score-caption','本次得分',0,top-184,9,'#688ba6',w-30);u.text('score',String(s.stats.score),0,top-221,small?31:39,'#f4f7fb',w-30).isBold=true;
   [['敌人击破',String(s.stats.kills)],['队员存活',String(s.player.troops)],['行动用时',s.time.toFixed(1)+'s']].forEach(([title,value],i)=>{u.text('metric'+i,value,(i-1)*w*.28,top-274,18,'#d6e6f1',w*.27);u.text('metric-caption'+i,title,(i-1)*w*.28,top-299,8,'#61819c',w*.28)});
   let y=top-345;if(win){this.button('next',this.endless?'下一波 · 保留队员':s.level.index===CHAPTERS.length-1?'重返海堤 ↻':'下一段防线 →',0,y,w-44,()=>this.nextBattle(),true,44);y-=54}

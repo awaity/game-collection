@@ -69,11 +69,16 @@ export class SurgeArt {
   const u=this.ui,p=game.player,renderDistance=u.camera.fov<=36?72:u.camera.fov<50?120:160;
   this.materials.get('vanguard')!.setProperty('mainColor',new Color().fromHEX(game.skinColor));
   this.materials.get('road')!.setProperty('animation',new Vec4(game.distance,0,0,0));this.mesh('road','road',0,-.39,-90,1,1,1,'road');
-  u.shape('sea','box',['#07101e','#07101e','#07101e','#34566c','#705744','#28264c'][game.level.index],0,-1.8,-80,600,.01,600);
+  u.shape('sea','box',['#07101e','#07101e','#07101e','#34566c','#705744','#28264c','#245d6d','#3f664b','#221f49'][game.level.index],0,-1.8,-80,600,.01,600);
   for(const side of [-1,1]){u.shape('rail'+side,'box','#a6aab8',side*5.38,.13,-90,.20,.36,280);u.shape('border'+side,'box','#d2d8e7',side*5.22,.025,-90,.10,.03,280)}
-  if(game.level.index>=3)for(let i=0;i<12;i++)for(const side of[-1,1])u.shape('map-object'+i+'/'+side,game.level.index===3?'cone':game.level.index===4?'cylinder':'box',['#a6dce6','#b58c59','#7d7cb1'][game.level.index-3],side*(8+(i%3)),1,-((i*15-game.distance*.55)%170),game.level.index===3?3:1.7,3+(i%3),3);
+  if(game.level.index>=3)for(let i=0;i<12;i++)for(const side of[-1,1])u.shape('map-object'+i+'/'+side,game.level.index%3===0?'cone':game.level.index%3===1?'cylinder':'box',['#a6dce6','#b58c59','#7d7cb1','#5dccc6','#bfd98a','#8878dc'][game.level.index-3],side*(8+(i%3)),1,-((i*15-game.distance*.55)%170),game.level.index%3===0?3:1.7,3+(i%3),3);
   let blue=0,gold=0,lastBlue=Infinity,lastGold=Infinity;
   for(const c of game.level.cells){const gap=c.d-game.distance;if(gap>renderDistance+12)break;if(gap<-28||c.taken)continue;const z=zFor(gap);
+   if(c.kind==='guard'||c.kind==='relay'){
+    const y=1.35+Math.sin(time*3)*.13;
+    u.shape('pod'+c.d,c.kind==='guard'?'sphere':'box',c.kind==='guard'?'#6bffd1':'#ff8463',c.x,y,z,1,1,1);
+    if(c.kind==='relay')for(const side of [0,1])u.shape('plus'+side+'/'+c.d,'box','#ffffff',c.x,y,z+.52,side?.15:.72,side?.72:.15,.05);
+   }
    if(c.kind==='blue'&&blue<260){if(lastBlue-z<.435)continue;lastBlue=z;this.mesh(`blue-base${blue}`,'blueBase',0,.065,z);this.mesh(`blue-body${blue}`,'blueBody',0,.27,z);this.mesh(`blue-shadow${blue}`,'blueBody',0,.27,z,1,1,1,'projection');this.mesh(`blue-top${blue}`,'blueTop',0,.541,z).setRotationFromEuler(-90,0,0);blue++;}
    else if(c.kind==='gold'&&gold<48){if(lastGold-z<1.30)continue;lastGold=z;this.mesh(`gold-body${gold}`,'goldBodies',3.18,.97,z).setRotationFromEuler(0,0,90);this.mesh(`gold-band${gold}`,'goldBand',3.18,.97,z).setRotationFromEuler(0,0,90);this.mesh(`gold-top${gold}`,'goldTop',3.18,1.59,z,.82,.73,1,'decal').setRotationFromEuler(-90,0,0);for(const side of[-1,1])this.mesh(`gold-cap${gold}/${side}`,'goldCaps',3.18+1.4*side,.97,z).setRotationFromEuler(0,0,90);gold++;}
   }
