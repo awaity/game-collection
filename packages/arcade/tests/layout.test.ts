@@ -22,7 +22,7 @@ for(const [width,height,safeTop,safeBottom] of [[320,568,20,0],[390,844,44,34],[
       if(phase==='playing')assert.equal(buttons.length,players*7+1);
       for(const [i,b] of buttons.entries()){
         const name=`${phase} ${players}P ${b.id}`;
-        assert.ok(b.w>=24 && b.h>=24,`${name} too small`);
+        assert.ok(b.w>=44 && b.h>=44,`${name} too small ${b.w}x${b.h}`);
         assert.ok(b.x>=0 && b.x+b.w<=width && b.y>=safeTop && b.y+b.h<=height-safeBottom,name);
         for(const a of buttons.slice(i+1)){
           assert.ok(a.x>=b.x+b.w || b.x>=a.x+a.w || a.y>=b.y+b.h || b.y>=a.y+a.h,`${name} overlaps ${a.id}`);

@@ -1,4 +1,4 @@
-import {rect,text} from '@game-collection/arcade/display';
+import {rect,text,meter} from '@game-collection/arcade/display';
 import {disc,line} from '@game-collection/arcade/pixel';
 import type {Cartridge} from '@game-collection/arcade/types';
 import {Tide,extraLives} from './core';
@@ -13,7 +13,7 @@ const game:Cartridge<Tide>={
   slug:'tide-strike',title:'潮汐突击',duo:true,stages:routes.map(r=>r.name),buttons:['开火','跳跃','脉冲'],bleed:true,
   code:extraLives,bonusLabel:'30 命练习',
   create:({players,bonus,stage})=>new Tide(players,bonus,stage),
-  status:r=>[...r.pilots.map((p,i)=>`${i+1}P ×${p.lives}  波${p.pulse}`),`${r.score} 分`],
+  status:r=>[...r.pilots.map((p,i)=>`${i+1}P ×${p.lives}  波${p.pulse}`),`目标 ${r.bots.length}`,`${r.score} 分`],
   draw(c,r,menu){
     harbor(c,r);
     const cam=Math.floor(r.cam),t=r.tick;
@@ -54,18 +54,15 @@ const game:Cartridge<Tide>={
       for(const d of [-1,1]){
         rect(c,k,x-2+d*(3+stride),y+4,4,6);rect(c,a,x-2+d*(3+stride),y+7,4,2);
       }
-      pilot(c,x,y-3,{k,w,a:p.grace&&t%8<4?w:a,b,g,c:'#acfcff',d:'#3496bc',r:'#de4158'},1.3,p.face<0);
+      pilot(c,x,y-3,{k,w,a:p.grace?'#c5dfca':a,b,g,c:'#d4edef',d:'#5697ac',r:'#bd6057'},1.3,p.face<0);
       if(r.pilots.length===2||p.fan||p.boost){
         const label=`${i+1}P${p.fan?' 散':''}${p.boost?' 速':''}`;
         rect(c,k,x-14,y-26,28,10);text(c,label,x,y-21,8,a,27);
       }
     });
-    for(const f of r.bursts)for(let i=0;i<10;i++){
-      const a=i*Math.PI/5,d=f.age*1.55;
-      rect(c,i%2?g:w,f.x-cam+Math.cos(a)*d,f.y+Math.sin(a)*d,4,4);
-    }
-    if(r.wave)for(let x=0;x<320;x+=5){const y=(22-r.wave)*9;rect(c,'#8bfff5ce',x,y+Math.sin(x*.2)*4,6,3);}
-    if(!menu){rect(c,k,4,4,312,3);rect(c,'#91fff1',5,5,310*Math.max(...r.pilots.map(p=>p.x))/r.end,1);}
+    for(const f of r.bursts){c.save();c.globalAlpha=Math.max(0,.64-f.age/24);disc(c,f.x-cam,f.y-f.age,5,'#f4d399');c.restore();}
+    if(r.wave)for(let x=0;x<320;x+=5){const y=(22-r.wave)*9;rect(c,'#d6f4e3ad',x,y+Math.sin(x*.2)*4,6,3);}
+    if(!menu)meter(c,9,2,302,6,Math.max(...r.pilots.map(p=>p.x))/r.end);
   },
 };
 export default game;

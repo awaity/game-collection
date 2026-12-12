@@ -62,7 +62,7 @@ try{
           const a=other.getBoundingClientRect();
           return a.left<r.right&&r.left<a.right&&a.top<r.bottom&&r.top<a.bottom;
         });
-        return overlap||r.top<0||r.left<0||r.bottom>innerHeight+1||r.right>innerWidth+1||r.width<24||r.height<24;
+        return overlap||r.top<0||r.left<0||r.bottom>innerHeight+1||r.right>innerWidth+1||r.width<43.95||r.height<43.95;
       }).map(b=>b.dataset.action));
       assert.deepEqual(clipped,[]);
     };

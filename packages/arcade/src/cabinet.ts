@@ -25,6 +25,20 @@ export class Cabinet<T extends Round>{
   private signature='';
   private cleanups:(()=>void)[]=[];
   private frame=0;
+  scenery?:HTMLImageElement;
+  grain?:HTMLImageElement;
+  private entered=0;
+  private previous='';
+  private hover='';
+  private pressed=new Map<string,{time:number;down:boolean;pointer:number;from:number}>();
+  get reveal(){return this.platform.reducedMotion?1:1-Math.max(0,1-(this.platform.now()-this.entered)/200)**3;}
+  pressure(id:string){
+    const input=this.pressed.get(id);
+    if(!input)return this.hover===id?.35:0;
+    const t=this.platform.reducedMotion?1:Math.min(1,(this.platform.now()-input.time)/120);
+    if(!input.down&&t===1)this.pressed.delete(id);
+    return input.from+(Number(input.down)-input.from)*(1-(1-t)**2);
+  }
   private ctx:CanvasRenderingContext2D;
   constructor(public game:Cartridge<T>,private platform:Platform,private sync?:(state:CollectionState,hits:CanvasButton[])=>void){
     this.key=`arcade.${game.slug}.v1`;
@@ -164,24 +178,26 @@ export class Cabinet<T extends Round>{
   }
   private pointer(e:PointerInput){
     const {x,y,id,type}=e;
+    const hit=this.layout.buttons.find(b=>!b.disabled&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
     if(type==='cancel'||type==='up'){
+      this.hover='';
+      for(const [key,entry] of this.pressed)if(entry.down&&entry.pointer===id)this.pressed.set(key,{time:this.platform.now(),down:false,pointer:id,from:this.pressure(key)});
       this.pointers.delete(id);this.controls.set(id,0,0);return;
     }
+    if(type==='move')this.hover=hit?.id??'';
+    if(type==='down'&&hit)this.pressed.set(hit.id,{time:this.platform.now(),down:true,pointer:id,from:this.pressure(hit.id)});
     if(type==='down'){this.platform.unlockAudio();this.pointers.add(id);}
     if(!this.pointers.has(id))return;
-    const hit=this.layout.buttons.find(b=>!b.disabled&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
     if(hit&&!hit.id.startsWith('pad:')){
       if(type==='down')this.action(hit.id);
       else this.controls.set(id,0,0);
       return;
     }
     if(this.phase!=='playing')return;
-    const view=this.layout.viewport;
-    if(!hit&&type==='down'&&view&&this.round.tap){
-      this.round.tap((x-view.left)/view.scale,(y-view.top)/view.scale);
-      this.storeData();
-    }
+    const [,player,mask]=hit?.id.split(':')??[];
+    if(Number(mask)>=16){this.controls.set(id,Number(player),Number(mask));return;}
     for(const stick of this.layout.sticks){
+      if(hit&&stick.player!==Number(player))continue;
       const dx=x-stick.x,dy=y-stick.y;
       if(Math.abs(dx)<=stick.r&&Math.abs(dy)<=stick.r){
         const limit=Math.max(4,Math.max(Math.abs(dx),Math.abs(dy))*.44);
@@ -189,11 +205,17 @@ export class Cabinet<T extends Round>{
         this.controls.set(id,stick.player,mask);return;
       }
     }
-    const [,player,mask]=hit?.id.split(':')??[];
+    const view=this.layout.viewport;
+    if(!hit&&type==='down'&&view&&this.round.tap){
+      this.round.tap((x-view.left)/view.scale,(y-view.top)/view.scale);
+      this.storeData();
+    }
     this.controls.set(id,Number(player)||0,Number(mask)||0);
   }
   private draw(){
     const view=this.platform.viewport();
+    const scene=this.phase+this.codeOpen;
+    if(scene!==this.previous){this.previous=scene;this.entered=this.platform.now();this.pressed.clear();this.hover='';}
     this.layout=paint(this.ctx,view,this);
     if(!this.sync)return;
     const stamp=this.phase+JSON.stringify(this.layout.buttons);
