@@ -1,0 +1,18 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {Controllers,Right,Left,A,B,idle} from '../src/input';
+
+test('simultaneous pads, a short jump and held fire survive 120Hz displays',()=>{
+  const c=new Controllers();
+  c.key('KeyJ',true,2); c.key('ArrowRight',true,2);
+  c.set(3,1,B); c.set(3,1,0);
+  assert.deepEqual(c.read(0),{held:A,pressed:A});
+  assert.deepEqual(c.read(1),{held:Right|B,pressed:Right|B});
+  assert.deepEqual(c.read(1),{held:Right,pressed:0});
+  c.set(2,0,A); c.key('KeyJ',false,2);
+  assert.deepEqual(c.read(0),{held:A,pressed:0});
+  c.set(5,1,Left); c.reset();
+  assert.deepEqual(c.read(0),idle); assert.deepEqual(c.read(1),idle);
+  c.key('ArrowLeft',true,1);
+  assert.equal(c.read(0).pressed,Left);
+});

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN" data-collection-game="{{slug}}" data-collection-engine="arcade">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>{{title}} · 开局游戏</title>
+  <style>
+    html,body,main,#game,#controls{margin:0;position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+    main{background:#172439;user-select:none;-webkit-user-select:none}
+    #game{touch-action:none;outline:none}
+    #controls,#controls button{pointer-events:none}
+    #controls button{position:absolute;color:transparent;border:0;background:none;overflow:hidden}
+    #controls button:focus-visible{outline:3px solid #fff;outline-offset:-4px;box-shadow:inset 0 0 0 6px #16344b}
+  </style>
+</head>
+<body>
+  <main><canvas id="game" tabindex="0" aria-label="{{title}}"></canvas><div id="controls"></div></main>
+  <script src="./game.js" defer></script>
+</body>
+</html>

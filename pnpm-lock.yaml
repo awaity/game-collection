@@ -37,6 +37,182 @@ importers:
         specifier: 3.3.13
         version: 3.3.13(typescript@5.9.3)
 
+  games/after-school:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/bamboo-ring:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/beacon-patrol:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/bubble-orbit:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/bud-bound:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/campus-clash:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/canopy-vow:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/chain-tide:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/cloud-step:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/comet-kick:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/crystal-ascent:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   games/endless-night:
     devDependencies:
       '@game-collection/build-tools':
@@ -76,6 +252,22 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  games/frost-roll:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   games/frost-trail:
     devDependencies:
       '@game-collection/build-tools':
@@ -87,6 +279,22 @@ importers:
       '@game-collection/platform':
         specifier: workspace:*
         version: link:../../packages/platform
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/fruit-drift:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
       tsx:
         specifier: 4.20.6
         version: 4.20.6
@@ -122,6 +330,118 @@ importers:
         specifier: ^6.4.2
         version: 6.4.2(@types/node@22.20.5)(tsx@4.20.6)
 
+  games/gem-loom:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/harbor-duo:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/jade-register:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/midnight-pass:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/orbit-lancers:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/ore-trails:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/parcel-pals:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   games/plane-battle:
     dependencies:
       '@game-collection/platform':
@@ -141,6 +461,70 @@ importers:
         specifier: 6.4.2
         version: 6.4.2(@types/node@22.20.5)(tsx@4.20.6)
 
+  games/rally-rescue:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/reef-wings:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/river-oath:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/rust-bounty:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   games/shanhai-run:
     devDependencies:
       '@game-collection/build-tools':
@@ -159,6 +543,54 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  games/skyline-hoops:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/spark-maze:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/spire-guard:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   games/surge-squad:
     devDependencies:
       '@game-collection/build-tools':
@@ -170,6 +602,54 @@ importers:
       '@game-collection/platform':
         specifier: workspace:*
         version: link:../../packages/platform
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/tide-strike:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/track-festival:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  games/velvet-ring:
+    dependencies:
+      '@game-collection/arcade':
+        specifier: workspace:*
+        version: link:../../packages/arcade
+    devDependencies:
+      '@game-collection/build-tools':
+        specifier: workspace:*
+        version: link:../../packages/build-tools
       tsx:
         specifier: 4.20.6
         version: 4.20.6
@@ -235,6 +715,22 @@ importers:
       vite:
         specifier: 6.4.2
         version: 6.4.2(@types/node@22.20.5)(tsx@4.20.6)
+
+  packages/arcade:
+    dependencies:
+      '@game-collection/platform':
+        specifier: workspace:*
+        version: link:../platform
+      three:
+        specifier: 0.85.2
+        version: 0.85.2
+    devDependencies:
+      tsx:
+        specifier: 4.20.6
+        version: 4.20.6
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
 
   packages/build-tools:
     dependencies:
@@ -903,6 +1399,9 @@ packages:
     resolution: {integrity: sha512-k55yxKHwaXnpYGsOzg4Vl8+tDrWylxDEpknGjhTiZB8dFRU5rTo9CAzeycivxV3s+zlTKwrs6WxMxR95n26kwg==}
     engines: {node: '>=0.10.0'}
 
+  three@0.85.2:
+    resolution: {integrity: sha512-7WdXWM+kk12xkNhbplmeKiujCmD+9ouvpbq4en1xrKvgIM8PX7j34EM2sjS72spf+KaMSqDYhX+ce3ZgvSZ1RQ==}
+
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
@@ -1533,6 +2032,8 @@ snapshots:
   strip-outer@1.0.1:
     dependencies:
       escape-string-regexp: 1.0.5
+
+  three@0.85.2: {}
 
   tinyglobby@0.2.17:
     dependencies:

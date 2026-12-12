@@ -9,6 +9,7 @@ export async function buildMini(options: {
   entry?: string;
   assets?: { from: string; to: string }[];
   banner?: string;
+  alias?: Record<string,string>;
   audio?: Record<string, Uint8Array>;
 }) {
   const target = process.argv[2];
@@ -23,6 +24,7 @@ export async function buildMini(options: {
     bundle: true,
     format: "iife",
     platform: "neutral",
+    alias: options.alias,
     target: "es2018",
     minify: true,
     define: { __MINI_TARGET__: JSON.stringify(target) },
