@@ -78,8 +78,40 @@ const freshCamp = () => ({
     fuel: 0, workers: [], transit: [], beltTimers: { wood: 0, raw: 0 }, nextTransitId: 1, fishtraps: 0,
     staff: createCounterStaff(),
 });
+export const ORDERS = [
+    {name:'修补木桥',wood:4,raw:0,cooked:0,reward:36,item:'tea'},
+    {name:'驿站备粮',wood:0,raw:3,cooked:0,reward:48,item:'coal'},
+    {name:'夜巡热餐',wood:0,raw:0,cooked:2,reward:65,item:'tea'},
+    {name:'风雪救援',wood:3,raw:2,cooked:0,reward:74,item:'coal'},
+    {name:'雪橇商队',wood:3,raw:0,cooked:3,reward:120,item:'tea'},
+    {name:'山口宴席',wood:2,raw:2,cooked:4,reward:180,item:'coal'},
+] as const;
+const cargo=['wood','raw','cooked'] as const;
+
 /** Authoritative, serializable rules. No Three.js objects and no real-time timers. */
 export class GameState {
+    orders={index:0,tea:0,coal:0,teaUntil:0,coalUntil:0};
+    get order(){return ORDERS[this.orders.index];}
+    deliverOrder(index:number){
+        const bill=this.order;
+        if(!bill||index!==this.orders.index||cargo.some(k=>this.count(k)<bill[k]))return false;
+        // Stage the entire delivery before emitting any save notifications.
+        const remaining={wood:bill.wood,raw:bill.raw,cooked:bill.cooked};
+        this.inventory=this.inventory.filter(item=>{
+            const key=cargo.find(k=>k===item.type);
+            if(!key||remaining[key]===0)return true;
+            remaining[key]--;return false;
+        });
+        this.orders.index++;this.orders[bill.item]++;
+        this.credit(bill.reward);this.changed('delivery',index);return true;
+    }
+    useOrderItem(id:'tea'|'coal'){
+        if((id!=='tea'&&id!=='coal')||!this.orders[id])return false;
+        const end=id==='tea'?'teaUntil':'coalUntil';
+        if(this.orders[end]>this.elapsed)return false;
+        this.orders[id]--;this.orders[end]=this.elapsed+45;
+        this.changed('delivery-buff',id);return true;
+    }
     events: EventBus;
     nextId: number;
     cash: number;
@@ -675,7 +707,7 @@ export class GameState {
             if (m.kind === 'exclusive' && m.target === 'lakeCenterFishing' && resource === 'fish')
                 mult *= FISH_YIELD_MULT;
         }
-        return mult;
+        return this.orders.teaUntil>this.elapsed?mult*1.5:mult;
     }
     /** 吞并雪口商会：商路抽税 8% 归玩家（商队收益加成，可调）。 */
     getCaravanBonus() {
@@ -802,7 +834,8 @@ export class GameState {
     /** 加工提速卡：当天烤制耗时 ÷1.5。 */
     getCookTime() {
         const haste = this.buffs.cookHasteDay === this.dayNight.getDay() ? 1.5 : 1;
-        return BALANCE.cookTime / haste / (1 + (this.ages.getActiveModifiers().cooking ?? 0));
+        const heat=this.orders.coalUntil>this.elapsed?2:1;
+        return BALANCE.cookTime / haste / (1 + (this.ages.getActiveModifiers().cooking ?? 0)) / heat;
     }
     /** 呼叫补给卡：声望扣点在 Prestige 内完成，payload 在此落地。返回卡片名或 null。 */
     callSupplyCard(id: any) {
@@ -1231,6 +1264,7 @@ export class GameState {
     }
     snapshot() {
         return { version: SAVE_VERSION, world: { nodes: this.world.nodes.map((n: any) => ({ ...n })), drops: this.world.drops.map((d: any) => ({ ...d })) }, cash: this.cash, counterCash: this.counterCash,
+            ...(this.orders.index?{orders:{...this.orders}}:{}),
             inventory: this.inventory.map((i: any) => ({ ...i })), cooking: this.cooking ? { ...this.cooking } : null,
             unlockedPond: this.unlockedPond, backpackUpgraded: this.backpackUpgraded, seedCode: this.seedCode,
             position: { ...this.position }, stats: { ...this.stats }, quest: this.quest, elapsed: this.elapsed,
@@ -1277,6 +1311,9 @@ export class GameState {
             this.stats[key] = integer(data.stats?.[key], 1e12);
         this.quest = integer(data.quest, 64);
         this.elapsed = bounded(data.elapsed, 1e12); // 64 = 章节化目标链上限冗余
+        const index=integer(data.orders?.index,ORDERS.length);
+        this.orders={index,tea:integer(data.orders?.tea,Math.ceil(index/2)),coal:integer(data.orders?.coal,Math.floor(index/2)),
+            teaUntil:index?bounded(data.orders?.teaUntil,this.elapsed+45):0,coalUntil:index>=2?bounded(data.orders?.coalUntil,this.elapsed+45):0};
         if (data.version === 1) {
             // v1 tutorial order was different. Do not replay old rewards on migration.
             this.quest = data.quest >= 4 ? 4 : integer(data.quest, 3);

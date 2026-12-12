@@ -30,6 +30,12 @@ export class ResourceWorld{
   for(const n of this.nodes)this.angles.set(n.id,n.angle??0);for(const n of this.nodes)if(this.tree(n)&&n.active)collision.add(n.id,n.x,n.z,.6,.6);this.drops=state.world.drops;state.world.nodes=this.nodes;for(const d of this.drops)this.nextDropId=Math.max(this.nextDropId,d.id+1);for(let i=0;i<100;i++)this.random();
  }
  tree(n:ResourceNode){return typeof n.id==='string'&&n.id.includes('tree-')}
+ /** Don't route a new order to an empty stump or a depleted hunting ground. */
+ gatherTarget(type:'wood'|'raw',area:Point):Point{
+  const nearest=this.nodes.filter(n=>n.active&&this.tree(n)===(type==='wood')&&!n.noRespawn&&n.kind!=='rabbit')
+   .sort((a,b)=>distance(a,area)-distance(b,area))[0];
+  return nearest?{x:nearest.x,z:nearest.z}:area;
+ }
  canRespawn(n:ResourceNode,r:number){return distance(n,this.player.position)>r&&!this.state.camp.workers.some((w:any)=>distance(n,w)<r)}
  drop(type:string,x:number,z:number,count:number){if(!Object.prototype.hasOwnProperty.call(RESOURCE,type)||type==='cash'||!Number.isFinite(x)||!Number.isFinite(z)||!Number.isSafeInteger(count)||count<1||count>BALANCE.maxDrops-this.drops.length)return 0;for(let i=0;i<count;i++){const a=i*2.4+this.random(),r=.24+this.random()*.70;this.drops.push({id:this.nextDropId++,type,x:x+Math.cos(a)*r,z:z+Math.sin(a)*r,y:.35,vy:1.2+this.random(),age:0});this.random()}return count}
  strike(d:ResourceNode,p:Point,worker=false){if(!d.active||distance(d,p)>2.05)return null;const isTree=this.tree(d),count=d.yield??(isTree?8:5);if(!worker&&d.hp<=1&&this.drops.length+count>BALANCE.maxDrops){this.prompt='地面资源较多 · 先拾取，再继续采集';return null}d.hp--;d.hit=1;this.feedback.swing(p,Math.atan2(d.x-p.x,d.z-p.z),worker?.72:1);this.feedback.burst({x:d.x,y:isTree?1:.7,z:d.z},isTree?0xc28b52:0xe7f7ff,worker?5:10,2.4);if(!worker)this.feedback.sound(isTree?'chop':'hit');if(d.hp>0)return null;d.active=false;d.cooldown=d.respawnTime??(isTree?BALANCE.treeRespawn:BALANCE.bearRespawn);if(isTree)this.collision.remove(d.id);this.feedback.burst({x:d.x,y:.8,z:d.z},isTree?0xf2faff:0xffd0cb,worker?10:18,3.2);return{type:isTree?'wood':'raw',count}}
