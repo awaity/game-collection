@@ -4,6 +4,10 @@
 
 **在线大厅：https://awaity.github.io/game-collection/**
 
+当前源码登记 40 款游戏。新增的 **30 款原创街机游戏** 共 183 关，其中 12 款支持同屏双人；关卡、道具、每日三关及验收范围见 [街机合集与旧作扩展](docs/ARCADE-COLLECTION.md)。下表是原有十款的线上入口，新源码的构建状态与线上版本分开记录。
+
+只试玩新增作品时，安装依赖后执行 `pnpm build:portable`，在浏览器直接打开 `dist/portable/index.html`。离线厅不依赖 Creator 或本地服务器，不替代正式全站构建。
+
 | 游戏 | 在线入口 | 共用技术 | 构建目标 |
 | --- | --- | --- | --- |
 | 向僵尸开炮 | [守卫](https://awaity.github.io/game-collection/games/zombie-fire/) | Cocos Creator 3.8.8 + TypeScript | Web / 微信 / 抖音 |
@@ -17,24 +21,26 @@
 | 尸潮防线 | [守线](https://awaity.github.io/game-collection/games/zombie-lane/) | TypeScript + Canvas 2D | Web / 微信 / 抖音 |
 | 弹幕小队 | [出击](https://awaity.github.io/game-collection/games/volley-run/) | JavaScript + Three.js r140 | Web / 微信 / 抖音 |
 
-十款游戏均提供独立原生小游戏 `game.js` 工程。平台包纳入构建和无 DOM 模拟宿主验证；六款复杂游戏由官方 Cocos Creator 导出，弹幕小队使用实际 WebGL 和本地 GLB 模型。**官方微信／抖音开发者工具、真机和平台审核尚未完成**，具体范围见 [验证记录](docs/MULTIPLATFORM-VERIFICATION.md)。网页发布不代表小游戏已上线平台。
+40 款游戏均提供独立的微信、抖音 `game.js` 构建目标。六款复杂游戏由官方 Cocos Creator 导出，弹幕小队使用 WebGL 和本地 GLB 模型。原生平台的构建、模拟宿主、开发者工具、真机是四个不同的验证阶段。**官方微信／抖音开发者工具、真机和平台审核尚未完成**。原有十款的历史记录见 [多平台验证](docs/MULTIPLATFORM-VERIFICATION.md)，新增游戏与本次扩展见 [街机合集](docs/ARCADE-COLLECTION.md)。
 
-五款游戏新增独立金币、签到、每日任务、成就、五套皮肤和三项永久强化。无尽模式提供双倍击破金币与波次奖金。具体内容与存档规则见 [本轮扩展说明](docs/EXPANSION-2026-10.md)。
+五款游戏的独立金币、签到、每日任务、成就、五套皮肤和三项永久强化，详见 [2026 年 10 月扩展说明](docs/EXPANSION-2026-10.md)。
 
 ## 目录与边界
 
 ```text
 apps/portal/                  Vue 3 + Vite + TS 大厅
-games/zombie-fire/             射击塔防，三十六关、技能构筑与无尽尸潮
-games/shanhai-run/             山海跑酷，四区域、八试炼与无尽逃亡
-games/endless-night/           无尽长夜，四角色、五烽火与守夜人试炼
-games/frost-trail/             雪原小营，采集生产、扩张与四种终局
-games/surge-squad/             电涌小队，六地图、充能激光与无尽接战
-games/final-door/              最后一道门，六路线、无尽接战与成长回放
-games/garden-guard/            花园守卫，二十四关、十二种挑战与全植物无尽
+games/<slug>/                  三十款街机的独立玩法、绘制、入口和测试
+games/zombie-fire/             射击塔防，三十六关主线、灯港六关与无尽尸潮
+games/shanhai-run/             山海跑酷，四区域、十二试炼与无尽逃亡
+games/endless-night/           无尽长夜，三段短夜、五烽火与守夜人试炼
+games/frost-trail/             雪原小营，六份订单、扩张与四种终局
+games/surge-squad/             电涌小队，九地图、充能激光与无尽接战
+games/final-door/              最后一道门，九路线、无尽接战与成长回放
+games/garden-guard/            花园守卫，二十八关、十二种挑战与全植物无尽
 games/plane-battle/            飞机大战，共享规则、Canvas、UI 与三端入口
 games/zombie-lane/             尸潮防线，共享规则、Canvas、UI 与三端入口
 games/volley-run/              弹幕小队，共享模拟、Three 场景、本地模型
+packages/arcade/              街机机台、双人控制器、每日三关与类型共用规则
 packages/platform/            输入、时钟、安全区、存储、音频、二进制资源
 packages/cocos-runtime/       共用 Creator 视图、输入与语义 Web 控件
 packages/build-tools/         三端打包、官方 Creator、分包与 WASM 校验
@@ -48,7 +54,7 @@ dist/site/                    完整静态站点（不提交源码分支）
 
 大厅不加载游戏引擎；游戏核心不引用 DOM、`wx` 或 `tt`。平台能力经适配器注入。微信、抖音工程不依赖网页大厅、WebView 或 WXML 小程序页面。架构、平台差异与 AppID 说明见 [三端工程说明](docs/PLATFORMS.md)。
 
-统一标识、资源就绪后的入场动画、跳过与加载恢复见 [品牌与入场规范](docs/BRAND-ENTRANCE.md)。十款游戏共享交互，各自保留玩法与存档。
+统一标识、资源就绪后的入场动画、跳过与加载恢复见 [品牌与入场规范](docs/BRAND-ENTRANCE.md)。各款游戏共享交互，保留独立玩法与存档。
 
 ## 开发与验证
 
@@ -71,6 +77,9 @@ pnpm dev:volley-run            # 弹幕小队 :4273
 ```bash
 pnpm build          # 大厅 + 全部 Web 游戏，聚合到 dist/site
 pnpm build:mini     # 读取 catalog，构建所有微信 / 抖音工程
+pnpm build:portable # 只构建 30 款街机与离线厅，无需安装 Creator
+pnpm verify:portable     # 检查离线链接、脚本、许可与资源
+pnpm verify:portable:web # Chromium 断网检查手机横竖屏和桌面
 pnpm check          # 发布前统一检查（含真实浏览器和原生宿主）
 ```
 
