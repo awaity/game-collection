@@ -25,9 +25,11 @@ function bt(e3?: any): any {
 var xt: any = (e3?: any) => yt(`weapons`, e3);
 var St: any = (e3?: any) => yt(`passives`, e3);
 var Ct: any = (e3?: any) => yt(`relics`, e3);
-var wt: any = (e3?: any) => yt(`items`, e3);
+var wt: any = (e3?: any) => e3==='dawn' ? {name:'晨露',desc:'获得 3 秒守护与 6 秒疾行。'} : yt(`items`, e3);
 var Tt: any = (e3?: any) => yt(`deedText`, e3);
 function Et(e3?: any): any {
+    const trial=nightTrials.find(t=>t.id===e3);
+    if(trial)return trial;
     let t2: any = vt(`stages`, e3) ?? [e3, ``, ``, ``];
     return { name: t2[0], place: t2[1], intro: t2[2], outro: t2[3] };
 }
@@ -39,9 +41,25 @@ var jt: any = { flare: { cd: 14 }, tumble: { cd: 4.5 }, sanctuary: { cd: 24 }, d
 var Mt: any = [{ id: `might`, max: 10, cost: 60 }, { id: `vitality`, max: 10, cost: 50 }, { id: `armor`, max: 5, cost: 120 }, { id: `recovery`, max: 8, cost: 70 }, { id: `swift`, max: 5, cost: 80 }, { id: `radiance`, max: 5, cost: 90 }, { id: `haste`, max: 6, cost: 150 }, { id: `reach`, max: 5, cost: 50 }, { id: `growth`, max: 8, cost: 90 }, { id: `headstart`, max: 3, cost: 220 }, { id: `greed`, max: 8, cost: 70 }, { id: `luck`, max: 5, cost: 100 }, { id: `legion`, max: 1, cost: 1200 }, { id: `reroll`, max: 5, cost: 120 }, { id: `banish`, max: 5, cost: 120 }, { id: `revival`, max: 2, cost: 600 }, { id: `m_wren`, max: 3, cost: 250, hero: `wren` }, { id: `m_mira`, max: 3, cost: 250, hero: `mira` }, { id: `m_oskar`, max: 3, cost: 250, hero: `oskar` }, { id: `m_sable`, max: 3, cost: 250, hero: `sable` }];
 var Nt: any = (e3?: any, t2?: any) => Math.round(e3.cost * (1 + t2 * 0.9));
 var Pt: any = [{ id: `tonic_s`, cost: 40, heal: 0.25, color: `#ff7b72` }, { id: `tonic_m`, cost: 90, heal: 0.5, color: `#ff5a48` }, { id: `tonic_l`, cost: 170, heal: 1, color: `#e0302a` }, { id: `ward`, cost: 120, dur: 5, color: `#9fd8ff` }, { id: `draught`, cost: 70, dur: 8, color: `#7ee787` }, { id: `firebomb`, cost: 110, color: `#ffb347` }, { id: `lodestone`, cost: 50, color: `#79c0ff` }];
+Pt.push({id:'dawn',cost:140,dur:3,color:'#75ebbc'});
 var Ft: any = Pt.map((e3?: any) => e3.id);
 var It: any = 0.6;
 var Lt: any = [{ id: `graveyard`, world: [2600, 1800], bossAt: 300, boss: `colossus`, hpMul: 1.4, dmgMul: 1.3, rate: 1.15, mix: [[`crow`, 0, 5, 2], [`shambler`, 0, 5, 4], [`gravebound`, 40, 3, 5], [`archer`, 90, 1.2, 1.6], [`digger`, 130, 0.5, 1.1], [`banshee`, 180, 0.8, 1.5]], events: [[60, `ring`, `crow`, 36], [105, `elite`, `headless`, 1], [150, `ring`, `shambler`, 44], [210, `elite`, `headless`, 1], [240, `wall`, `gravebound`, 40], [275, `ring`, `banshee`, 24]], look: `churchyard` }, { id: `mill`, world: [2800, 1900], bossAt: 330, boss: `bogmother`, hpMul: 1.9, dmgMul: 1.55, rate: 1.2, mix: [[`leech`, 0, 6, 3], [`drowned`, 0, 5, 4], [`toad`, 60, 1.2, 1.8], [`bogslime`, 100, 1, 1.6], [`wisp`, 150, 0.8, 1.4], [`mirebrute`, 200, 0.3, 0.6], [`bogwitch`, 70, 0.5, 0.9]], events: [[55, `ring`, `leech`, 48], [110, `elite`, `sentinel`, 1], [160, `wall`, `drowned`, 40], [215, `elite`, `sentinel`, 1], [250, `ring`, `bogslime`, 20], [300, `ring`, `wisp`, 28]], ground: `mud`, look: `mill` }, { id: `ashwood`, world: [2800, 2e3], bossAt: 360, boss: `stag`, hpMul: 2.25, dmgMul: 1.49, rate: 1.25, mix: [[`imp`, 0, 5, 3], [`ashwolf`, 0, 3, 4], [`husk`, 45, 2, 3], [`caller`, 100, 1.2, 1.8], [`treant`, 150, 0.5, 1.1], [`cinder`, 200, 0.8, 1.5], [`ashshaman`, 60, 0.5, 0.9]], events: [[60, `ring`, `imp`, 40], [120, `elite`, `alpha`, 1], [170, `pack`, `ashwolf`, 16], [230, `elite`, `alpha`, 1], [270, `ring`, `husk`, 30], [320, `pack`, `ashwolf`, 24]], ground: `ash`, look: `ashwood` }, { id: `pass`, world: [2600, 2200], bossAt: 390, boss: `wormhead`, hpMul: 3.1, dmgMul: 1.95, rate: 1.3, mix: [[`frostbat`, 0, 5, 2], [`iceskel`, 0, 5, 4], [`snowwolf`, 50, 2, 3.5], [`shard`, 100, 1, 1.6], [`yeti`, 150, 0.5, 1.1], [`rime`, 200, 0.8, 1.6], [`frostseer`, 60, 0.6, 1]], events: [[60, `ring`, `frostbat`, 44], [120, `elite`, `frostknight`, 1], [180, `wall`, `iceskel`, 44], [240, `elite`, `frostknight`, 1], [280, `pack`, `snowwolf`, 22], [340, `ring`, `rime`, 30]], ground: `ice`, look: `pass` }, { id: `cathedral`, world: [2400, 2400], bossAt: 450, boss: `king`, hpMul: 3.8, dmgMul: 2.15, rate: 1.35, mix: [[`gargoyle`, 0, 4, 3], [`hollow`, 0, 5, 4], [`cultist`, 60, 1.2, 1.8], [`specter`, 120, 0.8, 1.6], [`bellgolem`, 160, 0.5, 1.1], [`gravebound`, 0, 2, 2], [`hollowpriest`, 50, 0.6, 1.1]], events: [[60, `ring`, `gargoyle`, 40], [110, `elite`, `moonknight`, 1], [170, `ring`, `hollow`, 50], [230, `elite`, `headless`, 2], [290, `wall`, `hollow`, 48], [340, `elite`, `moonknight`, 1], [390, `ring`, `specter`, 36]], look: `cathedral` }, { id: `vigil`, world: [2400, 2400], bossAt: 6, rush: [[`colossus`, 1.4, 1.3], [`bogmother`, 1.9, 1.55], [`stag`, 2.25, 1.49], [`wormhead`, 3.1, 1.95], [`king`, 3.8, 2.15]], gap: 8, keeperHp: 3, hordeRate: 0.6, boost: 24, clearBonus: 500, hpMul: 1.4, dmgMul: 1.3, rate: 1, mix: [], events: [], horde: [`hollow`, `gravebound`, `specter`, `drowned`, `iceskel`], hordeLead: `king`, look: `cathedral`, mood: { fog: 1574920, fogD: 5e-4, amb: 4858928, ambI: 2, hemiSky: 10508906, hemiGnd: 1970196, moon: 16758952, moonI: 1.5, outer: 2232340, bloom: 0.8 } }].map((e3?: any, t2?: any) => ({ ...e3, index: t2 }));
+// Trial numbers are independent of the six existing environment bundles.
+const nightTrials=[
+    {id:'bell-watch',name:'钟楼值夜',environment:0,place:'短夜 · 环形包围',intro:'钟声响过三次，守护者会从墓园深处醒来。',outro:'最后一声钟鸣传到了城外。',bossAt:65,
+     gear:{crossbow:5,bell:4,flail:3},passives:{heart:1,plate:1,tome:1},
+     mix:[['crow',0,3,2],['shambler',0,3,4],['archer',25,.4,.8]],events:[[15,'ring','crow',14],[30,'elite','headless',1],[48,'ring','shambler',20]]},
+    {id:'reed-watch',name:'苇滩孤灯',environment:1,place:'短夜 · 交错潮墙',intro:'两道潮墙中间，有一条通往旧磨坊的路。',outro:'水车转了起来，村子重新有了灯。',bossAt:80,
+     gear:{crossbow:6,knives:4,spades:3},passives:{boots:1,tome:2,plate:2},
+     mix:[['leech',0,4,3],['drowned',0,2,3],['wisp',35,.5,1]],events:[[18,'wall','drowned',14],[32,'elite','sentinel',1],[48,'wall','drowned',20],[62,'ring','leech',24]]},
+    {id:'ash-watch',name:'林间余烬',environment:2,place:'短夜 · 连续追逐',intro:'循着林道上的火星，熬过最后两次追逐。',outro:'焦黑的树干间透出了晨光。',bossAt:95,
+     gear:{crossbow:6,flail:5,bell:4},passives:{boots:2,tome:2,oil:1,quiver:1},
+     mix:[['imp',0,3,3],['ashwolf',0,2,3],['husk',40,.6,1]],events:[[16,'ring','imp',15],[29,'elite','alpha',1],[46,'pack','ashwolf',10],[69,'pack','ashwolf',14]]},
+];
+for(const [offset,trial] of nightTrials.entries()){
+    Lt.push({...Lt[trial.environment],...trial,index:Lt.length,boost:2,hpMul:1+offset*.2,dmgMul:1+offset*.15,rate:1+offset*.1});
+}
 var Rt: any = { hp: 1.6, dmg: 1.25, rate: 1.35, embers: 1.75 };
 var zt: any = [`flail`, `crossbow`, `knives`, `bell`, `spades`, `storm`, `water`, `hook`, `wisps`, `sickle`, `censer`, `raven`];
 var Bt: any = { flail: { color: `#ffd166`, evo: `oil`, into: `sunflail` }, crossbow: { color: `#79c0ff`, evo: `tome`, into: `dawnbreaker` }, knives: { color: `#c9d1d9`, evo: `boots`, into: `edges` }, bell: { color: `#e0c070`, evo: `heart`, into: `toll` }, spades: { color: `#a0b0c0`, evo: `plate`, into: `halo` }, storm: { color: `#ffe066`, evo: `clover`, into: `wrath`, unlock: { stage: 0 } }, water: { color: `#7ad8ff`, evo: `root`, into: `font`, unlock: { level: 25 } }, hook: { color: `#d2a8ff`, evo: `fist`, into: `reaper`, unlock: { kills: 2500 } }, wisps: { color: `#ffb86a`, evo: `chrism`, into: `choir` }, sickle: { color: `#d8e0e8`, evo: `quiver`, into: `harvest` }, censer: { color: `#c9a35a`, evo: `magnet`, into: `thurible`, unlock: { stage: 0 } }, raven: { color: `#8a8aa8`, evo: `feather`, into: `unkindness`, unlock: { level: 15 } }, sunflail: { color: `#ffb347`, evolved: true }, dawnbreaker: { color: `#bfe3ff`, evolved: true }, edges: { color: `#ffffff`, evolved: true }, toll: { color: `#ffe9a8`, evolved: true }, halo: { color: `#dfe8f0`, evolved: true }, wrath: { color: `#fff3a0`, evolved: true }, font: { color: `#b8f0ff`, evolved: true }, reaper: { color: `#e8c8ff`, evolved: true }, choir: { color: `#ffd8a0`, evolved: true }, harvest: { color: `#ffffff`, evolved: true }, thurible: { color: `#ffe0a0`, evolved: true }, unkindness: { color: `#b8b8e0`, evolved: true } };
@@ -58,6 +76,8 @@ function nn(e3?: any, t2?: any): any {
 }
 var rn: any = (e3?: any, t2?: any) => nn(e3, t2.unlock);
 function an(e3?: any, t2?: any): any {
+    if(!Number.isInteger(t2)||!Lt[t2])return false;
+    if(Lt[t2].environment!==undefined)return Lt[t2].environment===0||!!e3.cleared[t2-1];
     return Lt[t2]?.rush ? Lt.slice(0, 5).every((t3?: any, n2?: any) => e3.cleared[n2]) : t2 === 0 || !!e3.cleared[t2 - 1];
 }
 var on: any = (e3?: any) => new Set(zt.filter((t2?: any) => nn(e3, Bt[t2].unlock)));
@@ -945,6 +965,11 @@ function Xs(e3?: any, t2?: any): any {
         let t3: any = Math.round(r2.maxHp * n2.heal);
         r2.hp = Math.min(r2.maxHp, r2.hp + t3), Ko(e3, i2, a2 - 26, `+${t3}`, `#7ee787`, 1.3), H(e3, i2, a2, 14, 8316807, 2.4), e3.rings.push({ x: i2, y: a2, r: 10, max: 90, t: 0, T: 18, color: 8316807 }), U(e3, `heal`);
     }
+    else if(t2==='dawn'){
+        r2.ward=Math.max(r2.ward,n2.dur*60);
+        r2.swift=Math.max(r2.swift,n2.dur*120);
+        e3.rings.push({x:i2,y:a2,r:10,max:72,t:0,T:18,color:o2});U(e3,'ward');
+    }
     else if (t2 === `ward`)
         r2.ward = (n2.dur ?? 0) * 60, e3.rings.push({ x: i2, y: a2, r: 10, max: 60, t: 0, T: 16, color: o2 }), U(e3, `ward`);
     else if (t2 === `draught`)
@@ -1240,6 +1265,11 @@ function wc(e3?: any, t2?: any): any {
     if (t2 === `wormhead`)
         return Ec(e3, n2.x, n2.y);
     let r2: any = ec(e3, t2, n2.x, n2.y);
+    // Short watches allow much less time to gain levels before the keeper.
+    if(r2&&e3.stage.environment!==undefined){
+        const scale=Math.sqrt(e3.stage.bossAt/Lt[e3.stage.environment].bossAt);
+        r2.maxHp=r2.hp=Math.round(r2.maxHp*scale);
+    }
     return r2 && H(e3, n2.x, n2.y, 40, r2.def.c, 4), r2;
 }
 var Tc: any = 4;
@@ -1758,6 +1788,14 @@ var Xc: any = { churchyard({ W: e3, H: t2, rnd: n2, box: r2, circle: i2, prop: a
 function Zc({ stageIndex: e3 = 0, heroId: t2 = `wren`, hearth: n2 = {}, blood: r2 = false, seed: i2 = 1, unlocked: a2 = null, title: o2 = false, items: s2 = {} }: any = {}): any {
     let c2: any = Lt[e3], l2: any = At.find((e4?: any) => e4.id === t2) || At[0], u2: any = new jn(), d2: any = { phys: u2, stage: c2, heroDef: l2, blood: r2, seed: i2, hearthLv: n2, rng: dn(i2), title: o2, frame: 0, clock: 0, phase: `play`, phaseT: 0, hpMul: c2.hpMul * (r2 ? Rt.hp : 1), dmgMul: c2.dmgMul * (r2 ? Rt.dmg : 1), rateMul: c2.rate * (r2 ? Rt.rate : 1), monsters: [], shots: [], spits: [], orbs: [], gems: [], pickups: [], censers: [], ravens: [], relics: [], relicPending: 0, relicDropped: false, relicsSeen: /* @__PURE__ */ new Set(), martyrT: 0, particles: [], floaters: [], arcs: [], bolts: [], rings: [], beams: [], banners: [], globs: [], hazards: [], zones: [], elites: [], boss: null, bossSpawned: false, bossKilledAt: 0, bossSpawnedAt: 0, kills: 0, embers: 0, tithe: 0, clearBonus: 0, damageTaken: 0, dmgBy: {}, killsBy: {}, weaponsSeen: /* @__PURE__ */ new Set(), monstersSeen: /* @__PURE__ */ new Set(), evolved: [], spawnAcc: 0, events: [], cards: [], rollId: 0, chest: null, levelUpQueue: 0, chestQueue: 0, startBoost: 0, rerolls: n2.reroll || 0, banishes: n2.banish || 0, banished: /* @__PURE__ */ new Set(), unlocked: a2 || new Set(zt), freeze: 0, flash: 0, eclipse: 0, shakeAmp: 0, shakeT: 0, sfx: [], hitsThisFrame: 0, gemStreak: 0, gemStreakT: 0, beaconLit: 0, items: { ...s2 }, itemCd: 0, itemLog: [], itemsUsedTotal: 0, wantItem: null, wantActive: false, rushIdx: 0, rushNext: c2.bossAt * 60, rushHome: null, rushCalls: 0, wrathT: 0, rushWrathFor: null, fastKeeper: false };
     d2.world = Yc(u2, c2), d2.zones.push(...Array.from<any>(d2.world.zones)), d2.hero = zs(d2), Bs(d2), as(d2, l2.weapon);
+    // Loaned gear does not count as earned levels or skip future XP choices.
+    if (!o2 && c2.gear) {
+        for (const [id, levels] of Object.entries<number>(c2.gear)) {
+            for (let i=0;i<levels;i++) as(d2,id);
+        }
+        Object.assign(d2.hero.passives,c2.passives);
+        Bs(d2);
+    }
     for (let e4 of d2.world.candles)
         ec(d2, `candle`, e4.x, e4.y);
     let f2: any = o2 ? 0 : (c2.boost ?? c2.index * 2) + 2 * (n2.headstart || 0);
