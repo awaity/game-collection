@@ -28,7 +28,14 @@ for(const target of (mode==='web'?[]:['weixin','douyin'])){
  const p=await browser.newPage({viewport:{width:390,height:844}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));
  try{
   await p.goto(host.url);let s=await p.evaluate(target=>boot('final-door',target,1),target);
-  async function frames(count=3){s=await p.evaluate(count=>call({type:'frames',count}),count);assert.deepEqual(s.errors,[]);assert.deepEqual(errors,[]);return s;}
+  async function frames(count=3){
+   // Bound each software-WebGL request without skipping any rendered frames.
+   for(let left=count;left>0;left-=8){
+    s=await p.evaluate(count=>call({type:'frames',count}),Math.min(left,8));
+    assert.deepEqual(s.errors,[]);assert.deepEqual(errors,[]);
+   }
+   return s;
+  }
   async function event(name,x=0,y=0){s=await p.evaluate(({name,x,y})=>call({type:'event',name,event:{touches:name==='TouchEnd'?[]:[{identifier:1,clientX:x,clientY:y,pageX:x,pageY:y}],changedTouches:[{identifier:1,clientX:x,clientY:y,pageX:x,pageY:y}]}}),{name,x,y});}
   async function tap(id){const b=s.state.controls.find(b=>b.id===id);assert.ok(b,`Missing ${id}: ${s.state.controls.map(b=>b.id)}`);await event('TouchStart',b.x,b.y);await event('TouchEnd',b.x,b.y);await frames();}
   for(let i=0;i<100&&(!s.state||s.state.phase==='loading');i++){await p.waitForTimeout(60);await frames();}
