@@ -11,7 +11,7 @@ export class WebPlatform implements Platform {
   constructor(public canvas: HTMLCanvasElement) {
     this.safe = document.createElement("div");
     this.safe.style.cssText =
-      "position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
+      'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
     document.body.append(this.safe);
     this.view = this.measure();
   }
@@ -24,6 +24,8 @@ export class WebPlatform implements Platform {
       dpr: Math.min(devicePixelRatio || 1, 2),
       safeTop: parseFloat(style.paddingTop) || 0,
       safeBottom: parseFloat(style.paddingBottom) || 0,
+      safeLeft: parseFloat(style.paddingLeft) || 0,
+      safeRight: parseFloat(style.paddingRight) || 0,
     };
   }
   viewport() {

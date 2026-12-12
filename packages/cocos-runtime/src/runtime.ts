@@ -1,14 +1,27 @@
 import {
   Camera, Canvas, Color, DirectionalLight, EffectAsset, Graphics, Input, Label, Layers,
-  LabelOutline, Material, Mesh, MeshRenderer, Node, UITransform, Vec3, Vec4,
+  LabelOutline, Material, Mesh, MeshRenderer, Node, UITransform, Vec3, Vec4, UIOpacity,
   director, game, Game, input, primitives, resources, utils, view, ResolutionPolicy, sys,
   type EventKeyboard, type EventTouch,
 } from 'cc';
 import { createCocosPlatform } from 'db://assets/collection/platform/cocos-host';
 import { cocosServices, CocosWebControls } from 'db://assets/collection/platform/cocos-services';
 import {BRAND,GATE_PATHS,Entrance} from 'db://assets/collection/platform/brand';
+import {fitTouches,paper} from 'db://assets/collection/platform/paper';
 
 export const color = (hex: string) => new Color().fromHEX(hex);
+
+/** The frame is a separate Graphics layer. Retain sharp rects only for full bleeds. */
+function frame(g:Graphics,w:number,h:number,fill:string,border:string){
+  const x=w/2,y=h/2,r=Math.min(18,y*.88,x*.88);
+  g.clear();g.fillColor=color(fill);g.strokeColor=color(border);g.lineWidth=1.15;
+  g.moveTo(-x+r,-y);g.quadraticCurveTo(0,-y+.8,x-r,-y);
+  g.quadraticCurveTo(x,-y,x,-y+r);g.lineTo(x,y-r);g.quadraticCurveTo(x,y,x-r,y);
+  g.quadraticCurveTo(-x*.35,y-.7,-x+r,y);g.quadraticCurveTo(-x,y,-x,y-r);
+  g.lineTo(-x,-y+r);g.quadraticCurveTo(-x,-y,-x+r,-y);g.close();g.fill();g.stroke();
+  g.strokeColor=color('#fff8ce30');g.lineWidth=2;
+  g.moveTo(-x+r,y-4);g.quadraticCurveTo(0,y-2,x-r,y-5);g.stroke();
+}
 
 /** Reusable Creator services. Game state remains in each game's pure core. */
 export class GameView {
@@ -31,6 +44,24 @@ export class GameView {
   private readonly usedObjects = new Set<string>();
   private readonly usedTexts = new Set<string>();
   private readonly usedButtons = new Set<string>();
+  private readonly papers:{x:number;y:number;w:number;h:number}[]=[];
+  private readonly panelStyles=new Map<string,string>();
+  private readonly feedback=new Map<string,{start:number;down:boolean;from:number}>();
+  private readonly press=(id:string,down:boolean)=>{
+    if(this.services.reducedMotion)return;
+    const b=this.buttons.get(id);if(b?.node.active)this.feedback.set(id,{start:performance.now(),down,from:b.node.scale.x});
+  };
+  private readonly appearances=new Map<Node,number>();
+  private reveal(node:Node,y:number,visible:boolean,reward=false){
+    if(this.services.reducedMotion)return;
+    if(!visible)this.appearances.set(node,performance.now());
+    const start=this.appearances.get(node);if(start===undefined)return;
+    const t=Math.min(1,(performance.now()-start)/(reward?1350:200));
+    const p=1-(1-t)**3,opacity=node.getComponent(UIOpacity)??node.addComponent(UIOpacity);
+    opacity.opacity=Math.round(255*(reward?Math.min(1,(1-t)*3):p));
+    node.setPosition(node.position.x,y+(reward?t*17:(p-1)*7),0);
+    if(t>=1)this.appearances.delete(node);
+  }
   width = 390;
   height = 844;
   onHide = () => {};
@@ -106,6 +137,7 @@ export class GameView {
   resize() {
     const frame = view.getFrameSize();
     if (frame.width !== this.frameWidth || frame.height !== this.frameHeight) {
+      Object.assign(this.insets,this.services.insets());
       this.frameWidth = frame.width; this.frameHeight = frame.height;
       view.setDesignResolutionSize(frame.width, frame.height, ResolutionPolicy.SHOW_ALL);
     }
@@ -152,6 +184,7 @@ export class GameView {
 
   begin() {
     this.resize();
+    this.papers.length=0;
     this.usedObjects.clear(); this.usedTexts.clear(); this.usedButtons.clear();
   }
 
@@ -161,17 +194,27 @@ export class GameView {
     if (!label) {
       const node = new Node(id); node.parent = this.canvas; node.layer = Layers.Enum.UI_2D;
       node.addComponent(UITransform);
-      label = node.addComponent(Label); label.fontFamily = 'Noto Sans CJK SC';
+      label = node.addComponent(Label); label.fontFamily = sys.isBrowser?'Valley':'Noto Sans CJK SC';
       label.overflow = Label.Overflow.SHRINK; label.horizontalAlign = Label.HorizontalAlign.CENTER;
       label.verticalAlign = Label.VerticalAlign.CENTER; label.enableWrapText = true;
       this.texts.set(id, label);
     }
+    const visible=label.node.active&&label.string!=='';
     label.node.active = true; label.node.setPosition(x, y, 0);
     label.horizontalAlign=Label.HorizontalAlign.CENTER;label.isBold=false;
     label.node.setSiblingIndex(this.canvas.children.length - 1);
     label.node.getComponent(UITransform)!.setContentSize(width, size * 2.6);
     label.fontSize = size; label.lineHeight = size * 1.4;
-    label.color = color(hex); if (label.string !== value) label.string = value;
+    const onPaper=this.papers.some(p=>Math.abs(x-p.x)<p.w/2&&Math.abs(y-p.y)<p.h/2);
+    const warm=/^#(ff|ef|f3)[a-d][0-9a-f][0-9a-b]/i.test(hex);
+    label.color = color(onPaper?(warm?paper.persimmon:paper.ink):hex);
+    if (id==='toast'||id==='event-toast'){
+      const stillVisible=visible&&label.string===value;
+      const back=this.objects.get(`panel:${id}`);
+      if(back?.active)this.reveal(back,y,stillVisible,true);
+      this.reveal(label.node,y,stillVisible,true);
+    }
+    if (label.string !== value) label.string = value;
     return label;
   }
 
@@ -181,30 +224,35 @@ export class GameView {
     if (!button) {
       const node = new Node(id); node.parent = this.canvas; node.layer = Layers.Enum.UI_2D;
       node.addComponent(UITransform);
-      const g = node.addComponent(Graphics); g.fillColor = color(accent ? '#159cfa' : '#203e5c');
-      g.strokeColor = color(accent ? '#67d9ff' : '#49667f'); g.lineWidth = 1;
-      g.roundRect(-width / 2, -height/2, width, height, 10); g.fill(); g.stroke();
+      node.addComponent(Graphics);
       const textNode = new Node('Label'); textNode.parent = node; textNode.layer = Layers.Enum.UI_2D;
       textNode.addComponent(UITransform).setContentSize(width - 12, height-4);
       const label = textNode.addComponent(Label); label.fontSize = 14; label.lineHeight = 20;
-      label.fontFamily = 'Noto Sans CJK SC';
+      label.fontFamily = sys.isBrowser?'Valley':'Noto Sans CJK SC';
       label.isBold = true;
       label.overflow = Label.Overflow.SHRINK;
       label.horizontalAlign = Label.HorizontalAlign.CENTER; label.verticalAlign = Label.VerticalAlign.CENTER;
-      button = { node, label, action, width, height, accent }; this.buttons.set(id, button);
+      button = { node, label, action, width:0, height:0, accent }; this.buttons.set(id, button);
       let enteringTouch=false;
-      node.on(Node.EventType.TOUCH_START,()=>{enteringTouch=!!this.entrance&&!this.entrance.done;});
-      node.on(Node.EventType.TOUCH_CANCEL,()=>{enteringTouch=false;});
+      node.on(Node.EventType.TOUCH_START,()=>{this.press(id,true);enteringTouch=!!this.entrance&&!this.entrance.done;});
+      node.on(Node.EventType.TOUCH_CANCEL,()=>{this.press(id,false);enteringTouch=false;});
+      node.on(Node.EventType.TOUCH_END,()=>this.press(id,false));
       node.on(Node.EventType.TOUCH_END, () => {if(enteringTouch||(this.entrance&&!this.entrance.done)){enteringTouch=false;this.entrance?.skip();return;}this.buttons.get(id)!.action();});
     }
-    button.node.getComponent(UITransform)!.setContentSize(width, height);
+    const selected=accent&&/^(chapter\d|skin:|route\d|item:)/.test(id);
     if (width !== button.width || height !== button.height || accent !== button.accent) {
-      const g = button.node.getComponent(Graphics)!; g.clear();
-      g.fillColor = color(accent ? '#159cfa' : '#203e5c'); g.strokeColor = color(accent ? '#67d9ff' : '#49667f');
-      g.roundRect(-width/2,-height/2,width,height,10); g.fill(); g.stroke();
+      frame(button.node.getComponent(Graphics)!,width,height,selected?paper.honey:accent?paper.leaf:paper.sheet,selected?'#bf955f':accent?'#38583f':paper.line);
       button.width = width; button.height = height; button.accent = accent;
       button.label.node.getComponent(UITransform)!.setContentSize(width-12,height-4);
     }
+    button.label.color=color(accent&&!selected?paper.sheet:paper.ink);
+    const anim=this.feedback.get(id);
+    if(anim){
+      const t=Math.min(1,(performance.now()-anim.start)/120);
+      const s=anim.from+((anim.down?.95:1)-anim.from)*(1-(1-t)**2);
+      button.node.setScale(s,s,1);
+      if(t===1&&!anim.down)this.feedback.delete(id);
+    }else button.node.setScale(1,1,1);
     button.node.active = true; button.node.setPosition(x, y, 0);
     button.node.setSiblingIndex(this.canvas.children.length - 1);
     button.label.node.active = true; button.label.string = value; button.action = action;
@@ -238,17 +286,32 @@ export class GameView {
     let node = this.objects.get(key);
     if (!node) {
       node = new Node(key); node.parent = this.canvas; node.layer = Layers.Enum.UI_2D;
-      node.addComponent(UITransform).setContentSize(width, height);
-      const g = node.addComponent(Graphics); g.fillColor = color(hex);
-      g.roundRect(-width / 2, -height / 2, width, height, Math.min(16,width/2,height/2)); g.fill();
+      node.addComponent(UITransform);node.addComponent(Graphics);
+      node.active=false;
       this.objects.set(key, node);
     }
     const bounds = node.getComponent(UITransform)!;
-    if (bounds.width !== width || bounds.height !== height) {
-      bounds.setContentSize(width,height); const g=node.getComponent(Graphics)!;g.clear();g.fillColor=color(hex);
-      g.roundRect(-width/2,-height/2,width,height,Math.min(16,width/2,height/2));g.fill();
+    const visible=node.active;
+    const custom=hex==='#00000000'||id.startsWith('brand:');
+    const background=id==='career-bg'||id==='camp:paper';
+    const veil=/^(overlay|mask|scrim|main-shade|dim|veil|backdrop)$/.test(id)||(!custom&&!background&&width>=this.width*.98&&height>=this.height*.98);
+    const card=!custom&&!veil&&width>=40&&height>=23;
+    if(card)this.papers.push({x,y,w:width,h:height});
+    if (bounds.width !== width || bounds.height !== height || this.panelStyles.get(id)!==hex) {
+      this.panelStyles.set(id,hex);
+      bounds.setContentSize(width,height); const g=node.getComponent(Graphics)!;g.clear();
+      if(background){g.fillColor=color(paper.base);g.rect(-width/2,-height/2,width,height);g.fill();}
+      else if(card)frame(g,width,height,id.includes('selected')?paper.honey:'#fffbeef8',paper.line);
+      else if(veil){g.fillColor=color('#354b4690');g.rect(-width/2,-height/2,width,height);g.fill();}
+      else {
+        const bar=!custom&&(height<=14||id==='hp-fill'||/^brand\d|crew-body|equipment-mark/.test(id));
+        const tone=/fill|day-progress/.test(id)?(/hp|boss/.test(id)?'#eaa583':'#88b791'):/^brand\d|crew-body|equipment-mark/.test(id)?'#81a788':'#c2c8b3';
+        g.fillColor=color(bar?tone:hex);
+        g.roundRect(-width/2,-height/2,width,height,Math.min(16,width/2,height/2));g.fill();
+      }
     }
     node.active = true; node.setPosition(x, y, 0);
+    if(card&&!background&&height>115)this.reveal(node,y,visible);
     node.setSiblingIndex(this.canvas.children.length - 1);
   }
 
@@ -258,12 +321,21 @@ export class GameView {
     if(entering)this.brandEntrance(prepared);
     for (const [id,node] of this.objects) if (!this.usedObjects.has(id)) node.active = false;
     for (const [id,label] of this.texts) if (!this.usedTexts.has(id)) label.node.active = false;
-    for (const [id,button] of this.buttons) if (!this.usedButtons.has(id)) button.node.active = false;
+    for (const [id,button] of this.buttons) if (!this.usedButtons.has(id)) {button.node.active = false;this.feedback.delete(id);}
     const controls = Array.from(this.buttons.entries()).filter(([,b]) => b.node.active&&!entering).map(([id,b]) => ({
       id, label: b.label.string, x: b.node.position.x + this.width / 2, y: this.height / 2 - b.node.position.y,
-      width: b.node.getComponent(UITransform)!.width, height: b.height, action: b.action,
+      width: b.width, height: b.height, action: b.action,
     }));
-    this.webControls?.sync(controls, this.width, this.height);
+    const boxes=controls.map(b=>({x:b.x-b.width/2,y:b.y-b.height/2,w:b.width,h:b.height}));
+    const {top,bottom,left,right}=this.insets;
+    fitTouches(boxes,{x:left,y:top,w:this.width-left-right,h:this.height-top-bottom});
+    controls.forEach((b,i)=>{
+      const box=boxes[i],node=this.buttons.get(b.id)!.node;
+      b.x=box.x+box.w/2;b.y=box.y+box.h/2;b.width=box.w;b.height=box.h;
+      node.setPosition(b.x-this.width/2,this.height/2-b.y,0);
+      node.getComponent(UITransform)!.setContentSize(b.width/node.scale.x,b.height/node.scale.y);
+    });
+    this.webControls?.sync(controls, this.width, this.height,this.press);
     const global = globalThis as unknown as {__COLLECTION_TEST__?: boolean; __collectionSnapshot?: unknown};
     if (global.__COLLECTION_TEST__) global.__collectionSnapshot = { ...state,...entering?{phase:'loading'}:{}, width: this.width, height: this.height,
       controls: controls.map(({action, ...button}) => button), labels: Array.from(this.texts.values()).filter(t => t.node.active).map(t => t.string) };

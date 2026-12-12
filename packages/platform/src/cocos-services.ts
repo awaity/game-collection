@@ -1,5 +1,5 @@
 interface MiniServices {
-  getSystemInfoSync?(): {windowHeight?: number; safeArea?: {top: number; bottom: number}};
+  getSystemInfoSync?(): {windowHeight?: number; windowWidth?:number; safeArea?: {top: number; bottom: number;left?:number;right?:number}};
   getMenuButtonBoundingClientRect?(): {bottom: number};
   getLaunchOptionsSync?(): {query?: Record<string, string>};
   shareAppMessage?(options: {title: string; query: string}): void;
@@ -14,9 +14,18 @@ export function cocosServices(browser: boolean) {
   return {
     reducedMotion: browser && matchMedia('(prefers-reduced-motion: reduce)').matches,
     insets() {
-      if(browser)return {top:0,bottom:0,menuBottom:0};
+      if(browser){
+        const probe=document.createElement('div');
+        probe.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+        document.body.append(probe);const s=getComputedStyle(probe);
+        const insets={top:parseFloat(s.paddingTop)||0,bottom:parseFloat(s.paddingBottom)||0,menuBottom:0,left:parseFloat(s.paddingLeft)||0,right:parseFloat(s.paddingRight)||0};
+        probe.remove();return insets;
+      }
       const api=native(),info=api?.getSystemInfoSync?.();
-      return {top:info?.safeArea?.top??0,bottom:Math.max(0,(info?.windowHeight??0)-(info?.safeArea?.bottom??0)),menuBottom:api?.getMenuButtonBoundingClientRect?.().bottom??0};
+      const menuBottom=api?.getMenuButtonBoundingClientRect?.().bottom??0;
+      const safe=info?.safeArea;
+      return {top:Math.max(menuBottom,safe?.top??0),bottom:Math.max(0,(info?.windowHeight??0)-(safe?.bottom??info?.windowHeight??0)),menuBottom,
+        left:safe?.left??0,right:Math.max(0,(info?.windowWidth??0)-(safe?.right??info?.windowWidth??0))};
     },
     launchQuery(): Record<string,string> {
       if (!browser) return native()?.getLaunchOptionsSync?.().query ?? {};
@@ -88,16 +97,19 @@ export class CocosWebControls {
     this.root.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5';
     this.root.setAttribute('aria-label', '游戏操作');
     const style = document.createElement('style');
-    style.textContent = '.cocos-control{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;color:transparent;font-size:0;pointer-events:auto;cursor:pointer;border-radius:10px;touch-action:manipulation}.cocos-control:focus-visible{outline:3px solid #9af2ff;outline-offset:3px}';
+    style.textContent = '.cocos-control{position:absolute;padding:0;transform:translate(-50%,-50%);border:0;background:transparent;color:transparent;font-size:0;pointer-events:auto;cursor:pointer;border-radius:18px;touch-action:manipulation;transition:background 120ms}.cocos-control:focus-visible{outline:3px solid #da985e;outline-offset:2px}.cocos-control:hover{background:#425c4910}.cocos-control:active{background:#425c4920}';
     this.root.append(style); document.body.append(this.root);
   }
-  sync(controls: CanvasControl[], width: number, height: number) {
+  sync(controls: CanvasControl[], width: number, height: number, press?:(id:string,down:boolean)=>void) {
     const active = new Set(controls.map(control => control.id));
     for (const [id,button] of this.buttons) if (!active.has(id)) button.hidden = true;
     for (const control of controls) {
       let button = this.buttons.get(control.id);
       if (!button) {
         button = document.createElement('button'); button.className = 'cocos-control'; button.type = 'button';
+        const id=control.id;
+        button.onpointerdown=()=>press?.(id,true);
+        button.onpointerup=button.onpointercancel=button.onpointerleave=()=>press?.(id,false);
         this.root.append(button); this.buttons.set(control.id, button);
       }
       button.hidden = false; button.setAttribute('aria-label', control.label);

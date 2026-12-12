@@ -15,6 +15,8 @@ export interface Viewport {
   dpr: number;
   safeTop: number;
   safeBottom: number;
+  safeLeft?: number;
+  safeRight?: number;
 }
 export type Sound =
   | "shot"

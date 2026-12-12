@@ -1,5 +1,5 @@
 /** Original 开局游戏 gate/play mark. Coordinates also define the published SVG. */
-export const BRAND={name:'开局游戏',purple:'#6254c7',ink:'#292943',paper:'#f5f5fb',orange:'#ffb46b',muted:'#77748d'};
+export const BRAND={name:'开局游戏',purple:'#426c58',ink:'#294a41',paper:'#faf7e9',orange:'#f0bc78',muted:'#62746b'};
 export const GATE_PATHS=[[[22,22],[45,22],[45,33],[33,33],[33,74],[22,74]],[[53,22],[76,22],[76,74],[65,74],[65,33],[53,33]],[[46,44],[63,55],[46,66]]] as const;
 
 /** A clock shared by all native renderers. Skip consumes the gesture, never starts a game. */

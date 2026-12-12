@@ -24,7 +24,7 @@ interface SystemInfo {
   windowHeight: number;
   pixelRatio: number;
   screenHeight?: number;
-  safeArea?: { top: number; bottom: number };
+  safeArea?: { top: number; bottom: number; left?:number; right?:number };
 }
 export interface MiniAPI {
   createCanvas(): Surface;
@@ -88,6 +88,8 @@ export class MiniPlatform implements Platform {
       height: info.windowHeight,
       dpr: Math.min(info.pixelRatio || 1, 2),
       safeTop: top,
+      safeLeft: info.safeArea?.left??0,
+      safeRight: Math.max(0,info.windowWidth-(info.safeArea?.right??info.windowWidth)),
       safeBottom: Math.max(
         0,
         (info.screenHeight ?? info.windowHeight) -

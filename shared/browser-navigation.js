@@ -16,6 +16,11 @@ style.textContent += '[data-collection-engine="arcade"] .collection-return{left:
 style.textContent += '[data-collection-engine="cocos"] .collection-return{top:auto;left:auto;right:14px;bottom:max(88px,env(safe-area-inset-bottom));box-sizing:border-box;width:72px;height:36px;padding:8px 0;text-align:center}';
 style.textContent += '[data-collection-game="garden-guard"] .collection-return{top:auto;left:auto;right:14px;bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;width:72px;height:36px;padding:8px 0;text-align:center}';
 document.body.append(link);
+style.textContent += `
+.collection-return{box-sizing:border-box;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;color:#345947;border-color:#b7bea4;background:#fffcecfa;font:600 14px/1.2 Valley,system-ui,sans-serif;transition:transform 120ms ease-out,background 120ms}
+.collection-return:hover{background:#eee8cf}.collection-return:active{transform:scale(.95);background:#e0ddc2}
+.collection-return:focus-visible{outline-color:#497659}
+@media(prefers-reduced-motion:reduce){.collection-return{transition:none}.collection-return:active{transform:none}}`;
 const activePointers = new Set();
 function placeMenuLink() {
   const garden = document.documentElement.dataset.collectionGame === 'garden-guard';
