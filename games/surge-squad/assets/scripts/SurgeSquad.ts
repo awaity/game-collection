@@ -83,22 +83,20 @@ this.art?.feedback.clear();this.frozen=false;this.sim=new Game(chapter,17429+(th
  }
  private bossLabels(){const u=this.ui,s=this.sim;if(this.clean)return;s.level.bosses.forEach((b,i)=>{const gap=b.d-s.distance;if(b.hp<=0||gap>160)return;const p=u.camera.convertToUINode(new Vec3(b.x,2.04*b.size+.24,6-gap*.55),u.canvas);if(Math.abs(p.y)>u.height*.65)return;const scale=clamp(1.2-gap*.0065,.60,1.15),width=(i?82:62)*scale;u.text('boss-hp'+i,String(Math.ceil(b.hp)),p.x,p.y+15*scale,(i?16:14)*scale,'#ffffff',width+20).isBold=true;u.panel('boss-bar'+i,p.x,p.y,width,7*scale,'#13152be6');const fill=width*b.hp/b.maxHp;if(fill>0)u.panel('boss-fill'+i,p.x-(width-fill)/2,p.y,fill,5*scale,'#f5334d')})}
  private button(id:string,label:string,x:number,y:number,width:number,action:()=>void,accent=false,height=46){
-  const node=this.ui.button(id,label,x,y,width,action,accent,height),b=this.ui.buttons.get(id)!,g=node.getComponent(Graphics)!;
-  const lane=['attack','charge','recruit'].includes(id),chapter=id.startsWith('chapter'),primary=accent&&!lane&&!chapter&&!id.startsWith('quality-'),textOnly=['demo','home','clean','restore-hud'].includes(id);
-  const fill=primary?'#55c7f8':textOnly?'#00000000':accent?'#31618355':'#1b2c3b70';
-  g.clear();g.fillColor=new Color().fromHEX(fill);g.strokeColor=new Color().fromHEX(primary?'#c7f6ff88':textOnly?'#00000000':accent?'#aff1ff99':'#88a6bd38');g.roundRect(-width/2,-height/2,width,height,Math.min(10,height/2));g.fill();g.stroke();
-  b.label.color=new Color().fromHEX(primary?'#063353':chapter&&!accent?'#7f9bb1':'#c4d8e6');b.label.fontSize=primary?15:chapter?10:lane?11:12;b.label.isBold=primary;b.label.lineHeight=20;
+  const node=this.ui.button(id,label,x,y,width,action,accent,height),b=this.ui.buttons.get(id)!;
+  b.label.fontSize=height>46?17:13;b.label.isBold=accent;b.label.lineHeight=19;
   return node;
  }
  private menu(){const u=this.ui,w=this.width,h=u.height/2,small=u.height<650,base=-h+(small?38:84)+u.insets.bottom;
   u.panel('title-shade',0,0,w,u.height,'#00000000');const shade=u.objects.get('panel:title-shade')!;shade.getComponent(Graphics)!.clear();
   if(this.titleShade){let overlay=shade.getChildByName('gradient');if(!overlay){overlay=new Node('gradient');overlay.parent=shade;overlay.layer=Layers.Enum.UI_2D;overlay.addComponent(UITransform);overlay.addComponent(Sprite)}const sprite=overlay.getComponent(Sprite)!;sprite.sizeMode=Sprite.SizeMode.CUSTOM;sprite.spriteFrame=this.titleShade;overlay.getComponent(UITransform)!.setContentSize(w,u.height)}
-  this.button('career:open',`远征 · 商店 · ${this.career.data.coins} 金币`,0,h-70-u.insets.top,w*.82,()=>{this.pause();this.careerPanel.open()},true,40);
-  u.text('eyebrow','•  O R I G I N A L   3 D   R U N N E R',0,base+(small?265:295),9,'#90b8d3',w-30);
+  const sheetTop=base+(small?254:292),sheetBottom=base-32;
+  u.panel('menu-sheet',0,(sheetTop+sheetBottom)/2,Math.min(u.width-16,Math.max(318,w*.94)),sheetTop-sheetBottom);
+  this.button('career:open',`远征 · 商店 · ${this.career.data.coins} 金币`,0,Math.max(sheetTop+28,h-70-u.insets.top),w*.82,()=>{this.pause();this.careerPanel.open()},false,40);
   u.text('title','电涌小队',0,base+(small?222:250),small?35:Math.min(59,u.height*.050),'#f4f7fb',w-24).isBold=true;
-  u.text('english','S U R G E   S Q U A D',0,base+(small?187:210),11,'#c1dbed',w-30);
+  u.text('english','Surge Squad',0,base+(small?187:210),14,'#f7edd4',w-30);
   u.text('tagline','蓄满电能，击穿整条防线。',0,base+(small?155:176),11,'#96aec5',w-30);
-  const first=3*Math.floor(this.selected/3),row=base+(small?120:133),spacing=Math.min(81,(w-72)/3);
+  const first=3*Math.floor(this.selected/3),row=base+(small?124:133),spacing=Math.min(81,(Math.max(300,w)-72)/3);
   CHAPTERS.slice(first,first+3).forEach((c,slot)=>{const i=first+slot,unlocked=i<this.save.unlocked;this.button('chapter'+i,`0${i+1} ${unlocked?c.name:'· 锁定'}`,(slot-1)*spacing,row,spacing-6,()=>{if(unlocked){this.selected=i;this.sim=new Game(i)}},i===this.selected,31);this.ui.buttons.get('chapter'+i)!.label.fontSize=9});
   for(const side of [-1,1]){
     const target=first+side*3;
@@ -107,7 +105,6 @@ this.art?.feedback.clear();this.frozen=false;this.sim=new Game(chapter,17429+(th
   this.button('start','开始行动      →',0,base+73,w*.82,()=>this.begin(this.selected,false),true,52);
   this.button('demo','观看实机演示  ↗',0,base+18,210,()=>this.begin(this.selected,true),false,32);
   u.text('instruction','拖动 / A D 横移　 ·　 自动开火',0,base-15,9,'#557088',w-20);
-  u.text('version','OFFLINE READY                              V 1.2.0',0,-h+22+u.insets.bottom,8,'#53748c',w*.83);
  }
  private hud(){const u=this.ui,s=this.sim,p=s.player,w=this.width,h=u.height/2,bottom=-h+u.insets.bottom;
   this.button('sound',this.save.settings.sound?'♪':'∅',w*.44-58,h-35-u.insets.top,34,()=>{this.save.settings.sound=!this.save.settings.sound;this.persist()},false,34);

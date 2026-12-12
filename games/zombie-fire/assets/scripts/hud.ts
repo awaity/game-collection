@@ -16,7 +16,7 @@ export class BattlefieldUI {
  constructor(private ui:GameView,private session:Session,private begin:(mode:Mode,stage:number)=>void,private home:()=>void){}
  private get top(){return this.ui.height/2-this.ui.insets.top-24;}
  private get bottom(){return -this.ui.height/2+this.ui.insets.bottom+18;}
- private button(id:string,label:string,x:number,y:number,width:number,action:()=>void,accent=false,height=44,disabled=false){const node=this.ui.button(id,label,x,y,width,disabled?()=>{}:action,accent,height),g=node.getComponent(Graphics)!;g.clear();g.fillColor=color(disabled?'#39464d':accent?orange:'#455560');g.strokeColor=color(disabled?'#536069':accent?'#f6d698':'#84938f');g.lineWidth=1.5;g.roundRect(-width/2,-height/2,width,height,6);g.fill();g.stroke();this.ui.buttons.get(id)!.label.color=color(disabled?'#899995':accent?ink:paper);return node;}
+ private button(id:string,label:string,x:number,y:number,width:number,action:()=>void,accent=false,height=44,disabled=false){const node=this.ui.button(id,label,x,y,width,disabled?()=>{}:action,accent&&!disabled,height);if(disabled)this.ui.buttons.get(id)!.label.color=color("#69766a");return node;}
  private text(id:string,value:string,x:number,y:number,size=15,tint=paper,width=300,bold=false,height=size*2.6){const label=this.ui.text(id,value,x,y,size,tint,width);label.isBold=bold;label.node.getComponent(UITransform)!.setContentSize(width,height);return label;}
  private icon(id:string,skill:SkillId,x:number,y:number,size:number,seal=false){this.ui.panel(id,x,y,size,size,'#33464e');skillIcon(this.ui.objects.get('panel:'+id)!.getComponent(Graphics)!,skill,size,seal);}
  open(panel:string){this.panel=panel;this.page=0;this.session.armory.message='';}
@@ -24,7 +24,7 @@ export class BattlefieldUI {
   const b=this.session.battle,a=this.session.armory,p=a.data,w=Math.min(720,this.ui.width-24),top=this.top,bottom=this.bottom;
   if(this.panel){this.drawPanel();return;}
   if(b.phase==='ready'){
-   this.ui.panel('camp:shade',0,0,this.ui.width,this.ui.height,'#293b45');
+   this.ui.panel('camp:paper',0,0,this.ui.width,this.ui.height,'#f7f4e6');
    const wide=this.ui.width>this.ui.height*1.35,menuX=wide?w*.25:0,menuW=wide?w*.48:w,titleX=wide?-w*.26:0,titleW=wide?w*.46:w;
    const startY=wide?Math.max(bottom+157,-70):bottom+170,titleY=wide?Math.min(top-49,startY+230):top-49;
    this.text('title','向僵尸开炮',titleX,titleY,34,paper,titleW,true);this.text('subtitle','守住防线，每一次升级都改变战局',titleX,titleY-35,13,'#c9d1c8',titleW);

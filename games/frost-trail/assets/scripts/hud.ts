@@ -15,7 +15,7 @@ export class FrostHUD{
   s.events.on('raid-report',(p:any)=>game.notify(p.repelled?`第${p.day}夜击退来袭 · 奖励已入柜台`:'防线被突破 · 库存受损，加固防务！'));
   s.events.on('caravan-arrived',(p:any)=>{if(p.earnings>0)game.notify(`商队归来 · $${p.earnings} 已入柜台`)});
  }
- button(id:string,label:string,x:number,y:number,w:number,action:()=>void,accent=false,h=40,enabled=true){const node=this.u.button(id,label,x,y,w,enabled?action:()=>{},accent,h),b=this.u.buttons.get(id)!,g=node.getComponent(Graphics)!;g.clear();g.fillColor=new Color().fromHEX(accent?'#dff5f9f5':'#fffffff2');g.strokeColor=new Color().fromHEX(accent?'#80c8d5':'#ffffff');g.lineWidth=accent?1:0;g.roundRect(-w/2,-h/2,w,h,Math.min(12,h/3));g.fill();if(accent)g.stroke();b.label.color=new Color().fromHEX(enabled?'#376777':'#8c9a9e');b.label.fontSize=12;b.label.isBold=false;return node}
+ button(id:string,label:string,x:number,y:number,w:number,action:()=>void,accent=false,h=40,enabled=true){const node=this.u.button(id,label,x,y,w,enabled?action:()=>{},enabled&&accent,h),b=this.u.buttons.get(id)!;b.label.fontSize=h>42?15:13;b.label.isBold=accent;if(!enabled)b.label.color=new Color().fromHEX("#69766a");return node}
  text(id:string,label:string,x:number,y:number,size=13,width=300,hex='#376777'){return this.u.text(id,label,x,y,size,hex,width)}
  open(panel='menu'){this.panel=panel;this.page=0;this.game.pause();this.save()}
  close(){if(this.landmark)return;this.panel='';this.page=0;this.confirm='';this.game.pause(false)}

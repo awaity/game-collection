@@ -17,24 +17,19 @@ export class ShanhaiUI {
   open(panel:Panel){this.commands.pause();this.panel=panel;this.page=0;}
   close(){this.panel='';this.page=0;}
   private text(id:string,text:string,x:number,y:number,size=14,width=300,hex=paper,title=false,align=Label.HorizontalAlign.CENTER,height=size*1.8){
-    const label=this.ui.text(id,text,x,y,size,hex,width);label.fontFamily=title?'Noto Serif CJK SC':'Noto Sans CJK SC';label.isBold=title;label.horizontalAlign=align;
+    const label=this.ui.text(id,text,x,y,size,hex,width);label.isBold=title;label.horizontalAlign=align;
     if(['area','power','trial-goal','daily-label','notice','swipe-hint','dying','desktop-story','desktop-guide','message','endless-reward'].includes(id)){
       label.color=new Color().fromHEX(paper);const outline=label.node.getComponent(LabelOutline)??label.node.addComponent(LabelOutline);outline.color=new Color().fromHEX(ink);outline.width=1.5;
     }
     label.node.getComponent(UITransform)!.setContentSize(width,height);return label;
   }
   private frame(id:string,x:number,y:number,w:number,h:number,fill=ink,border='#728b6855'){
-    const u=this.ui;u.panel(id,x,y,w,h,fill);const g=u.objects.get('panel:'+id)!.getComponent(Graphics)!;
-    g.clear();g.fillColor=new Color().fromHEX(fill);g.strokeColor=new Color().fromHEX(border);g.lineWidth=1;
-    const cut=6;g.moveTo(-w/2+cut,-h/2);g.lineTo(w/2-cut,-h/2);g.lineTo(w/2,-h/2+cut);g.lineTo(w/2,h/2-cut);g.lineTo(w/2-cut,h/2);g.lineTo(-w/2+cut,h/2);g.lineTo(-w/2,h/2-cut);g.lineTo(-w/2,-h/2+cut);g.close();g.fill();g.stroke();
+    this.ui.panel(id,x,y,w,h,fill);
   }
   private button(id:string,text:string,x:number,y:number,w:number,action:()=>void,primary=false,h=44,muted=false){
-    const node=this.ui.button(id,text,x,y,w,action,primary,h),g=node.getComponent(Graphics)!,b=this.ui.buttons.get(id)!;
-    g.clear();g.fillColor=new Color().fromHEX(primary?gold:muted?'#36544cdd':'#17423fed');g.strokeColor=new Color().fromHEX(primary?'#ffe2a6':'#8bba9d80');g.lineWidth=1;
-    const cut=5;g.moveTo(-w/2+cut,-h/2);g.lineTo(w/2-cut,-h/2);g.lineTo(w/2,-h/2+cut);g.lineTo(w/2,h/2-cut);g.lineTo(w/2-cut,h/2);g.lineTo(-w/2+cut,h/2);g.lineTo(-w/2,h/2-cut);g.lineTo(-w/2,-h/2+cut);g.close();g.fill();g.stroke();
-    g.strokeColor=new Color().fromHEX(primary?'#c48b42':'#73ad9340');g.moveTo(-w/2+9,-h/2+3);g.lineTo(w/2-9,-h/2+3);g.stroke();
-    if(primary&&w>240){g.fillColor=new Color().fromHEX(ink);g.moveTo(w/2-25,-5);g.lineTo(w/2-18,0);g.lineTo(w/2-25,5);g.close();g.fill();}
-    b.label.fontFamily='Noto Sans CJK SC';b.label.fontSize=primary?17:w<100?12:14;b.label.color=new Color().fromHEX(primary?ink:muted?'#9bafa0':paper);b.label.isBold=primary;
+    const node=this.ui.button(id,text,x,y,w,action,primary,h),b=this.ui.buttons.get(id)!;
+    b.label.fontSize=primary?17:w<100?12:14;b.label.isBold=primary;
+    if(muted)b.label.color=new Color().fromHEX('#677065');
     return node;
   }
   draw(run:Run,journey:Journey){

@@ -160,7 +160,7 @@ export class FinalDoor extends Component {
     ui.platform.state(this.menu==='main'?'menu':this.menu || (!this.running && this.sim.tick > 0 && !this.ended) ? 'paused' : this.ended ? 'result' : this.automatic && this.sim.tick === 0 ? 'menu' : 'playing');
     this.art.skinColor=this.career.data.skin==='classic'?'#ffffff':this.career.skin.color;
     this.renderWorld(); this.renderHud();
-    if(!this.menu)ui.button('career:open',`军需 · ${this.career.data.coins} 金币`,this.portrait?0:-ui.width*.37,ui.height/2-(this.portrait?178:142)-ui.insets.top,170,()=>{this.pause();this.careerPanel.open()},false,34);
+    if(!this.menu)ui.button('career:open',`军需 · ${this.career.data.coins} 金币`,ui.width/2-76-ui.insets.right,ui.height/2-112-ui.insets.top,132,()=>{this.pause();this.careerPanel.open()},false,38);
     if (this.menu) this.renderMenu(); else if (this.ended) this.renderResult();
     const recent=this.sim.events.slice(-400).reverse().find(e=>['过门','装备升级','首领重击','容量拒绝'].includes(e.type)&&this.sim.tick-e.tick<100);
     if(recent&&!this.ended&&!this.menu&&this.noticeTime<=0){
@@ -353,10 +353,11 @@ export class FinalDoor extends Component {
 
   private renderHud() {
     if(!this.portrait){this.renderDesktopHud();return;}
-    const u=this.ui,s=this.sim,h=u.height/2,top=h-u.insets.top,left=-u.width/2;
+    const u=this.ui,s=this.sim,h=u.height/2,top=h-u.insets.top,left=-u.width/2+u.insets.left;
+    u.panel('journey-sheet',left+93,top-85,164,136);
     const leftText=(id:string,text:string,x:number,y:number,size:number,hex:string,width:number)=>{const label=u.text(id,text,x+width/2,y,size,hex,width);label.horizontalAlign=Label.HorizontalAlign.LEFT;return label;};
-    leftText('title','最后一道门',left+50,top-38,u.width<=440?16:18,'#f1f7ff',180).isBold=true;
-    leftText('subtitle','蓝焰突围 / 深蓝破阵',left+50,top-59,8,'#aed5f3',180);
+    leftText('title','最后一道门',left+50,top-38,u.width<=440?16:18,'#f1f7ff',120).isBold=true;
+    leftText('subtitle','蓝焰突围 / 深蓝破阵',left+50,top-59,10,'#aed5f3',120);
     [30,37,30].forEach((height,i)=>u.panel(`brand${i}`,left+21+i*7,top-43,4,height,'#46ceff'));
     leftText('mode',`${this.recording?'逐帧录制':this.automatic?'自动演示':'手动战斗'}  |  种子 ${s.seed}`,left+22,top-88,10,'#c3def3',180);
     leftText('route',`0${s.route+1}  ${ROUTES[s.route].name}`,left+22,top-113,11,'#80d6ff',180).isBold=true;
