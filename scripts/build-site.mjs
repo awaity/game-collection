@@ -43,6 +43,7 @@ for (const game of games) {
 await writeFile(path.join(staging, ".nojekyll"), "");
 const revision = execFileSync("git", ["rev-parse", "HEAD"], {
   cwd: root,
+  stdio: ["ignore", "pipe", "inherit"],
   encoding: "utf8",
 }).trim();
 await writeFile(

@@ -1,4 +1,11 @@
 {
+  "tide-strike": {
+    "workspace": "tide-strike",
+    "engine": "arcade",
+    "webDir": "games/tide-strike/dist/web",
+    "requiredAssets": ["game.js", "THREE-LICENSE.txt"],
+    "miniTargets": ["weixin", "douyin"]
+  },
   "zombie-fire": {
     "workspace": "zombie-fire",
     "engine": "cocos",
@@ -116,6 +123,383 @@
       "favicon.svg",
       "cocos-js/cc.js",
       "creator-build.json"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "bud-bound": {
+    "workspace": "bud-bound",
+    "engine": "arcade",
+    "webDir": "games/bud-bound/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "fruit-drift": {
+    "workspace": "fruit-drift",
+    "engine": "arcade",
+    "webDir": "games/fruit-drift/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "beacon-patrol": {
+    "workspace": "beacon-patrol",
+    "engine": "arcade",
+    "webDir": "games/beacon-patrol/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "frost-roll": {
+    "workspace": "frost-roll",
+    "engine": "arcade",
+    "webDir": "games/frost-roll/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "parcel-pals": {
+    "workspace": "parcel-pals",
+    "engine": "arcade",
+    "webDir": "games/parcel-pals/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "bubble-orbit": {
+    "workspace": "bubble-orbit",
+    "engine": "arcade",
+    "webDir": "games/bubble-orbit/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "gem-loom": {
+    "workspace": "gem-loom",
+    "engine": "arcade",
+    "webDir": "games/gem-loom/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "spark-maze": {
+    "workspace": "spark-maze",
+    "engine": "arcade",
+    "webDir": "games/spark-maze/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "crystal-ascent": {
+    "workspace": "crystal-ascent",
+    "engine": "arcade",
+    "webDir": "games/crystal-ascent/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "ore-trails": {
+    "workspace": "ore-trails",
+    "engine": "arcade",
+    "webDir": "games/ore-trails/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "velvet-ring": {
+    "workspace": "velvet-ring",
+    "engine": "arcade",
+    "webDir": "games/velvet-ring/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "reef-wings": {
+    "workspace": "reef-wings",
+    "engine": "arcade",
+    "webDir": "games/reef-wings/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "orbit-lancers": {
+    "workspace": "orbit-lancers",
+    "engine": "arcade",
+    "webDir": "games/orbit-lancers/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "rally-rescue": {
+    "workspace": "rally-rescue",
+    "engine": "arcade",
+    "webDir": "games/rally-rescue/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "midnight-pass": {
+    "workspace": "midnight-pass",
+    "engine": "arcade",
+    "webDir": "games/midnight-pass/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "cloud-step": {
+    "workspace": "cloud-step",
+    "engine": "arcade",
+    "webDir": "games/cloud-step/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "canopy-vow": {
+    "workspace": "canopy-vow",
+    "engine": "arcade",
+    "webDir": "games/canopy-vow/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "chain-tide": {
+    "workspace": "chain-tide",
+    "engine": "arcade",
+    "webDir": "games/chain-tide/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "harbor-duo": {
+    "workspace": "harbor-duo",
+    "engine": "arcade",
+    "webDir": "games/harbor-duo/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "after-school": {
+    "workspace": "after-school",
+    "engine": "arcade",
+    "webDir": "games/after-school/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "spire-guard": {
+    "workspace": "spire-guard",
+    "engine": "arcade",
+    "webDir": "games/spire-guard/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "campus-clash": {
+    "workspace": "campus-clash",
+    "engine": "arcade",
+    "webDir": "games/campus-clash/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "bamboo-ring": {
+    "workspace": "bamboo-ring",
+    "engine": "arcade",
+    "webDir": "games/bamboo-ring/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "comet-kick": {
+    "workspace": "comet-kick",
+    "engine": "arcade",
+    "webDir": "games/comet-kick/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "skyline-hoops": {
+    "workspace": "skyline-hoops",
+    "engine": "arcade",
+    "webDir": "games/skyline-hoops/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "track-festival": {
+    "workspace": "track-festival",
+    "engine": "arcade",
+    "webDir": "games/track-festival/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "river-oath": {
+    "workspace": "river-oath",
+    "engine": "arcade",
+    "webDir": "games/river-oath/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "jade-register": {
+    "workspace": "jade-register",
+    "engine": "arcade",
+    "webDir": "games/jade-register/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
+    ],
+    "miniTargets": [
+      "weixin",
+      "douyin"
+    ]
+  },
+  "rust-bounty": {
+    "workspace": "rust-bounty",
+    "engine": "arcade",
+    "webDir": "games/rust-bounty/dist/web",
+    "requiredAssets": [
+      "game.js",
+      "THREE-LICENSE.txt"
     ],
     "miniTargets": [
       "weixin",

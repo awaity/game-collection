@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -11,13 +11,44 @@ import {
   Monitor,
   MousePointer2,
   Play,
+  Search,
   Smartphone,
   Volume2,
 } from "lucide-vue-next";
-import { games, gameHref, assetHref } from "./catalog";
+import { games, gameHref, assetHref, categories, matches, portable, isArcade } from "./catalog";
 import brandMark from '../../../shared/brand/mark.svg?raw';
 
 const expanded = ref<string | null>(null);
+const category = ref('全部');
+const query = ref('');
+const visibleGames = computed(() => games.filter(game => matches(game,category.value,query.value)));
+const returnKey = `kaiju.lobby.${location.pathname}.return`;
+const rememberGame = (event: MouseEvent, slug: string) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  try {
+    sessionStorage.setItem(returnKey, JSON.stringify({slug, genre:category.value, search:query.value}));
+  } catch { /* Local files can run without browser storage. */ }
+};
+let returning = '';
+try {
+  const saved = sessionStorage.getItem(returnKey);
+  if (saved) {
+    sessionStorage.removeItem(returnKey);
+    const {slug, genre, search} = JSON.parse(saved);
+    const game = games.find(item=>item.slug===slug);
+    if (!location.hash && game && categories.includes(genre) && typeof search==='string' && matches(game,genre,search)) {
+      category.value=genre;
+      query.value=search;
+      returning=game.slug;
+    }
+  }
+} catch { /* An invalid snapshot should not block a new session. */ }
+onMounted(()=>{
+  if (!returning) return;
+  const card=document.getElementById(`${returning}-title`)?.closest('article');
+  card?.scrollIntoView({block:'center',behavior:'instant'});
+  card?.querySelector<HTMLAnchorElement>('.game-cover')?.focus({preventScroll:true});
+});
 const toggleGuide = (slug: string) => {
   expanded.value = expanded.value === slug ? null : slug;
 };
@@ -27,7 +58,7 @@ const toggleGuide = (slug: string) => {
   <a class="skip-link" href="#games">跳到游戏列表</a>
   <div class="site-shell">
     <header class="site-header">
-      <a class="brand" href="./" aria-label="开局游戏首页">
+      <a class="brand" :href="portable?'./index.html':'./'" aria-label="开局游戏首页">
         <span class="brand-icon" aria-hidden="true" v-html="brandMark"></span>
         <span class="brand-name">开局游戏<span>休息一下，开一局。</span></span>
       </a>
@@ -49,11 +80,9 @@ const toggleGuide = (slug: string) => {
     <main>
       <section class="intro" aria-labelledby="page-title">
         <div class="intro-copy">
-          <h1 id="page-title">休息一下，<br class="mobile-break" />开一局。</h1>
+          <h1 id="page-title">{{ portable?'开局游戏 · 离线厅':'开局游戏大厅' }}</h1>
           <p>
-            广告里的小游戏，这次真的能玩。<br
-              class="mobile-break"
-            />选一款，马上开局。
+            今天想独自闯关，还是和朋友一起玩？
           </p>
         </div>
         <div class="intro-note">
@@ -68,14 +97,27 @@ const toggleGuide = (slug: string) => {
       <section id="games" class="games-section" aria-labelledby="games-title">
         <div class="section-heading">
           <h2 id="games-title">挑一款喜欢的</h2>
-          <span
-            >{{ games.length }} 款小游戏
+          <span aria-live="polite"
+            >{{ visibleGames.length }} 款小游戏
             <ArrowDown :size="14" aria-hidden="true"
           /></span>
         </div>
+        <div class="game-finder">
+          <div role="group" aria-label="游戏分类" class="game-genres">
+            <button v-for="name in categories" :key="name" type="button"
+              :aria-pressed="category === name" @click="category = name">{{ name }}</button>
+          </div>
+          <label class="game-search">
+            <Search :size="18" aria-hidden="true" />
+            <input type="search" name="game-search" v-model="query" placeholder="搜索游戏或玩法" aria-label="搜索游戏或玩法" />
+          </label>
+        </div>
+        <p v-if="!visibleGames.length" class="game-empty">
+          没有符合条件的游戏。<button type="button" @click="query = ''; category = '全部'">查看全部</button>
+        </p>
         <div class="games-grid">
           <article
-            v-for="(game, index) in games"
+            v-for="(game, index) in visibleGames"
             :key="game.slug"
             :class="['game-card', `theme-${game.theme}`]"
             :aria-labelledby="`${game.slug}-title`"
@@ -83,6 +125,7 @@ const toggleGuide = (slug: string) => {
             <a
               class="game-cover"
               :href="gameHref(game.slug)"
+              @click="rememberGame($event, game.slug)"
               :aria-label="`开始玩${game.title}`"
             >
               <img
@@ -95,7 +138,7 @@ const toggleGuide = (slug: string) => {
                 :style="{ objectPosition: game.coverPosition }"
               />
               <span class="cover-badge"><span></span>{{ game.badge }}</span>
-              <span class="cover-caption">实机画面</span>
+              <span class="cover-caption">{{ isArcade(game.slug)?'每日三关':'实机画面' }}</span>
               <span class="cover-play" aria-hidden="true"
                 ><Play :size="22" fill="currentColor"
               /></span>
@@ -115,7 +158,7 @@ const toggleGuide = (slug: string) => {
                 <li v-for="tag in game.tags" :key="tag">{{ tag }}</li>
               </ul>
               <div class="game-actions">
-                <a class="play-button" :href="gameHref(game.slug)"
+                <a class="play-button" :href="gameHref(game.slug)" @click="rememberGame($event,game.slug)"
                   ><Play
                     :size="15"
                     fill="currentColor"

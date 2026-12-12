@@ -40,6 +40,11 @@ const controls = {
 };
 const { games, targets } = await readCatalog(),
   report = [];
+for (const game of games) {
+  if (targets[game.slug].engine === 'arcade') controls[game.slug] = {
+    start: '开始游戏', pause: '暂停', playing: '暂停', resume: '继续游戏', home: '返回选关',
+  };
+}
 const host = await createMiniHost();
 let browser;
 const artifacts = path.join(root, "artifacts/native");

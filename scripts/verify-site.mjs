@@ -4,6 +4,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { root, siteDir, base, readCatalog } from "./site-config.mjs";
 
+function coverWidth(image) {
+  assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+  switch(image.toString('ascii',12,16)) {
+    case 'VP8X': return image.readUIntLE(24,3)+1;
+    case 'VP8L': return (image.readUInt16LE(21)&0x3fff)+1;
+    case 'VP8 ': return image.readUInt16LE(26)&0x3fff;
+    default: throw Error('不支持的 WebP 格式');
+  }
+}
+
 export async function verifySite(directory = siteDir) {
   const { games, targets } = await readCatalog();
   const release = JSON.parse(
@@ -21,6 +31,8 @@ export async function verifySite(directory = siteDir) {
     "assets/collection-navigation.js",
   ];
   for (const game of games) {
+    const image = await readFile(path.join(directory, game.cover));
+    assert.equal(coverWidth(image),840,`${game.slug}: 封面宽度应为 840 像素`);
     expected.push(
       game.cover,
       `games/${game.slug}/index.html`,

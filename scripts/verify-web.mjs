@@ -6,7 +6,7 @@ import { createSiteServer } from "./preview-site.mjs";
 import { readCatalog, root, base } from "./site-config.mjs";
 import { launchBrowser } from "./browser.mjs";
 import { presentCocos } from "./cocos-browser.mjs";
-const { games } = await readCatalog(),
+const { games, targets } = await readCatalog(),
   results = [],
   artifacts = path.join(root, "artifacts/web");
 await mkdir(artifacts, { recursive: true });
@@ -135,6 +135,14 @@ try {
       await page.goto(origin + base);
       assert.equal(await page.locator(".game-card").count(), games.length);
       await fits();
+      const query = page.getByRole('searchbox', {name:'搜索游戏或玩法'});
+      await press(page.getByRole('button', {name:'同屏双人',exact:true}));
+      assert.equal(await page.locator('.game-card').count(),games.filter(game=>game.tags.includes('同屏双人')).length);
+      await query.fill('风沙 救援');
+      assert.equal(await page.locator('.game-card').count(),1);
+      await query.fill('找不到的游戏');
+      await press(page.getByRole('button',{name:'查看全部',exact:true}));
+      assert.equal(await page.locator('.game-card').count(), games.length);
       for (const game of games) {
         const card = page.locator(
           `article[aria-labelledby="${game.slug}-title"]`,
@@ -210,7 +218,10 @@ try {
           results.push({slug:game.slug,width:size.width,flows:['direct-entry','reload','start','pause','resume','return-to-portal']});
           console.log(`✓ Web ${game.slug} @ ${size.width}px`);continue;
         }
-        const ui = selectors[game.slug];
+        const ui = targets[game.slug].engine === 'arcade' ? {
+          start: '[data-action="start"]', pause: '[data-action="pause"]',
+          resume: '[data-action="resume"]', home: '[data-action="home"]', surface: '#game',
+        } : selectors[game.slug];
         await page.goto(`${origin}${base}games/${game.slug}/?qa=1${game.slug==='final-door'?'&mode=capture':''}`);
         await page.locator(ui.start).waitFor({ state: "visible" });
         await page.waitForFunction(
