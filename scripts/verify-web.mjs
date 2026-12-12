@@ -6,9 +6,12 @@ import { createSiteServer } from "./preview-site.mjs";
 import { readCatalog, root, base } from "./site-config.mjs";
 import { launchBrowser } from "./browser.mjs";
 import { presentCocos } from "./cocos-browser.mjs";
+import { controlVolleyClock } from "./volley-browser.mjs";
 const { games, targets } = await readCatalog(),
   results = [],
+  filter = process.env.VERIFY_GAME,
   artifacts = path.join(root, "artifacts/web");
+if (filter) assert.ok(games.some(game => game.slug === filter), `Unknown game: ${filter}`);
 await mkdir(artifacts, { recursive: true });
 const server = createSiteServer();
 server.listen(0, "127.0.0.1");
@@ -91,6 +94,7 @@ try {
         JSON.stringify({ quality: "low", sound: false }),
       );
     });
+    await context.addInitScript(controlVolleyClock);
     const page = await context.newPage(),
       errors = [];
     page.setDefaultTimeout(30000);
@@ -171,7 +175,7 @@ try {
         size.width === 320
           ? games.filter((g) => ['plane-battle', 'garden-guard', 'zombie-fire'].includes(g.slug))
           : games;
-      for (const game of scenarios.filter(game=>!process.env.VERIFY_GAME||game.slug===process.env.VERIFY_GAME)) {
+      for (const game of scenarios.filter(game => !filter || game.slug === filter)) {
         if (['frost-trail','endless-night','zombie-fire'].includes(game.slug)) {
           await page.goto(`${origin}${base}games/${game.slug}/?qa=1`);
           const ready = async () => {
@@ -297,10 +301,6 @@ try {
           await page.locator(".collection-return").isVisible(),
           false,
         );
-        // Freeze automatic 3D progression between input checks, then advance
-        // real simulation ticks below so screenshot speed cannot finish a run.
-        if (game.slug === "volley-run")
-          await page.evaluate(() => __VOLLEY__.manual(true));
         const box = await page.locator(ui.surface).boundingBox();
         assert.ok(box);
         const start = {
@@ -335,6 +335,7 @@ try {
         if (game.slug === "volley-run") {
           const state = await page.evaluate(() => __VOLLEY__.advance(20));
           assert.equal(state.phase, "running");
+          assert.equal(state.tick, 20);
         }
         if (game.slug === "shanhai-run") await presentCocos(page);
         await page.screenshot({
@@ -415,7 +416,7 @@ try {
     }
   }
   await writeFile(
-    path.join(artifacts, "report.json"),
+    path.join(artifacts, filter ? `report-${filter}.json` : "report.json"),
     JSON.stringify(
       {
         checkedAt: new Date().toISOString(),

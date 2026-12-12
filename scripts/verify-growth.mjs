@@ -4,6 +4,7 @@ import {createSiteServer} from './preview-site.mjs';
 import {createMiniHost} from './mini-host.mjs';
 import {launchBrowser} from './browser.mjs';
 import {presentCocos} from './cocos-browser.mjs';
+import {controlVolleyClock} from './volley-browser.mjs';
 
 const mode=process.argv[2]??'web';
 const mapCounts={'garden-guard':28,'surge-squad':9,'final-door':9,'volley-run':9,'plane-battle':18};
@@ -25,12 +26,12 @@ try{
   const context=await browser.newContext({viewport,reducedMotion:'reduce',hasTouch:viewport.width<600}),page=await context.newPage(),errors=[];
   page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(String(e)));
   await page.addInitScript(()=>{window.__COLLECTION_TEST__=true;localStorage.setItem('volley.settings.v1',JSON.stringify({quality:'low',sound:false}));});
+  if(slug==='volley-run')await page.addInitScript(controlVolleyClock);
   const cocos=isCocos(slug),key=slug+'.career.v1';
   const pulse=async()=>{if(cocos)return presentCocos(page);};
   const ready=async()=>{
    if(cocos){await page.waitForFunction(()=>window.__collectionSnapshot,null,{timeout:90000});for(let n=0;n<200;n++){const s=await pulse();if(s?.controls?.some(b=>b.id==='career:open'))return;await page.waitForTimeout(50);}throw Error('Career entry missing');}
    await page.locator(slug==='volley-run'?'#career-open':'[data-action="career:open"]').waitFor();
-   if(slug==='volley-run')await page.evaluate(()=>__VOLLEY__.manual(true));
   };
   const has=async id=>cocos?(await pulse()).controls.some(b=>b.id===id):await page.locator(`[data-action="${id}"]`).count()>0;
   async function click(id){
@@ -89,7 +90,7 @@ try{
    const selected=await page.evaluate(async slug=>{
     if(slug==='garden-guard')return Number(__GARDEN__.view.game.config.id)-1;
     if(slug==='plane-battle')return __PLANE__.app.game.mission;
-    if(slug==='volley-run'){__VOLLEY__.manual(true);return __VOLLEY__.getGame().level;}
+    if(slug==='volley-run')return __VOLLEY__.getGame().level;
     return slug==='surge-squad'?__collectionSnapshot.chapter:__collectionSnapshot.route;
    },slug);assert.equal(selected,last,'last map can be selected through pagination');
    await assertEquipped();
@@ -98,7 +99,7 @@ try{
    if(cocos){const s=await pulse();assert.equal(s.endless,true);}
    else if(slug==='garden-guard')assert.equal(await page.evaluate(()=>__GARDEN__.view.game.config.allowed.length),18);
    else if(slug==='plane-battle')assert.equal(await page.evaluate(()=>__PLANE__.app.game.damageScale),1.12);
-   else await page.evaluate(()=>__VOLLEY__.manual(true));
+   else assert.equal(await page.evaluate(()=>__VOLLEY__.state().tick),0);
    await assertEquipped();
    if(viewport.width===390&&['surge-squad','final-door'].includes(slug)){
     // Drive the same legal steering methods as user input, with untouched HP,
@@ -120,7 +121,7 @@ try{
    if(viewport.width===390&&slug==='volley-run'){
     const result=await page.evaluate(()=>__VOLLEY__.advance(2400,true));assert.equal(result.phase,'won');assert.equal((await data()).active.waves,1);
     const earned=(await data()).coins;await page.evaluate(()=>__VOLLEY__.render());assert.equal((await data()).coins,earned);
-    await page.getByRole('button',{name:'第 2 波 · 继续无尽',exact:true}).click();assert.ok(await page.evaluate(()=>{__VOLLEY__.manual(true);return __VOLLEY__.getGame().modifiers.carry>0}));
+    await page.getByRole('button',{name:'第 2 波 · 继续无尽',exact:true}).click();assert.ok(await page.evaluate(()=>__VOLLEY__.getGame().modifiers.carry>0));
    }
    await pulse();await page.screenshot({path:`${output}/${slug}-${viewport.width}-endless.png`});assert.deepEqual(errors,[]);
    reports.push({slug,viewport,flows:['check-in-once','upgrade-real-funds','reload','shop-and-task-fixture','skin-purchase-and-equip','last-map-pagination','endless-start'],errors});
@@ -166,6 +167,8 @@ try{
    }finally{await page.close();}
   }
  }
- await writeFile(`${output}/${mode}-report.json`,JSON.stringify({checkedAt:new Date().toISOString(),reports},null,2)+'\n');
+ const filter=process.env.VERIFY_GAME;
+ assert.ok(reports.length,'No matching growth scenarios');
+ await writeFile(`${output}/${mode}-report${filter?'-'+filter:''}.json`,JSON.stringify({checkedAt:new Date().toISOString(),reports},null,2)+'\n');
 }finally{await browser.close();await nativeHost?.close();await cocosHost?.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 console.log('Growth verification browsers and servers closed.');
