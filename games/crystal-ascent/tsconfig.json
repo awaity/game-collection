@@ -1,0 +1,4 @@
+{
+  "extends": "../../packages/arcade/tsconfig.json",
+  "include": ["src", "../../packages/arcade/src/*.d.ts"]
+}
