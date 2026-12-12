@@ -11,6 +11,7 @@ export interface SurfaceLayout {
   viewport?: {left:number;top:number;scale:number};
 }
 const shell='#14253c',dark='#0a162a',rim='#486482',paper='#fff9df',foam='#67e7ce',mango='#ffad60';
+const symbols:Record<string,string>={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',KeyB:'B',KeyA:'A'};
 export function rect(c:Context,color:string,x:number,y:number,w:number,h:number){
   c.fillStyle=color;c.fillRect(x,y,w,h);
 }
@@ -57,6 +58,21 @@ export function paint<T extends Round>(c:Context,v:Viewport,app:Cabinet<T>):Surf
   c.beginPath();c.rect(0,-extra,cw,ch+2*extra);c.clip();c.imageSmoothingEnabled=false;
   g.draw(c,round,menu);c.restore();
   const groupWidth=Math.min(450,w-28);
+  if(menu&&app.codeOpen){
+    rect(c,'#06152bea',0,0,w,h);
+    const row=Math.min(68,room/5.4),mid=top+room/2,cell=groupWidth/3;
+    text(c,'练习秘籍',w/2,mid-2.15*row,Math.min(30,row*.6),accent,groupWidth);
+    const input=app.codeInput.map(key=>symbols[key]);
+    text(c,[...input,...Array(10-input.length).fill('·')].join('  '),w/2,mid-1.25*row,Math.min(22,row*.5),input.length===10?mango:paper,groupWidth);
+    const keys=['ArrowLeft','ArrowUp','ArrowRight','KeyB','ArrowDown','KeyA'];
+    keys.forEach((key,i)=>{
+      const letter=key.startsWith('Key');
+      button('code:'+key,symbols[key],w/2+(i%3-1)*cell,mid+row*(Math.floor(i/3)-.32),cell-9,row*.79,letter?(i===3?'#ffcf68':foam):rim,letter?dark:paper,25);
+    });
+    button('code-clear','清空',w/2-groupWidth/4,mid+1.9*row,groupWidth/2-9,row*.74);
+    button('code','返回选关',w/2+groupWidth/4,mid+1.9*row,groupWidth/2-9,row*.74);
+    return layout;
+  }
   if(menu){
     const mx=short?(w+viewportWidth)/2:w/2,mw=short?w-viewportWidth-18:groupWidth;
     const titleY=top+(short?room*.11:header*.49);
@@ -74,6 +90,7 @@ export function paint<T extends Round>(c:Context,v:Viewport,app:Cabinet<T>):Surf
     const options=[['sound',`声音：${book.sound?'开':'关'}`]];
     if(g.duo)options.push(['duo',o.players===2?'双人合作':'单人']);
     if(g.variants)options.push(['variant',g.variants[o.variant]]);
+    if(g.code)options.push(['code','练习秘籍']);
     const size=(mw+10)/options.length;
     options.forEach(([id,label],i)=>button(id,label,mx+(i-(options.length-1)/2)*size,base+row*2.14,size-10,btnH,id==='duo'&&o.players===2?mango:rim,id==='duo'&&o.players===2?dark:paper));
     const playY=base+row*3.36,playH=Math.min(52,row*.97),dailyW=app.canDaily?mw*.38+10:0;

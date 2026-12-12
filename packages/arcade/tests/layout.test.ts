@@ -8,14 +8,17 @@ import type {Round} from '../src/types';
 const canvas=new Proxy({}, {get:()=>()=>{}}) as Context;
 for(const [width,height,safeTop,safeBottom] of [[320,568,20,0],[390,844,44,34],[568,320,0,20],[844,390,0,20],[1366,768,0,0]]){
   test(`cabinet buttons stay separate in ${width}x${height}`,()=>{
-    for(const players of [1,2])for(const phase of ['menu','playing','paused','result']){
+    for(const players of [1,2])for(const scene of ['menu','code','playing','paused','result']){
+      const phase=scene==='code'?'menu':scene;
       const app={
-        game:{title:'A',stages:['1','2','3'],buttons:['A','B','C'],duo:true,variants:['V'],draw(){},status:()=>['1','2']},
+        game:{title:'A',stages:['1','2','3'],buttons:['A','B','C'],duo:true,variants:['V'],code:()=>false,draw(){},status:()=>['1','2']},
+        codeOpen:scene==='code',codeInput:['ArrowUp','KeyB'],
         round:{score:0,outcome:'playing'},book:{best:[0],cleared:[false]},phase,canDaily:true,controls:new Controllers(),
         daily:phase==='menu'?undefined:{index:0,bank:0,best:0},options:{players,stage:0,variant:0},
       } as unknown as Cabinet<Round>;
       const {buttons,viewport}=paint(canvas,{width,height,safeTop,safeBottom,dpr:2},app);
       assert.ok(viewport && viewport.scale>0);
+      if(scene==='code')assert.equal(buttons.filter(b=>b.id.startsWith('code:')).length,6);
       if(phase==='playing')assert.equal(buttons.length,players*7+1);
       for(const [i,b] of buttons.entries()){
         const name=`${phase} ${players}P ${b.id}`;

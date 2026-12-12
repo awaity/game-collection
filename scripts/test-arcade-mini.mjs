@@ -57,6 +57,14 @@ for(const target of ['weixin','douyin'])test(`${pkg.name}/${target} native bundl
   const skip={identifier:1,clientX:200,clientY:750};
   await event('TouchStart',skip);await event('TouchEnd',skip);await advance(4);
   assert.equal(state.entrance.done,true);find('开始游戏');
+  if(pkg.name==='tide-strike'){
+    await tap('单人');await tap('练习秘籍');await tap('B');await tap('清空');
+    for(const symbol of '↑↑↓↓←→←→BA')await tap(symbol);
+    find('30 命练习');assert.equal(state.texts.some(t=>t.label==='每日三关'),false);
+    await tap('开始游戏');
+    for(const player of ['1P','2P'])assert.ok(state.texts.some(t=>t.label.startsWith(`${player} ×30`)));
+    await tap('暂停');await tap('返回选关');find('每日三关');await tap('双人合作');
+  }
   await tap('声音：开');await tap('声音：关');await tap('开始游戏');
   find('暂停');assert.ok(state.audioPlays>0);
   const right=find('▶');await event('TouchStart',right);await advance(18);

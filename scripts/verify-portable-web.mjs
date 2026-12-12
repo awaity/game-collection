@@ -97,6 +97,12 @@ try{
         const duo=game.tags.includes('同屏双人');
         if(duo){await tap('duo');assert.equal(await control('duo').textContent(),'双人合作');}
         if(slug==='tide-strike'){
+          await tap('code');await checkBounds();await tap('code:KeyA');await tap('code-clear');
+          await page.screenshot({path:path.join(out,`practice-${viewport.width}.png`)});
+          for(const key of ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'])await tap('code:'+key);
+          await control('start').waitFor();assert.equal(await control('daily').count(),0);
+          await tap('start');await phase('playing');await tap('pause');await tap('home');
+          await control('daily').waitFor();
           for(let n=0;n<2;n++){
             for(const key of ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'])await page.keyboard.press(key);
             await page.waitForFunction(expected=>!!document.querySelector('[data-action=daily]')===expected,n===1);

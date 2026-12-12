@@ -17,6 +17,8 @@ export class Cabinet<T extends Round>{
   controls=new Controllers();
   private key:string;
   private history:string[]=[];
+  codeOpen=false;
+  get codeInput(){return this.history.slice(-10);}
   private timer=new FixedClock();
   private pointers=new Set<number>();
   private layout:SurfaceLayout={buttons:[],sticks:[]};
@@ -89,11 +91,17 @@ export class Cabinet<T extends Round>{
   private keyEvent(key:string,down:boolean){
     if(!down){this.controls.key(key,false,this.options.players);return;}
     if(this.phase==='menu'){
+      if(this.codeOpen){
+        if(key==='Escape'){this.action('code');return;}
+        if(key==='Backspace'){this.history.pop();this.draw();return;}
+        if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyB','KeyA'].includes(key))return;
+      }
       this.history.push(key);if(this.history.length>16)this.history.shift();
       if(this.game.code?.(this.history)){
         this.options.bonus=!this.options.bonus;this.platform.unlockAudio();this.platform.sound('upgrade');
-        this.round=this.game.create({...this.options});this.history=[];return;
+        this.round=this.game.create({...this.options});this.history=[];this.codeOpen=false;this.draw();return;
       }
+      if(this.codeOpen){this.platform.sound('click');this.draw();return;}
       if(key==='KeyQ')this.action('prev');
       if(key==='KeyE')this.action('next');
       if(key==='Digit2'&&this.game.duo)this.action('duo');
@@ -112,6 +120,16 @@ export class Cabinet<T extends Round>{
   action(id:string){
     const {game,platform,book,options:o}=this;
     platform.unlockAudio();
+    if(this.phase==='menu'&&game.code){
+      if(id==='code'){
+        this.codeOpen=!this.codeOpen;this.resetInput();platform.sound('click');this.draw();return;
+      }
+      if(this.codeOpen){
+        if(id==='code-clear'){this.history=[];this.draw();}
+        else if(id.startsWith('code:'))this.keyEvent(id.slice(5),true);
+        return;
+      }
+    }
     if(id.startsWith('pad:')){
       const [,p,b]=id.split(':');
       this.controls.set('accessible',Number(p),Number(b));this.controls.set('accessible',Number(p),0);return;
