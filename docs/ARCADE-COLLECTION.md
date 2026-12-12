@@ -76,9 +76,10 @@
 
 2026-12-12 离线浏览器检查通过：30 款 × 三种视口，共 90 个不同组合，包含 36 个双人组合，全部检查场地画面变化及返回卡片位置。离线压缩包 `dist/kaiju-arcade.zip` 中 124 个文件与实测目录一致。此检查覆盖开局交互，通关另由规则测试验证。
 
-完整 Web 构建包含 40 款游戏。`pnpm test` 通过 589 项，未跳过测试；构建完成后重新执行 `pnpm verify:site` 与 `node --test tests/site.test.mjs`，通过 110 个静态引用及五项站点检查，包括 HTTP 入口、刷新、封面、重定向和 404。六款 Creator 游戏的 Web 产物均由 3.8.8 官方 CLI 导出。发布状态与本地构建结果分开记录。
+完整 Web 构建包含 40 款游戏。构建完成后执行 `pnpm verify:site` 与 `node --test tests/site.test.mjs`，通过 110 个静态引用及五项站点检查，包括 HTTP 入口、刷新、封面、重定向和 404。六款 Creator 游戏的 Web、微信和抖音产物均由 3.8.8 官方 CLI 导出。发布状态与本地构建结果分开记录。
 
 - `pnpm --filter @game-collection/arcade test` 检查输入、存档、每日轮换及五种尺寸下的按钮布局。独立工作区的规则测试包含玩家输入通关；《锈海悬赏令》还覆盖连闯三关、重试、普通档隔离与最佳分回读。
 - `pnpm verify:portable:web` 在 Chromium 断网环境中从本地文件进入离线厅，依次检查 390×844、844×390、1366×768。覆盖双人筛选、搜索、封面、选关、输入、场地像素、暂停、重试、每日三关、返回、秘籍及地图工坊。结果放在 `artifacts/portable/`。修改游戏后先重新运行 `pnpm build:portable`。
-- 已通过 30 个街机工作区的 Web、微信及抖音构建与 60 份小游戏包离线输入检查。`node scripts/verify-native.mjs` 另用 Chromium Worker 模拟宿主检查 34 个非 Creator 游戏的 68 份包。微信、抖音开发者工具和真机验收仍需单独完成。
+- 已通过 30 个街机工作区的 Web、微信及抖音构建与 60 份小游戏包离线输入检查。`node scripts/verify-entrance.mjs native` 覆盖 80 份包的入场与防误触；`node scripts/verify-native.mjs` 用 Chromium Worker 模拟宿主检查 34 个非 Creator 游戏的 68 份包，包含拖动、触摸取消、切后台、主动继续与重开。模拟宿主使用本地资源，微信、抖音开发者工具、真机与平台审核均需单独验收。
+- `node scripts/verify-cocos.mjs native` 运行 Creator 产物的操作流程。《山海逃亡》从新档完成 12 项试炼并重读星级；《长夜》的九关配置检查使用已解锁的样例存档，短夜另查借用装备和晨露。雪线订单的六次交付由规则测试覆盖，界面测试实测第一单采木、交付、奖励和热茶。倒计时测试重现第 7,164 帧出现的浮点误差，逐帧核对两种加成到第 2,700 帧归零。
 - 官方 Creator 3.8.8 的 Windows 包已按仓库锁定值校验。构建器会核对工程指纹与产物清单，不把旧缓存当作新版本。`tests/site.test.mjs` 保留真实 HTTP 访问、刷新、重定向和 404 检查。正式站点发布仍以根目录 `pnpm check` 为准，离线厅不进入 `gh-pages` 发布链。
