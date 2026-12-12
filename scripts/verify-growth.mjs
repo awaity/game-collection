@@ -6,7 +6,8 @@ import {launchBrowser} from './browser.mjs';
 import {presentCocos} from './cocos-browser.mjs';
 
 const mode=process.argv[2]??'web';
-const games=['garden-guard','surge-squad','final-door','volley-run','plane-battle'];
+const mapCounts={'garden-guard':28,'surge-squad':9,'final-door':9,'volley-run':9,'plane-battle':18};
+const games=Object.keys(mapCounts);
 const isCocos=slug=>['surge-squad','final-door'].includes(slug);
 const output='artifacts/growth';await mkdir(output,{recursive:true});
 const server=createSiteServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -64,17 +65,17 @@ try{
    for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert.ok(a.x+a.w<=b.x+.5||b.x+b.w<=a.x+.5||a.y+a.h<=b.y+.5||b.y+b.h<=a.y+.5,`${slug}: ${a.id} overlaps ${b.id}`);}
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   }
-  async function choose(id){for(let n=0;n<25;n++){if(await has(id)){await click(id);return;}await click('career:page:1');}throw Error('Paged item missing: '+id);}
+  async function choose(id){for(let n=0;n<Math.max(25,mapCounts[slug]);n++){if(await has(id)){await click(id);return;}await click('career:page:1');}throw Error('Paged item missing: '+id);}
   try{
    console.log('Growth start',slug,viewport.width);await page.goto(origin+slug+'/?qa=1&mode=capture');await ready();await click('career:open');await fits();
    await click('career:checkin');assert.equal((await data()).coins,125);await click('career:checkin');assert.equal((await data()).coins,125);
    await click('career:tab:weapons');await click('career:upgrade:power');assert.equal((await data()).coins,25);assert.equal((await data()).upgrades.power,1);
    await page.reload();await ready();assert.equal((await data()).coins,25);assert.equal((await data()).upgrades.power,1);
-   await page.evaluate(({key,fixture,slug})=>{
+   await page.evaluate(({key,fixture,slug,count})=>{
     localStorage.setItem(key,JSON.stringify(fixture));
-    if(slug==='garden-guard')localStorage.setItem(slug+'.save.v1',JSON.stringify({version:1,levels:Object.fromEntries(Array.from({length:24},(_,i)=>[i+1,3]))}));
-    if(slug==='surge-squad')localStorage.setItem(slug+'.save.v1',JSON.stringify({version:1,unlocked:6,best:[1,1,1,1,1,1]}));
-   },{key,fixture:shopFixture(await data()),slug});
+    if(slug==='garden-guard')localStorage.setItem(slug+'.save.v1',JSON.stringify({version:1,levels:Object.fromEntries(Array.from({length:count},(_,i)=>[i+1,3]))}));
+    if(slug==='surge-squad')localStorage.setItem(slug+'.save.v1',JSON.stringify({version:1,unlocked:count,best:Array(count).fill(1)}));
+   },{key,fixture:shopFixture(await data()),slug,count:mapCounts[slug]});
    await page.reload();await ready();await click('career:open');await click('career:tab:tasks');await click('career:claim:daily-kills');assert.equal((await data()).coins,5120);
    await choose('career:claim:first-win');assert.equal((await data()).coins,5320);
    await click('career:tab:skins');
@@ -83,7 +84,7 @@ try{
    await click('career:tab:weapons');await choose('career:upgrade:haste');await choose('career:upgrade:guard');await fits();
    await page.screenshot({path:`${output}/${slug}-${viewport.width}-upgrades.png`});
    expected=await data();await page.reload();await ready();assert.deepEqual((await data()).upgrades,expected.upgrades);assert.equal((await data()).skin,'orchid');
-   await click('career:open');await click('career:tab:maps');const last=slug==='garden-guard'?23:slug==='plane-battle'?11:5;
+   await click('career:open');await click('career:tab:maps');const last=mapCounts[slug]-1;
    await choose('career:start:'+last);
    const selected=await page.evaluate(async slug=>{
     if(slug==='garden-guard')return Number(__GARDEN__.view.game.config.id)-1;
