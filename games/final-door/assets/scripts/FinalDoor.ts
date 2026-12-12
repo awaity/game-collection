@@ -164,7 +164,8 @@ export class FinalDoor extends Component {
     if (this.menu) this.renderMenu(); else if (this.ended) this.renderResult();
     const recent=this.sim.events.slice(-400).reverse().find(e=>['过门','装备升级','首领重击','容量拒绝'].includes(e.type)&&this.sim.tick-e.tick<100);
     if(recent&&!this.ended&&!this.menu&&this.noticeTime<=0){
-      const value=recent.type==='过门'?`实际${recent.value>=0?'增加':'减少'} ${Math.abs(recent.value)} 人`:recent.type==='装备升级'?'装备升级 · 弹丸伤害与外形同时改变':recent.type==='首领重击'?`重击造成 ${recent.value} 人损失`:this.sim.warning;
+      const equipment=recent.value===4?'救援成功 · 增援入队':recent.value===5?'加速箱 · 攻击间隔缩短':recent.value===3?'装甲已装备':'脉冲装备已升级';
+      const value=recent.type==='过门'?`实际${recent.value>=0?'增加':'减少'} ${Math.abs(recent.value)} 人`:recent.type==='装备升级'?equipment:recent.type==='首领重击'?`重击造成 ${recent.value} 人损失`:this.sim.warning;
       const x=this.portrait?0:ui.width*.125,y=-ui.height*.32+24,w=Math.min(ui.width-28,value.length*14+32);
       ui.panel('event-toast',x,y,w,34,'#0b2446b8');ui.text('event-toast',value,x,y,12,'#e9f5ff',w-16).isBold=true;
     }
@@ -199,10 +200,10 @@ export class FinalDoor extends Component {
       if(safe)break;
       fov+=.018;
     }
-    ui.shape('sea','box',['#183452','#183452','#183452','#568799','#806045','#32274f'][s.route],0,-.78,-45,350,.1,350);
+    ui.shape('sea','box',['#183452','#183452','#183452','#568799','#806045','#32274f','#327367','#8c403a','#245173'][s.route],0,-.78,-45,350,.1,350);
     ui.shape('road','box','#737f96',0,-.19,-61,13.25,.32,220).getComponent(MeshRenderer)!.setSharedMaterial(a.roadMaterial,0);
     a.roadMaterial.setProperty('roadParams',new Vec4(scroll,0,0,0));
-    if(s.route>=3)for(let k=0;k<12;k++)for(const side of[-1,1])ui.shape('landmark'+k+'/'+side,s.route===3?'cone':s.route===4?'cylinder':'box',['#a4d4df','#c19c61','#9285ce'][s.route-3],side*(10+k%2),1.5,-((k*14-scroll)%170),3,3+k%3,3);
+    if(s.route>=3)for(let k=0;k<12;k++)for(const side of[-1,1])ui.shape('landmark'+k+'/'+side,s.route%3===0?'cone':s.route%3===1?'cylinder':'box',['#a4d4df','#c19c61','#9285ce','#7ad8ac','#ff8855','#70eccd'][s.route-3],side*(10+k%2),1.5,-((k*14-scroll)%170),3,3+k%3,3);
     for (let k=-4;k<17;k++) {
       const z=scroll%6-k*6;
       for (const side of [-1,1]) {
@@ -231,12 +232,12 @@ export class FinalDoor extends Component {
       }else if(gate.kind==='补给') {
         if(gate.hp>0) ui.meshNode(`crate${gate.id}`,a.models.get('supplyGeometry')!,a.modelMaterial,gate.x,0,z);
         if(!gate.collected&&!gate.passed) {
-          const prop=ui.meshNode(`weapon${gate.id}`,a.models.get(gate.level===3?'droneGeometry':'rifleGeometry')!,a.modelMaterial,gate.x,gate.hp>0?2.62:.72,z,.73,.73,.73);
+          const prop=gate.level>=4?ui.shape(`pod${gate.id}`,gate.level===4?'box':'sphere',gate.level===4?'#69ffad':'#ffca54',gate.x,gate.hp>0?2.62:.72,z,.84,.84,.84):ui.meshNode(`weapon${gate.id}`,a.models.get(gate.level===3?'droneGeometry':'rifleGeometry')!,a.modelMaterial,gate.x,gate.hp>0?2.62:.72,z,.73,.73,.73);
           prop.setRotationFromEuler(0,14+Math.sin(t*1.8+gate.id)*3,0);
           a.fx(ui,`supply-ring${gate.id}`,2,gate.x,gate.hp>0?1.74:.035,z,2.67,1.67,[.28,.86,1,.72]);
           if(visibleLabel)ui.worldText(`crate-label${gate.id}`,gate.hp>0?String(Math.ceil(gate.hp)):'拾取',new Vec3(gate.x,.83,z),26);
           const p=ui.camera.convertToUINode(new Vec3(gate.x,gate.hp>0?3.1:1.36,z),ui.canvas);
-          if(visibleLabel&&p.y<ui.height/2-(this.portrait?153:82))ui.text(`caption${gate.id}`,gate.level===3?'装甲补给':'脉冲步枪',p.x,p.y,8,'#d0eeff',100);
+          if(visibleLabel&&p.y<ui.height/2-(this.portrait?153:82))ui.text(`caption${gate.id}`,['脉冲步枪','装甲补给','救援 +8','加速箱'][gate.level-2],p.x,p.y,8,'#d0eeff',100);
         }
       }else if(gate.kind==='障碍') ui.meshNode(`spike${gate.id}`,a.models.get('spikeGeometry')!,a.modelMaterial,gate.x,0,z,gate.half/1.15,1,1);
     }
@@ -325,7 +326,7 @@ export class FinalDoor extends Component {
     const crewTop=large?209:small?152:157,crewSize=large?99:small?55:84;
     line('crew-caption','真 实 队 伍',left+51,crewTop+12,12,'#92bedf',150);
     line('crew',String(s.crowd.count),left+51,crewTop+crewSize*.72,crewSize,'#ffffff',210,true);
-    line('equipment',s.level>1?'脉冲重装兵':'轻装步兵',left+62,crewTop+crewSize*1.43,12,'#7de0ff',190);
+    line('equipment',s.level===3?'加速重装兵':s.level>1?'脉冲重装兵':'轻装步兵',left+62,crewTop+crewSize*1.43,12,'#7de0ff',190);
     u.panel('equipment-mark',left+52,half-crewTop-crewSize*1.43,2,18,'#49c2ed');
     for(let i=0;i<3;i++){
       const x=left+4+i*11,y=half-crewTop-crewSize*.72+(i===1?6:0);
@@ -396,7 +397,7 @@ export class FinalDoor extends Component {
     u.text('menu-title',this.menu==='main'?'下一次，换个打法。':this.menu==='settings'?'画面与声音':this.menu==='replay'?'输入与实际结果':'本次真实战报',0,top-42,23,'#eaf6ff',w-28);
     if(height<540){this.renderCompactMenu(w,height);return;}
     if(this.menu==='main') {
-      ROUTES.slice(0,3).forEach((r,i)=>u.button(`route${i}`,`0${i+1}  ${r.name}  ·  ${r.tag}`,0,top-104-i*55,w-44,()=>this.restart(i,false),i===this.sim.route));
+      ROUTES.forEach((r,i)=>u.button(`route${i}`,`0${i+1} ${r.name}`,(i%3-1)*(w-30)/3,top-104-Math.floor(i/3)*55,(w-42)/3,()=>this.restart(i,false),i===this.sim.route));
       u.button('seed',`挑战种子：${this.sim.seed}`,0,top-278,w-44,()=>void this.seedPrompt());
       u.button('demo','观看 45 秒演示',-w/4+9,top-334,w/2-28,()=>this.restart(this.sim.route,true));
       u.button('manual','手动开始',w/4-9,top-334,w/2-28,()=>this.restart(this.sim.route,false),true);
@@ -429,17 +430,18 @@ export class FinalDoor extends Component {
     const button=(id:string,label:string,x:number,y:number,w:number,action:()=>void,h=44)=>{
       const node=u.button(id,label,x,y,w,action,false,h);const b=u.buttons.get(id)!;b.label.fontSize=12;b.label.lineHeight=20;return node;
     };
-    text('menu-kicker','蓝焰突围 · 一点五版',left,top-38,11,'#78b8df',230);
+    text('menu-kicker','蓝焰突围',left,top-38,11,'#78b8df',110);
+    button('route-page',`换组 ${this.menuPage+1}/3`,width/2-139,top-41,84,()=>this.menuPage=(this.menuPage+1)%3);
     text('menu-title','下一次，换个打法。',left,top-72,20,'#e9f5ff',content-72).isBold=true;
     button('close-menu','关闭',width/2-53,top-41,68,()=>this.menu='');
     const card=(content-12)/3;
-    ROUTES.slice(0,3).forEach((route,i)=>{
-      const x=left+card/2+i*(card+6);
+    ROUTES.slice(this.menuPage*3,this.menuPage*3+3).forEach((route,slot)=>{
+      const i=slot+this.menuPage*3,x=left+card/2+slot*(card+6);
       button(`route${i}`,`0${i+1} ${route.name}`,x,top-149,card,()=>this.restart(i,false),86);
       const b=u.buttons.get(`route${i}`)!;b.label.node.active=false;
       text(`route-number${i}`,`0${i+1}`,x-card/2+8,top-129,21,'#7ad2fe',card-16).isBold=true;
       text(`route-name${i}`,route.name,x-card/2+8,top-153,13,'#e9f5ff',card-16).isBold=true;
-      text(`route-note${i}`,['先增员，再升级','火力与闪避的考验','高压前线挑战'][i],x-card/2+8,top-174,10,'#8db2d0',card-16);
+      text(`route-note${i}`,route.tag,x-card/2+8,top-174,10,'#8db2d0',card-16);
     });
     text('seed-caption','挑战种子',left,top-220,11);
     button('seed',String(this.sim.seed),left+71,top-256,142,()=>void this.seedPrompt());

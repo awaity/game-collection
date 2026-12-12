@@ -15,7 +15,10 @@ export const ROUTES = [
     { name: '赤潮封锁', tag: '挑战', start: 14, bossHP: 8100, enemies: 1.7, crateHP: 195, theme: 2, intro: '射击门值，决定这场硬仗的人数。' },
     {name:'冰川栈桥',tag:'冰川',start:12,bossHP:6200,enemies:1.3,crateHP:130,theme:3,intro:'冰面敌群更慢，补给位置发生变化。'},
     {name:'暮砂遗迹',tag:'遗迹',start:14,bossHP:7200,enemies:1.5,crateHP:150,theme:4,intro:'分岔障碍逼迫走位，留意第二次增员。'},
-    {name:'星港长廊',tag:'星港',start:16,bossHP:7800,enemies:1.8,crateHP:175,theme:5,intro:'额外装甲补给，迎战星港守卫。'}
+    {name:'星港长廊',tag:'星港',start:16,bossHP:7800,enemies:1.8,crateHP:175,theme:5,intro:'额外装甲补给，迎战星港守卫。'},
+    {name:'救援浮桥',tag:'救援',start:12,bossHP:7300,enemies:1.65,crateHP:135,theme:6,intro:'右侧增援箱与左侧装甲，选一条支路。'},
+    {name:'熔岩折返',tag:'疾行',start:14,bossHP:8100,enemies:1.75,crateHP:155,theme:7,intro:'绕过交错地刺，击破中路加速箱。'},
+    {name:'极光终站',tag:'双补给',start:15,bossHP:9000,enemies:1.95,crateHP:165,theme:8,intro:'连续回收增援与加速箱，突围极光带。'},
 ];
 /** 种子仅决定敌群间距和相位；不以随机数代替真实伤害。 */
 export class Random {
@@ -152,7 +155,7 @@ export class Assault {
         this.collected = 0;
         this.warning = '';
         if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295 || !Number.isInteger(route) || route < 0 || route >= ROUTES.length)
-            throw new Error('种子必须是无符号三十二位整数，路线必须为零、一或二');
+            throw new Error('种子或路线编号无效');
         if (!Array.isArray(inputs) || inputs.length > 12000 || inputs.some(i => !i || !Number.isInteger(i.tick) || i.tick < 0 || i.tick > 2700 || !['target', 'axis'].includes(i.kind) || !Number.isFinite(i.value) || Math.abs(i.value) > (i.kind === 'axis' ? 1 : 5.5)))
             throw new Error('初始化输入序列无效');
         this.seed = seed >>> 0;
@@ -180,6 +183,15 @@ export class Assault {
         if(route===3){for(const e of this.enemies)e.speed*=.65;this.gates[4].x=-1.3;}
         if(route===4){row(64,4.5,'障碍',0,0,0,'加',.8);row(65,-4.5,'门',5);}
         if(route===5)row(63,4.05,'补给',0,120,3);
+        if(route===6||route===8){
+            row(70,3.35,'补给',0,65,4);
+            row(70,-3.35,'补给',0,70,3);
+        }
+        if(route===7||route===8){
+            row(62,-3.5,'障碍',0,0,0,'加',1.45);
+            row(90,3.8,'障碍',0,0,0,'加',1.35);
+            row(102,0,'补给',0,105,5);
+        }
         const hp = ROUTES[this.route].bossHP;
         this.boss = { hp, maxHp: hp, x: 0, s: 128, phase: '等待', nextAttack: 0, windupAt: -1, impactAt: -1, attackX: 0, attackS: 0, deathAt: -1, hitAt: -100, strikes: 0, entryCount: 0 };
         if(loadout)this.configure(loadout);
@@ -276,7 +288,11 @@ export class Assault {
                 if (g.kind === '补给' && g.hp <= 0 && Math.abs(this.x - g.x) <= g.half) {
                     g.collected = true;
                     this.upgrades++;
-                    if (g.level === 3)
+                    if (g.level === 4)
+                        this.crowd.add(Math.min(8,CAPACITY-this.crowd.count));
+                    else if (g.level === 5)
+                        this.level=3;
+                    else if (g.level === 3)
                         this.armor = true;
                     else
                         this.level = Math.max(2, this.level);
@@ -322,7 +338,7 @@ export class Assault {
                     this.event('敌人离场', e.x, e.s, 0, e.id);
                 }
             }
-        const firePeriod = (this.level === 1 ? 18 : 13)*(1-this.loadout.haste*.04);
+        const firePeriod = (this.level === 1 ? 18 : this.level===3 ? 10 : 13)*(1-this.loadout.haste*.04);
         for (let i = 0; i < this.crowd.count; i++) {
             const m = this.member(i);
             const shotTick=this.tick+m.id*7;
