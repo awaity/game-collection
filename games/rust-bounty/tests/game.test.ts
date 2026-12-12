@@ -47,6 +47,7 @@ test('a full daily route banks earned credits only inside the run',()=>{
   const noop=()=>{};
   const ctx=new Proxy({},{get:()=>noop});
   const host={
+    now:()=>time,
     canvas:{getContext:()=>ctx},viewport:()=>({width:390,height:844,safeTop:0,safeBottom:0,dpr:1}),
     read:(k:string)=>memory.get(k),write:(k:string,v:unknown)=>memory.set(k,structuredClone(v)),
     onKey:()=>noop,onPointer:()=>noop,onVisibility:()=>noop,onResize:()=>noop,
