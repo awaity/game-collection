@@ -1,21 +1,19 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import {
-  ArrowDown,
+  Sprout,
   ArrowUpRight,
   ChevronDown,
   Clock3,
   Github,
   Hand,
   Keyboard,
-  Monitor,
-  MousePointer2,
   Play,
   Search,
   Smartphone,
   Volume2,
 } from "lucide-vue-next";
-import { games, gameHref, assetHref, categories, matches, portable, isArcade } from "./catalog";
+import { games, gameHref, assetHref, categories, matches, portable } from "./catalog";
 import brandMark from '../../../shared/brand/mark.svg?raw';
 
 const expanded = ref<string | null>(null);
@@ -57,10 +55,10 @@ const toggleGuide = (slug: string) => {
 <template>
   <a class="skip-link" href="#games">跳到游戏列表</a>
   <div class="site-shell">
-    <header class="site-header">
+    <header class="site-header flex items-center justify-between">
       <a class="brand" :href="portable?'./index.html':'./'" aria-label="开局游戏首页">
         <span class="brand-icon" aria-hidden="true" v-html="brandMark"></span>
-        <span class="brand-name">开局游戏<span>休息一下，开一局。</span></span>
+        <span class="brand-name">开局游戏</span>
       </a>
       <nav class="top-nav" aria-label="主导航">
         <a class="active" href="#games">游戏大厅</a>
@@ -79,38 +77,27 @@ const toggleGuide = (slug: string) => {
 
     <main>
       <section class="intro" aria-labelledby="page-title">
+        <img class="airship" :src="assetHref('wash/airship.webp')" alt="" />
         <div class="intro-copy">
           <h1 id="page-title">{{ portable?'开局游戏 · 离线厅':'开局游戏大厅' }}</h1>
-          <p>
-            今天想独自闯关，还是和朋友一起玩？
-          </p>
-        </div>
-        <div class="intro-note">
-          <span class="note-dot"></span><span>免安装，点开即玩</span>
-          <div class="device-icons" role="img" aria-label="支持手机和电脑">
-            <Smartphone :size="17" aria-hidden="true" /><span>/</span
-            ><Monitor :size="18" aria-hidden="true" />
-          </div>
+          <p>休息一下，开一局。</p>
         </div>
       </section>
 
       <section id="games" class="games-section" aria-labelledby="games-title">
-        <div class="section-heading">
-          <h2 id="games-title">挑一款喜欢的</h2>
-          <span aria-live="polite"
-            >{{ visibleGames.length }} 款小游戏
-            <ArrowDown :size="14" aria-hidden="true"
-          /></span>
+        <div class="section-heading flex items-center gap-3">
+          <h2 id="games-title" class="inline-flex items-center gap-2"><Sprout :size="25" aria-hidden="true"/>挑一款喜欢的</h2>
+          <span aria-live="polite">{{ visibleGames.length }} 款</span>
+          <label class="game-search flex items-center gap-2 ml-auto">
+            <Search :size="18" aria-hidden="true" />
+            <input type="search" name="game-search" v-model="query" placeholder="搜索游戏或玩法" aria-label="搜索游戏或玩法" />
+          </label>
         </div>
         <div class="game-finder">
           <div role="group" aria-label="游戏分类" class="game-genres">
             <button v-for="name in categories" :key="name" type="button"
               :aria-pressed="category === name" @click="category = name">{{ name }}</button>
           </div>
-          <label class="game-search">
-            <Search :size="18" aria-hidden="true" />
-            <input type="search" name="game-search" v-model="query" placeholder="搜索游戏或玩法" aria-label="搜索游戏或玩法" />
-          </label>
         </div>
         <p v-if="!visibleGames.length" class="game-empty">
           没有符合条件的游戏。<button type="button" @click="query = ''; category = '全部'">查看全部</button>
@@ -131,17 +118,13 @@ const toggleGuide = (slug: string) => {
               <img
                 :src="assetHref(game.cover)"
                 :alt="game.coverAlt"
-                :loading="index === 0 ? 'eager' : 'lazy'"
+                :loading="index < 4 ? 'eager' : 'lazy'"
                 :fetchpriority="index === 0 ? 'high' : 'auto'"
                 width="840"
                 height="630"
                 :style="{ objectPosition: game.coverPosition }"
               />
-              <span class="cover-badge"><span></span>{{ game.badge }}</span>
-              <span class="cover-caption">{{ isArcade(game.slug)?'每日三关':'实机画面' }}</span>
-              <span class="cover-play" aria-hidden="true"
-                ><Play :size="22" fill="currentColor"
-              /></span>
+              <span v-if="game.tags.includes('同屏双人')" class="cover-badge">双人合作</span>
             </a>
             <div class="game-info">
               <div class="game-title-row">
@@ -153,10 +136,6 @@ const toggleGuide = (slug: string) => {
                 >
               </div>
               <p class="game-subtitle">{{ game.subtitle }}</p>
-              <p class="game-description">{{ game.description }}</p>
-              <ul class="game-tags" aria-label="游戏特点">
-                <li v-for="tag in game.tags" :key="tag">{{ tag }}</li>
-              </ul>
               <div class="game-actions">
                 <a class="play-button" :href="gameHref(game.slug)" @click="rememberGame($event,game.slug)"
                   ><Play
@@ -184,6 +163,10 @@ const toggleGuide = (slug: string) => {
                 :id="`${game.slug}-guide`"
                 class="game-guide"
               >
+                <div>{{ game.description }}</div>
+                <ul class="game-tags flex flex-wrap gap-2" aria-label="游戏特点">
+                  <li v-for="tag in game.tags" :key="tag">{{ tag }}</li>
+                </ul>
                 <p>
                   <Smartphone :size="17" aria-hidden="true" /><span
                     ><strong>手机</strong>{{ game.controls.touch }}</span

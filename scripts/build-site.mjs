@@ -37,7 +37,7 @@ for (const game of games) {
     html.replace(
       "</body>",
       '  <script type="module" src="../../assets/collection-navigation.js"></script>\n</body>',
-    ),
+    ).replace('</head>', '<link rel="stylesheet" href="../../wash/game.css"></head>'),
   );
 }
 await writeFile(path.join(staging, ".nojekyll"), "");

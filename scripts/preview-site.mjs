@@ -12,6 +12,7 @@ const mime = {
   ".png": "image/png",
   ".webp": "image/webp",
   ".svg": "image/svg+xml",
+  ".woff": "font/woff",
   ".woff2": "font/woff2",
   ".wav": "audio/wav",
   ".txt": "text/plain; charset=utf-8",

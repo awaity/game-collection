@@ -29,6 +29,12 @@ export async function verifySite(directory = siteDir) {
     "404.html",
     ".nojekyll",
     "assets/collection-navigation.js",
+    "wash/game.css",
+    "wash/valley.webp",
+    "wash/airship.webp",
+    "wash/paper.webp",
+    "wash/valley.woff",
+    "wash/OFL.txt",
   ];
   for (const game of games) {
     const image = await readFile(path.join(directory, game.cover));
@@ -48,6 +54,7 @@ export async function verifySite(directory = siteDir) {
       html.includes("../../assets/collection-navigation.js"),
       `${game.slug}: 缺少返回大厅入口`,
     );
+    assert.ok(html.includes('../../wash/game.css'), `${game.slug}: 缺少共享入场样式`);
   }
   for (const file of expected) await access(path.join(directory, file));
   const files = await readdir(directory, { recursive: true });
