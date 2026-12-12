@@ -68,8 +68,18 @@ export const LEVELS: Level[] = [
   {id:22,name:'地下来客',biome:'roof',waves:4,intro:'矿工从第五列出现，后方也需要部署防御。'},
   {id:23,name:'空中鼓舞',biome:'roof',waves:5,intro:'气球与鼓手同时进攻，寒冰控制、穿刺防空和修复缺一不可。'},
   {id:24,name:'天空花园庆典',biome:'roof',waves:5,intro:'全植物在露台集结。守住五波混合敌人，迎战双巨人！'},
+  {id:25,name:'露珠快车',biome:'rain',waves:4,intro:'每波开始会落下一颗青色露珠。收集它，全部种子冷却缩短 8 秒。'},
+  {id:26,name:'两翼花医',biome:'night',waves:4,intro:'坚守上下两路。粉色花蜜让场上每株植物恢复 240 生命。'},
+  {id:27,name:'寒星坠落',biome:'fog',waves:4,intro:'等敌人进入草坪再收集蓝色寒星，冰封全场 4 秒。'},
+  {id:28,name:'四季邮局',biome:'roof',waves:5,intro:'露珠、花蜜和寒星轮换投递。保住后排，迎接最后的双巨人。'},
 ];
-export const CHAPTERS = ['初晴庭院', '月光花圃', '薄雾林地', '四季合奏', '雨林温室', '天空露台'];
+export const CHAPTERS = ['初晴庭院', '月光花圃', '薄雾林地', '四季合奏', '雨林温室', '天空露台', '四季邮局'];
+export const GIFTS = {
+  dew:{name:'露珠',color:'#196b4b',mark:'速'},
+  nectar:{name:'花蜜',color:'#bb4564',mark:'补'},
+  star:{name:'寒星',color:'#3166bb',mark:'冰'},
+};
+export type Gift = keyof typeof GIFTS;
 export interface Challenge { id: string; name: string; subtitle: string; description: string; plant: PlantKind; biome: Biome }
 export const CHALLENGES: Challenge[] = [
   { id: 'drought', name: '阳光精算师', subtitle: '1,200 阳光，一次机会', description: '不再生产阳光，也没有向日葵。精打细算，守住三波进攻。', plant: 'sunflower', biome: 'day' },
@@ -101,12 +111,25 @@ export interface GameConfig {
   enemyPool?: ZombieKind[]; focus?: ZombieKind[]; pattern?: 'balanced' | 'center' | 'flanks';
   damageScale?:number; intervalScale?:number; guardLevel?:number; skinColor?:string; skinMark?:string; blocked?:[number,number][];
   plantLimit?: number; cooldownScale?: number; sunInterval?: number; sunValue?: number;
+  gifts?: Gift[];
 }
 const base: GameConfig = { mode: 'levels', id: '1', title: '', biome: 'day', difficulty: 1, waves: 3, startSun: 300, skySun: true, production: true, allowed: [...PLANT_ORDER], speed: 1, waveGap: 40, endless: false, mowers: true, fortress: false, perks: [], seed: 1309 };
 export function levelConfig(id: number): GameConfig {
   const level = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, Math.floor(id || 1) - 1))];
   const at: Partial<Record<PlantKind, number>> = { mine: 2, ice: 3, repeater: 5, mushroom: 6, threepeater: 7, torch: 8, corn: 9, boomerang: 10, lightning: 11, icebloom: 12, clover:17,pepper:18,magnet:19,cactus:21 };
   const available = PLANT_ORDER.filter(p => level.id >= (at[p] ?? 1));
+  if(level.id >= 25){
+    const posts: Pick<GameConfig,'gifts'|'enemyPool'|'focus'|'pattern'>[] = [
+      {gifts:['dew'],enemyPool:['walker','runner','cone'],focus:['drummer','bomber'],pattern:'center'},
+      {gifts:['nectar'],enemyPool:['walker','paper','cone'],focus:['vaulter','medic'],pattern:'flanks'},
+      {gifts:['star'],enemyPool:['walker','shield','runner'],focus:['dancer','shield','medic','giant']},
+      {gifts:['dew','nectar','star'],enemyPool:['walker','balloon','cone'],focus:['drummer','digger','bomber','balloon','giant']},
+    ];
+    return {...base,...posts[level.id-25],id:String(level.id),title:`7-${level.id-24} ${level.name}`,
+      biome:level.biome,waves:level.waves,difficulty:12,allowed:available,startSun:700,seed:level.id*1309,
+      skySun:level.biome!=='night',blocked:level.biome==='roof'?[[1,4],[3,4],[2,6]]:[],waveGap:40,
+      cooldownScale:level.biome==='rain'?.8:1,sunInterval:level.biome==='rain'?9:7};
+  }
   const focuses: ZombieKind[][] = [[], ['cone'], ['runner'], ['cone', 'runner'], ['bucket'], ['paper'], ['paper'], ['bucket'], ['shield'], ['vaulter'], ['giant', 'medic'], ['dancer'], ['frost'], ['vaulter', 'runner'], ['medic', 'shield'], ['shield', 'dancer', 'frost', 'medic', 'giant']];
   const pool: ZombieKind[] = ['walker'];
   if (level.id >= 2) pool.push('cone'); if (level.id >= 3) pool.push('runner');

@@ -1,4 +1,4 @@
-import { ENDLESS_EVENTS, PLANTS, PLANT_ORDER, ZOMBIES, type GameConfig, type PlantKind, type ZombieKind } from './content';
+import { ENDLESS_EVENTS, PLANTS, PLANT_ORDER, ZOMBIES, type GameConfig, type Gift, type PlantKind, type ZombieKind } from './content';
 
 export const ROWS = 5;
 export const COLS = 9;
@@ -7,7 +7,7 @@ export type Sound = 'plant' | 'shoot' | 'sun' | 'hit' | 'boom' | 'mower' | 'win'
 export interface Plant { id: number; kind: PlantKind; row: number; col: number; hp: number; maxHp: number; timer: number; age: number; flash: number }
 export interface Zombie { haste?:number; id: number; kind: ZombieKind; row: number; x: number; hp: number; maxHp: number; slow: number; flash: number; age: number; eating: boolean; freeze: number; thaw: number; ability: number; summons: number; vaulted: boolean }
 export interface Projectile { id: number; row: number; x: number; start: number; damage: number; ice: boolean; spore: boolean; type?: 'fire' | 'corn' | 'leaf' | 'spike'; age?: number; duration?: number; target?: number; returning?: boolean; hits?: number[] }
-export interface Sun { id: number; x: number; y: number; target: number; value: number; age: number }
+export interface Sun { id: number; x: number; y: number; target: number; value: number; age: number; gift?:Gift }
 export interface Effect { x: number; row: number; life: number; max: number; kind: 'leaf' | 'hit' | 'boom' | 'sun' | 'freeze' | 'shatter' | 'fire' | 'lightning' | 'heal' | 'vault'; value?: number; toX?: number; toRow?: number }
 export interface Mower { row: number; x: number; state: 'ready' | 'running' | 'used' }
 interface Spawn { at: number; row: number; kind: ZombieKind; wave: number }
@@ -100,6 +100,12 @@ export class Game {
     const index = this.suns.findIndex(s => s.id === id);
     if (index < 0) return false;
     const s = this.suns[index];
+    if(s.gift==='dew')for(const k of PLANT_ORDER)this.cooldowns[k]=Math.max(0,this.cooldowns[k]-8);
+    if(s.gift==='nectar')for(const p of this.plants){
+      if(p.hp<=0||p.hp===p.maxHp)continue;
+      p.hp=Math.min(p.maxHp,p.hp+240);this.effect(p.col+.5,p.row,'heal');
+    }
+    if(s.gift==='star')for(const z of this.zombies)this.freeze(z,4,true);
     this.sun = Math.min(9999, this.sun + s.value);
     this.collected += s.value;
     this.suns.splice(index, 1);
@@ -113,6 +119,11 @@ export class Game {
   }
   private scheduleWave() {
     const wave = ++this.scheduledWave;
+    const gifts=this.config.gifts;
+    if(gifts?.length){
+      if(this.suns.length>=36)this.suns.shift();
+      this.suns.push({id:this.nextId++,x:2.5+wave%3*2,y:0,target:2,age:0,value:50,gift:gifts[(wave-1)%gifts.length]});
+    }
     this.intermission = false;
     const d = this.config.difficulty + (this.config.endless ? Math.min(30, (wave - 1) * 1.2) : 0);
     const count = Math.min(42, 3 + Math.ceil(d * .5) + (this.config.endless ? Math.min(wave, 10) : wave) * 2);
@@ -122,7 +133,7 @@ export class Game {
       let kind = pool[Math.floor(this.random() * pool.length)];
       const special = focus[(wave - 1) % focus.length];
       if (special && (i === count - 1 || special !== 'giant' && i % 4 === 3)) kind = special;
-      if ((this.config.endless && wave % 5 === 0 || this.config.mode === 'levels' && ['16','24'].includes(this.config.id) && wave === 5) && i >= count - 2) kind = 'giant';
+      if ((this.config.endless && wave % 5 === 0 || this.config.mode === 'levels' && ['16','24','28'].includes(this.config.id) && wave === 5) && i >= count - 2) kind = 'giant';
       let row = wave === 1 ? i % ROWS : Math.floor(this.random() * ROWS);
       if (this.config.pattern === 'center' && i % 5 !== 0) row = 1 + i % 3;
       if (this.config.pattern === 'flanks' && i % 5 !== 0) row = i % 2 ? 0 : 4;

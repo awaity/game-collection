@@ -1,4 +1,4 @@
-import type { Biome } from '../core/content';
+import { GIFTS, type Biome } from '../core/content';
 import type { Game } from '../core/game';
 import { drawIceBlock, drawMower, drawPlant, drawZombie } from './actors';
 import { C, box, ellipse, label, line, path, round, sunIcon, type Ctx, type Rect } from './draw';
@@ -140,5 +140,14 @@ export function drawBoard(ctx: Ctx, game: Game, b: BoardLayout, time: number, cu
     else if (!reducedMotion) for (let i = 0; i < 5; i++) ellipse(ctx, x + Math.cos(i * 1.3) * phase * 22, y + Math.sin(i * 1.3) * phase * 18, 3, 2, fx.kind === 'hit' ? '#e0f1a0' : '#cae18e');
     ctx.restore();
   }
-  for (const sun of game.suns) { if (sun.age > 13 && Math.floor(time * 6) % 2 && !reducedMotion) continue; sunIcon(ctx, b.x + sun.x * b.cw, b.y + (sun.y + .4) * b.rh, Math.min(17, b.cw * .43), reducedMotion ? 0 : time); }
+  for (const sun of game.suns) {
+    if (sun.age > 13 && Math.floor(time * 6) % 2 && !reducedMotion) continue;
+    const x=b.x+sun.x*b.cw,y=b.y+(sun.y+.4)*b.rh,r=Math.min(17,b.cw*.43);
+    sunIcon(ctx,x,y,r,reducedMotion?0:time);
+    if(sun.gift){
+      const gift=GIFTS[sun.gift];
+      ellipse(ctx,x,y,r*.88,r*.88,gift.color,'#fff5ba');
+      label(ctx,gift.mark,x,y,r,'#ffffff',900,'center');
+    }
+  }
 }

@@ -1,4 +1,4 @@
-import { CHALLENGES, CHAPTERS, LEVELS, PERKS, PLANTS, PLANT_ORDER, ZOMBIES, type PlantKind, type ZombieKind } from '../core/content';
+import { CHALLENGES, CHAPTERS, GIFTS, LEVELS, PERKS, PLANTS, PLANT_ORDER, ZOMBIES, type PlantKind, type ZombieKind } from '../core/content';
 import { unlockedLevel } from '../core/save';
 import type { Hit, View } from '../view';
 import { drawPlant, drawZombie } from './actors';
@@ -231,7 +231,7 @@ export class Renderer {
       const plant = g.plants.find(p => p.row === row && p.col === col);
       this.hit(`cell:${row}:${col}`, { x: b.x + col * b.cw, y: b.y + row * b.rh, w: b.cw, h: b.rh }, `第 ${row + 1} 行第 ${col + 1} 列，${plant ? PLANTS[plant.kind].name : '空地'}`);
     }
-    for (const s of g.suns) this.hit(`sun:${s.id}`, { x: b.x + s.x * b.cw - 22, y: b.y + (s.y + .4) * b.rh - 22, w: 44, h: 44 }, `收集 ${s.value} 阳光`);
+    for (const s of g.suns) this.hit(`sun:${s.id}`, { x: b.x + s.x * b.cw - 22, y: b.y + (s.y + .4) * b.rh - 22, w: 44, h: 44 }, `收集${s.gift?GIFTS[s.gift].name:''} ${s.value} 阳光`);
     label(ctx, g.waveNotice, v.w / 2, b.y + b.h + 23, 11, night ? '#d5e7d0' : C.ink, 600, 'center', v.w - 30);
     const toolY = b.y + b.h + 34, toolW = mobile ? (v.w - 48) / 3 : 116, toolX = mobile ? 16 : b.x;
     this.button('shovel', v.shovel ? '取消铲除' : '铲子', { x: toolX, y: toolY, w: toolW, h: 44 }, v.shovel ? 'primary' : 'light');

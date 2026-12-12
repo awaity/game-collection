@@ -69,11 +69,27 @@ test('save parsing rejects damage, unlocks only contiguous wins and preserves be
   s.adventure = { round: 1, perks: [], seed: 1, awaitingPerk: true }; assert.deepEqual(parseSave(JSON.stringify(s)), s);
 });
 
-test('all twenty-four levels are winnable through legal placement and resource collection', t => {
+test('all twenty-eight levels are winnable through legal placement and resource collection', t => {
+  assert.equal(LEVELS.length,28);
   for (const l of LEVELS) {
     const g = play(new Game(levelConfig(l.id)));
     t.diagnostic(`Level ${l.id}: ${g.state}, ${g.stars} stars, ${g.kills} kills, ${Math.round(g.elapsed)} seconds`);
     assert.equal(g.state, 'won', `Level ${l.id} is not winnable by the reference strategy`); assert(g.planted > 5);
+  }
+});
+
+test('wave gifts apply once to the current garden and never drop on legacy routes',()=>{
+  for(const level of [24,25,26,27]){
+    const game=new Game(levelConfig(level));
+    game.update(9);game.plant('wallnut',0,3);game.update(3.1);
+    const sun=game.suns.find(s=>s.gift);
+    if(level===24){assert.equal(sun,undefined);continue;}
+    const plant=game.plants[0];plant.hp-=50;
+    const remaining=game.cooldowns.wallnut;
+    assert(game.collectSun(sun!.id));assert(!game.collectSun(sun!.id));
+    if(level===25)assert.equal(game.cooldowns.wallnut,remaining-8);
+    if(level===26)assert.equal(plant.hp,plant.maxHp);
+    if(level===27)assert(game.zombies[0].freeze>0);
   }
 });
 

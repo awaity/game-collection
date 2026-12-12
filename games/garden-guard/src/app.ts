@@ -74,7 +74,7 @@ export class GardenApp {
     if (!g || this.view.screen !== 'playing' || this.view.modal) return;
     g.update(dt);
     if(Math.floor(g.elapsed)!==Math.floor(g.elapsed-dt)||g.state!=='playing')this.career.checkpoint(this.rewardRun,{kills:g.kills,seconds:g.elapsed,waves:g.config.endless?g.clearedWaves:0,clear:g.state==='won'?g.config.mode+':'+g.config.id:undefined});
-    if (this.view.save.settings.autoSun) for (const s of [...g.suns]) if (s.age > .7) g.collectSun(s.id);
+    if (this.view.save.settings.autoSun) for (const s of [...g.suns]) if (s.age > (s.gift ? 10 : .7)) g.collectSun(s.id);
     if (g.state !== 'playing' && !this.recorded) {
       this.recorded = true; recordResult(this.view.save, g); this.persist(); this.view.screen = 'result';
       this.host.announce?.(g.state === 'won' ? `守卫成功，获得 ${g.stars} 星，${g.score} 分` : `本局结束，击退 ${g.kills} 只僵尸`);
