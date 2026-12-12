@@ -16,7 +16,7 @@ try {
   // DOM focus/keyboard events: pending assets, late readiness, failure, retry.
   const fixture=await brandHtml('<html><head></head><body><canvas tabindex="0"></canvas><button id="game">Start</button><div id="already-inert" inert></div><script>window.actions=0;document.addEventListener("keydown",()=>actions++);document.addEventListener("keyup",()=>actions++);document.getElementById("game").onclick=()=>actions++;</script></body></html>','入场恢复检查');
   for(const reducedMotion of ['no-preference','reduce']){
-   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion}),p=await ctx.newPage();let requests=0;
+   const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion,hasTouch:true}),p=await ctx.newPage();let requests=0;
    await p.route('https://entrance.test/**',r=>{requests++;return r.fulfill({contentType:'text/html',body:fixture});});
    await p.goto('https://entrance.test/game-collection/games/fixture/');
    assert.equal(await p.locator('[data-skip]').isDisabled(),true);await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');
@@ -37,27 +37,52 @@ try {
    await p.reload();await p.evaluate(()=>window.dispatchEvent(new ErrorEvent('error',{message:'fixture failed asset'})));
    assert.equal(await p.locator('[data-retry]').isVisible(),true);assert.match(await p.locator('[data-back]').getAttribute('href'),/^\/game-collection\/$/);
    await p.locator('[data-retry]').focus();const n=requests,navigation=p.waitForNavigation({waitUntil:'domcontentloaded'});await p.keyboard.press('Enter');await navigation;assert.ok(requests>n,'retry works by keyboard');
-   await ctx.close();report.push({contract:true,reducedMotion,passed:['pending','late-ready','no-key-through','restore-inert','error','keyboard-retry']});
+   const passed=['pending','late-ready','no-key-through','restore-inert','error','keyboard-retry'];
+   if(reducedMotion==='no-preference')for(const input of ['click','tap']){
+    if(input==='tap')await p.reload();
+    await p.evaluate(()=>{
+     document.querySelector('[data-skip]').addEventListener('click',event=>{
+      window.skipped=event.isTrusted&&!document.querySelector('#collection-entrance').hasAttribute('data-leaving');
+     },{capture:true});
+     document.documentElement.dataset.collectionState='menu';
+    });
+    await p.locator('[data-skip]')[input]();
+    await p.waitForFunction(()=>!document.querySelector('#collection-entrance'));
+    assert.equal(await p.evaluate(()=>window.skipped),true,`trusted ${input} must initiate the transition`);
+    assert.equal(await p.evaluate(()=>actions),0,`${input} must not reach the game`);
+    passed.push(`skip-${input}`);
+   }
+   await ctx.close();report.push({contract:true,reducedMotion,passed});
   }
   server=createSiteServer();server.listen(0,'127.0.0.1');await once(server,'listening');
   for(const [i,game]of games.entries()){
    const ctx=await browser.newContext({viewport:i%2?{width:1440,height:900}:{width:390,height:844},reducedMotion:'no-preference'}),p=await ctx.newPage(),errors=[];
-   p.on('pageerror',e=>errors.push(String(e)));await p.addInitScript(()=>window.__COLLECTION_TEST__=true);
+   p.on('pageerror',e=>errors.push(String(e)));await p.addInitScript(()=>{
+    window.__COLLECTION_TEST__=true;
+    document.addEventListener('click',event=>{
+     if(event.isTrusted&&event.target.matches('#collection-entrance:not([data-leaving]) [data-skip]:enabled'))window.skipClicked=true;
+    },true);
+   });
    let release;const gate=new Promise(r=>release=r);
    await p.route(/\.js(?:\?|$)/,async r=>{await gate;await r.continue();});
    await p.goto(`http://127.0.0.1:${server.address().port}${base}games/${game.slug}/`,{waitUntil:'commit'});
    await p.locator('#collection-entrance').waitFor();assert.equal(await p.locator('[data-skip]').isDisabled(),true);
    await p.screenshot({path:`${out}/web-${game.slug}-entrance.png`});release();
-   await p.waitForFunction(()=>document.documentElement.dataset.collectionState,null,{timeout:90000});
-   // Touch/mouse skip exercises the same button at its actual position.
-   if(await p.locator('[data-skip]').isVisible())await p.locator('[data-skip]').click({timeout:3000}).catch(async e=>{if(await p.locator('#collection-entrance').count())throw e;});
-   await p.waitForFunction(()=>!document.querySelector('#collection-entrance'));
+   await p.waitForFunction(()=>['menu','playing','paused','result'].includes(document.documentElement.dataset.collectionState),null,{timeout:90000});
+   // The 850 ms auto-close can start while Playwright checks actionability on
+   // a software GPU. Only an already-started transition can win this race.
+   const skip=p.locator('#collection-entrance:not([data-leaving]) [data-skip]:enabled');
+   if(await skip.isVisible())try{await skip.click({timeout:3000});}catch(error){
+    if(error.name!=='TimeoutError'||!await p.evaluate(()=>document.documentElement.dataset.collectionEntrance==='done'||document.querySelector('#collection-entrance')?.dataset.leaving==='true'))throw error;
+   }
+   await p.waitForFunction(()=>document.documentElement.dataset.collectionEntrance==='done'&&!document.querySelector('#collection-entrance'));
+   const dismissal=await p.evaluate(()=>window.skipClicked?'skip':'auto-close');
    assert.deepEqual(errors,[]);assert.equal(await p.locator('body > [inert]').count(),0);
    if(targets[game.slug].engine==='cocos'){
     const settings=JSON.parse(await readFile(path.join(root,'dist/site/games',game.slug,'src/settings.json'),'utf8'));
     assert.equal(settings.splashScreen.totalTime,0);assert.equal(settings.splashScreen.logo.type,'none');
    }
-   await p.screenshot({path:`${out}/web-${game.slug}-ready.png`});await ctx.close();report.push({slug:game.slug,target:'web',passed:['delayed-real-assets','branded-first-frame','ready','skip','restored-controls']});console.log('entrance',game.slug,'web passed');
+   await p.screenshot({path:`${out}/web-${game.slug}-ready.png`});await ctx.close();report.push({slug:game.slug,target:'web',passed:['delayed-real-assets','branded-first-frame','ready',dismissal,'restored-controls']});console.log('entrance',game.slug,'web passed',dismissal);
   }
  }else{
   const normal=await createMiniHost(),cocos=await createMiniHost({cocos:true});hosts=[normal,cocos];
