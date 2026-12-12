@@ -54,10 +54,12 @@ function showSettings(){if(game.phase==='running')game.pause();modal('选择你�
 function hud(events){
  $('troop-count').textContent=String(game.troops.length);$('weapon-tier').textContent=['MK. I','MK. II','MK. III'][game.weapon];$('weapon-name').textContent=WEAPONS[game.weapon].name;$('progress-fill').style.width=Math.min(100,game.distance/game.config.length*100)+'%';
  $('controls-hint').hidden=mode!=='play'||game.tick>300||game.phase!=='running';
+ if(game.shields)$('weapon-name').textContent+=` · 盾 ${game.shields}`;
  const boss=game.enemies.find(e=>e.final&&e.alive&&e.d-game.distance<67);$('boss-hud').hidden=!boss||game.phase==='ready'||!$('intro').hidden;if(boss){const projected=world.project(boss.x,boss.d,game,6.42);if(projected.y>80&&projected.y<world.height*.74)$('boss-hud').hidden=true;$('boss-hp').textContent=Math.ceil(boss.hp);$('boss-fill').style.width=boss.hp/boss.maxHP*100+'%';}
  for(const e of events){
   audio.event(e);
   if(e.type==='recruit')notify(`增援 +${e.n}`);
+  else if(e.type==='shield')notify(`护盾储备 ${e.n}`);
   else if(e.type==='upgrade')notify(`${WEAPONS[e.tier].name} · 火力升级`,false,2);
   else if(e.type==='warning')notify('危险！离开橙色区域',true,1.4);
   else if(e.type==='loss')notify(`损失 ${e.n} 名队员`,true,1.1);

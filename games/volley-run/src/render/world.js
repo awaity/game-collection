@@ -491,7 +491,9 @@ export class World{
    const v=this.gateViews.get(gate.id);v.root.visible=gate.alive&&gate.d-g.distance<100&&gate.d-g.distance>-6;if(!v.root.visible)continue;v.root.position.set(gate.x,0,-(gate.d-g.distance));v.root.scale.x=gate.width/v.baseWidth;v.root.scale.y=Math.min(1,.62+Math.abs(gate.value)*.045);
    const neg=gate.value<0,col=neg?0xf25c4c:0x208ee3;v.pane.material.color.copy(C(col));v.pane.material.opacity=.83+(g.tick-gate.flash<4?.14:0);
    if(v.negative!==neg){v.negative=neg;for(const r of v.rails)r.material.color.copy(C(col));v.top.material.color.copy(C(neg?0xff9d81:0x70d9ff));v.bottom.material.color.copy(v.top.material.color);}
-   const text=gate.operation==='multiply'?`×${gate.value}`:`${gate.value>=0?'+':''}${gate.value}`;updateLabel(v.label,text,neg?'red':'blue');
+   const shield=gate.operation==='shield';
+   const text=shield?`盾${gate.value}`:gate.operation==='multiply'?`×${gate.value}`:`${gate.value>=0?'+':''}${gate.value}`;
+   updateLabel(v.label,text,shield?'gold':neg?'red':'blue');
   }
   for(const pod of g.pods){
    const v=this.podViews.get(pod.id);v.root.visible=pod.alive&&pod.d-g.distance<100&&pod.d-g.distance>-6;if(!v.root.visible)continue;v.root.position.set(pod.x,0,-(pod.d-g.distance));v.gun.position.y=1.29+Math.sin(g.tick*.044)*.055;v.gun.rotation.y=-.10+Math.sin(g.tick*.018)*.07;

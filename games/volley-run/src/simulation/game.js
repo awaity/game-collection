@@ -3,6 +3,11 @@ import {Game as LegacyGame, runReplay as runLegacyReplay} from './game-v1.js';
 export const DT=1/60, MAX_TROOPS=96, ROAD_HALF=5.25;
 export const WEAPONS=[{name:'脉冲步枪',damage:1,interval:11,speed:44},{name:'电弧连射',damage:2,interval:10,speed:49},{name:'双联重炮',damage:3,interval:9,speed:52}];
 export const LEVELS=[{name:'赤岩长桥',subtitle:'CANYON CROSSING',length:143,speed:8.6,bossHP:1700,seed:91261},{name:'烈日防线',subtitle:'SUNBREAK LINE',length:166,speed:9.0,bossHP:2200,seed:28017},{name:'最后一击',subtitle:'LAST VOLLEY',length:188,speed:9.3,bossHP:2800,seed:74139},{name:'翡翠栈道',subtitle:'EMERALD PASS',length:156,speed:8.4,bossHP:1950,seed:62731,theme:1},{name:'极光长桥',subtitle:'AURORA BRIDGE',length:174,speed:8.8,bossHP:2400,seed:19287,theme:2},{name:'霓虹环线',subtitle:'NEON CIRCUIT',length:194,speed:9.5,bossHP:2850,seed:81823,theme:3}];
+LEVELS.push(
+ {name:'双生林海',subtitle:'FORKED WOOD',length:181,speed:8.8,bossHP:2950,seed:12037,theme:1,route:'twins'},
+ {name:'冰盾隘口',subtitle:'FROST PASS',length:192,speed:9.1,bossHP:3070,seed:30507,theme:2,route:'shield'},
+ {name:'折光大道',subtitle:'PRISM CITY',length:212,speed:9.4,bossHP:3450,seed:94255,theme:3,route:'prism'},
+);
 // Geometry and projectile/selection bounds share this width; no invisible wide gate.
 export const gateWidth=value=>clamp(1.20+Math.abs(value)*.26,1.50,3.65);
 export function rng(seed){let a=seed>>>0||1;return()=>{a^=a<<13;a^=a>>>17;a^=a<<5;return(a>>>0)/4294967296;};}
@@ -21,7 +26,7 @@ export class Game{
   this.level=Number.isFinite(level)?clamp(Math.trunc(level),0,LEVELS.length-1):0;this.config=LEVELS[this.level];this.seed=(Number.isFinite(seed)?seed:this.config.seed)>>>0;this.random=rng(this.seed);
   this.modifiers={power:clamp(Math.floor(modifiers.power||0),0,5),haste:clamp(Math.floor(modifiers.haste||0),0,5),guard:clamp(Math.floor(modifiers.guard||0),0,5),pressure:clamp(Math.floor(modifiers.pressure||0),0,30),carry:clamp(Math.floor(modifiers.carry||0),0,96)};
   this.config={...this.config,bossHP:this.config.bossHP*(1+this.modifiers.pressure*.08)};
-  this.tick=0;this.distance=0;this.phase='ready';this.targetX=1.95;this.centerX=1.95;this.weapon=0;
+  this.tick=0;this.distance=0;this.phase='ready';this.targetX=1.95;this.centerX=1.95;this.weapon=0;this.shields=0;
   this.troops=[];this.enemies=[];this.gates=[];this.pods=[];this.bullets=[];this.events=[];this.inputLog=[];this.nextId=1;this.slots=[];this.lastInput=null;
   this.stats={shots:0,hits:0,kills:0,recruited:0,lost:0,upgrades:0,gates:0,peak:8,bossDamage:0};this.finalBossKilled=false;this.reason='';
   this.addTroops(Math.max(8+this.modifiers.guard*2,this.modifiers.carry),false);this.layout();this.events=[];
@@ -44,7 +49,18 @@ export class Game{
   wave(112,-.2,9,2);gate(128,-2.65,1);pod(128,2.65,64+level*8,2);
   if(level>=1){wave(140,-2.2,9,3);gate(150,2.65,3);pod(150,-2.65,72,2);}
   if(level===2){wave(164,2.2,10,3);gate(175,-2.65,3);pod(175,2.65,85,2);}
-  if(this.level>=3){for(const entity of [...this.gates,...this.pods])if(entity.d>40)entity.x*=-1;wave(84,0,6+level*2,3);pod(this.config.length-12,0,45+level*8,2);}
+  const route=this.config.route;
+  if(route){
+   const fork=(d,side)=>{gate(d,side*2.3,2,'multiply');gate(d,-side*2.3,6,'shield');};
+   if(route==='twins'){
+    fork(83,1);wave(141,-2,8,4);wave(144,2,8,4);fork(159,-1);
+   }else if(route==='shield'){
+    gate(42,2.1,5,'shield');wave(87,1.8,10,4);wave(90,-1.8,10,4);
+    fork(165,1);wave(181,0,16,4);
+   }else{
+    fork(83,-1);fork(113,1);wave(185,-2,9,5);wave(187,2,9,5);fork(197,-1);
+   }
+  }else if(this.level>=3){for(const entity of [...this.gates,...this.pods])if(entity.d>40)entity.x*=-1;wave(84,0,6+level*2,3);pod(this.config.length-12,0,45+level*8,2);}
   const end=this.config.length;
   boss(end+16,0,this.config.bossHP,true);
   // Rectangular, staggered ranks rather than a circular fan. Every figure has real HP.
@@ -68,6 +84,11 @@ export class Game{
  }
  removeTroops(ids,reason='enemy'){
   const set=new Set(ids);const removed=this.troops.filter(t=>set.has(t.id));
+  if(this.shields&&removed.length&&reason!=='negative-gate'){
+   const saved=removed.splice(0,this.shields);
+   for(const t of saved)set.delete(t.id);
+   this.shields-=saved.length;this.emit('absorb',{n:saved.length});
+  }
   for(const t of removed)this.emit('casualty',{x:t.x,d:t.d,id:t.id,reason});
   this.troops=this.troops.filter(t=>!set.has(t.id));this.stats.lost+=removed.length;this.slots=formation(this.troops.length);
   if(removed.length)this.emit('loss',{n:removed.length,x:this.centerX,d:this.distance});
@@ -114,7 +135,7 @@ export class Game{
    }
    if(nearest){
     const e=nearest;b.alive=false;b.d=nearestD;this.stats.hits++;
-    if(e.operation){e.charge+=1;e.value=e.operation==='multiply'?e.base:Math.min(e.base+(e.maxGain??12),e.base+Math.floor(e.charge/18));e.width=gateWidth(e.value);e.flash=this.tick;}
+    if(e.operation){e.charge+=1;e.value=e.operation!=='add'?e.base:Math.min(e.base+(e.maxGain??12),e.base+Math.floor(e.charge/18));e.width=gateWidth(e.value);e.flash=this.tick;}
     else if(e.tier!==undefined){e.hp=Math.max(0,e.hp-b.damage);e.flash=this.tick;if(e.hp===0&&!e.unlocked){e.unlocked=true;this.emit('pod-open',{x:e.x,d:e.d,tier:e.tier});}}
     else this.hitEnemy(e,b.damage);
     this.emit('impact',{x:b.x,d:nearestD,tier:b.tier,enemy:!!e.kind,boss:e.kind==='boss'});
@@ -127,6 +148,7 @@ export class Game{
    if(Math.abs(this.centerX-g.x)<g.width*.5){
     const old=this.troops.length;this.stats.gates++;
     if(g.operation==='multiply')this.addTroops(old*(g.value-1));
+    else if(g.operation==='shield'){this.shields=Math.min(18,this.shields+g.value);this.emit('shield',{n:this.shields});}
     else if(g.value>=0)this.addTroops(g.value);
     else this.removeTroops(this.troops.slice(-Math.abs(g.value)).map(t=>t.id),'negative-gate');
     this.emit('gate',{x:g.x,d:g.d,value:g.value,operation:g.operation,delta:this.troops.length-old});

@@ -112,7 +112,7 @@ class Overlay {
         c.fillStyle = "#102637db";
         c.fillRect(12 * s, top, w - 24 * s, 61 * s);
         text(
-          `${g.troops.length} 人 · ${WEAPONS[g.weapon].name}`,
+          `${g.troops.length} 人 · ${WEAPONS[g.weapon].name}${g.shields?` · 盾 ${g.shields}`:''}`,
           26 * s,
           top + 22 * s,
           16,

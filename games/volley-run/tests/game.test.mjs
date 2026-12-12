@@ -8,7 +8,10 @@ function finish(game, input = demoInput) {
   const events = new Set();
   while (game.phase === 'running' && game.tick < 15000) {
     game.step(input(game));
-    for (const event of game.drainEvents()) events.add(event.type);
+    for (const event of game.drainEvents()) {
+      events.add(event.type);
+      if(event.type==='gate' && event.operation==='multiply' && event.delta>0)events.add('doubled');
+    }
     assert.ok(game.troops.length <= MAX_TROOPS);
     assert.equal(new Set(game.troops.map(t => t.id)).size, game.troops.length);
   }
@@ -31,6 +34,8 @@ for (const [level, config] of LEVELS.entries()) {
     assert.equal(state.count, 8 + state.stats.recruited - state.stats.lost);
     if(level<3)assert.equal(state.stats.upgrades,2);else assert.ok(state.stats.upgrades>=1);
     assert.equal(state.bosses.find(b => b.final).hp, 0);
+    if(config.route==='twins'||config.route==='prism')assert(events.has('doubled'));
+    if(config.route==='twins'||config.route==='shield')assert(events.has('shield')&&events.has('absorb'));
     for (const type of ['shot','impact','gate','recruit','pod-open','upgrade','warning','boss-kill','victory']) assert.ok(events.has(type), type);
     assert.deepEqual(runReplay(game.replay()).summary(), state);
   });
