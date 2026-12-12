@@ -1,8 +1,12 @@
 {
-  "revision": "3f99ab71e76fc82db61e0dd4e14f2fdd15ddb3bc",
-  "builtAt": "2026-10-19T23:30:31.921Z",
+  "revision": "54f3b4c242ea6e7322e2165184e22184ebd3028f",
+  "builtAt": "2026-12-12T10:17:49.987Z",
   "base": "/game-collection/",
   "games": [
+    {
+      "slug": "tide-strike",
+      "path": "/game-collection/games/tide-strike/"
+    },
     {
       "slug": "zombie-fire",
       "path": "/game-collection/games/zombie-fire/"
@@ -42,6 +46,122 @@
     {
       "slug": "volley-run",
       "path": "/game-collection/games/volley-run/"
+    },
+    {
+      "slug": "bud-bound",
+      "path": "/game-collection/games/bud-bound/"
+    },
+    {
+      "slug": "fruit-drift",
+      "path": "/game-collection/games/fruit-drift/"
+    },
+    {
+      "slug": "beacon-patrol",
+      "path": "/game-collection/games/beacon-patrol/"
+    },
+    {
+      "slug": "frost-roll",
+      "path": "/game-collection/games/frost-roll/"
+    },
+    {
+      "slug": "parcel-pals",
+      "path": "/game-collection/games/parcel-pals/"
+    },
+    {
+      "slug": "bubble-orbit",
+      "path": "/game-collection/games/bubble-orbit/"
+    },
+    {
+      "slug": "gem-loom",
+      "path": "/game-collection/games/gem-loom/"
+    },
+    {
+      "slug": "spark-maze",
+      "path": "/game-collection/games/spark-maze/"
+    },
+    {
+      "slug": "crystal-ascent",
+      "path": "/game-collection/games/crystal-ascent/"
+    },
+    {
+      "slug": "ore-trails",
+      "path": "/game-collection/games/ore-trails/"
+    },
+    {
+      "slug": "velvet-ring",
+      "path": "/game-collection/games/velvet-ring/"
+    },
+    {
+      "slug": "reef-wings",
+      "path": "/game-collection/games/reef-wings/"
+    },
+    {
+      "slug": "orbit-lancers",
+      "path": "/game-collection/games/orbit-lancers/"
+    },
+    {
+      "slug": "rally-rescue",
+      "path": "/game-collection/games/rally-rescue/"
+    },
+    {
+      "slug": "midnight-pass",
+      "path": "/game-collection/games/midnight-pass/"
+    },
+    {
+      "slug": "cloud-step",
+      "path": "/game-collection/games/cloud-step/"
+    },
+    {
+      "slug": "canopy-vow",
+      "path": "/game-collection/games/canopy-vow/"
+    },
+    {
+      "slug": "chain-tide",
+      "path": "/game-collection/games/chain-tide/"
+    },
+    {
+      "slug": "harbor-duo",
+      "path": "/game-collection/games/harbor-duo/"
+    },
+    {
+      "slug": "after-school",
+      "path": "/game-collection/games/after-school/"
+    },
+    {
+      "slug": "spire-guard",
+      "path": "/game-collection/games/spire-guard/"
+    },
+    {
+      "slug": "campus-clash",
+      "path": "/game-collection/games/campus-clash/"
+    },
+    {
+      "slug": "bamboo-ring",
+      "path": "/game-collection/games/bamboo-ring/"
+    },
+    {
+      "slug": "comet-kick",
+      "path": "/game-collection/games/comet-kick/"
+    },
+    {
+      "slug": "skyline-hoops",
+      "path": "/game-collection/games/skyline-hoops/"
+    },
+    {
+      "slug": "track-festival",
+      "path": "/game-collection/games/track-festival/"
+    },
+    {
+      "slug": "river-oath",
+      "path": "/game-collection/games/river-oath/"
+    },
+    {
+      "slug": "jade-register",
+      "path": "/game-collection/games/jade-register/"
+    },
+    {
+      "slug": "rust-bounty",
+      "path": "/game-collection/games/rust-bounty/"
     }
   ]
 }
