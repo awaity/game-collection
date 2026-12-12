@@ -1,0 +1,24 @@
+{
+  "name": "bubble-orbit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.23.0",
+  "description": "泡泡星湾",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "verify:mini": "node --test ../../scripts/test-arcade-mini.mjs",
+    "build": "tsc --noEmit && node --import tsx ../../packages/build-tools/src/arcade.ts web",
+    "build:weixin": "node --import tsx ../../packages/build-tools/src/arcade.ts weixin",
+    "build:douyin": "node --import tsx ../../packages/build-tools/src/arcade.ts douyin"
+  },
+  "dependencies": {
+    "@game-collection/arcade": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-collection/build-tools": "workspace:*",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}
