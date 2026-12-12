@@ -1,8 +1,8 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font-family: system-ui, sans-serif;
-  background: #060a1b;
-  color: #eef5ff;
+  background: #f8f4e5;
+  color: #2d5141;
 }
 * {
   box-sizing: border-box;
@@ -12,14 +12,14 @@ body {
   display: grid;
   place-items: center;
   min-height: 100svh;
-  background: radial-gradient(ellipse at 50% 40%, #182144 0, #060a1b 65%);
+  background: #e1ebdd;
 }
 #shell {
   position: relative;
-  width: min(100vw, 520px, 62dvh);
+  width: min(100vw, 520px, 70dvh);
   height: 100dvh;
   overflow: hidden;
-  border-inline: 1px solid #263251;
+  border-inline: 1px solid #a1bbac;
 }
 #game {
   display: block;
@@ -29,7 +29,7 @@ body {
   outline: none;
 }
 #game:focus-visible {
-  outline: 2px solid #00d4ff;
+  outline: 2px solid #7ca28c;
   outline-offset: -3px;
 }
 #accessible-controls {
@@ -46,37 +46,32 @@ body {
   font: inherit;
   cursor: pointer;
   touch-action: manipulation;
-  clip-path: polygon(
-    10px 0,
-    calc(100% - 10px) 0,
-    100% 10px,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    10px 100%,
-    0 calc(100% - 10px),
-    0 10px
-  );
+  border-radius:20px;
+  transition:background 120ms ease-out,transform 120ms ease-out;
 }
 #accessible-controls button:focus-visible {
-  outline: 3px solid #ffea70;
+  outline: 3px solid #ae6840;
   outline-offset: -4px;
   background: #ffffff1a;
 }
 #accessible-controls button:hover {
-  background: #ffffff12;
+  background: #39554910;
 }
+#accessible-controls button:active{background:#39554922;transform:scale(.95)}
+@media(prefers-reduced-motion:reduce){#accessible-controls button:active{transform:none;transition:none}}
 #boot-error {
   position: absolute;
   inset: 0;
   padding: 24px;
-  background: #090e26;
+  background: #faf6e8;
   text-align: center;
   align-content: center;
 }
 #boot-error button {
   padding: 14px 24px;
-  color: #090e26;
-  background: #00d4ff;
+  color: #fffbed;
+  background: #456e56;
+  border-radius: 20px;
   border: 0;
   font-weight: 700;
 }

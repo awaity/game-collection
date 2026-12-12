@@ -1,5 +1,6 @@
 import {Campaign} from './campaign.js';
 import {drawCareerCanvas} from '@game-collection/platform/progression-panel';
+import {keycap,fitTouches,paper,sheet,meter} from '@game-collection/platform/paper';
 import {drawBrand} from '@game-collection/platform/brand';
 import { MiniPlatform } from "@game-collection/platform/mini";
 import { FixedClock } from "@game-collection/platform/loop";
@@ -83,7 +84,7 @@ class Overlay {
         align = "center",
       ) => {
         c.font = `600 ${size * s}px sans-serif`;
-        c.fillStyle = color;
+        c.fillStyle = g.phase==='running'&&y>h*.5 ? color:paper.ink;
         c.textAlign = align;
         c.textBaseline = "middle";
         c.fillText(label, x, y);
@@ -96,21 +97,13 @@ class Overlay {
         x = 30 * s,
         width = w - 60 * s,
       ) => {
-        const height = 44 * s;
-        c.fillStyle = primary ? "#bde7f2" : "#293e50";
-        c.fillRect(x, y, width, height);
-        text(
-          label,
-          x + width / 2,
-          y + height / 2,
-          15,
-          primary ? "#122b3b" : "#edf8ff",
-        );
+        const height = Math.max(44,44*s);
+        keycap(c,{x,y,w:width,h:height},label,primary?'main':'plain',Math.max(14,16*s));
         this.buttons.push({ id, x, y, w: width, h: height });
       };
       if (g.phase === "running") {
-        c.fillStyle = "#102637db";
-        c.fillRect(12 * s, top, w - 24 * s, 61 * s);
+        sheet(c,12*s,top,w-24*s,Math.max(58,61*s),'#fffbeded');
+        meter(c,22*s,top+58*s,w-44*s,7,g.distance/g.config.length);
         text(
           `${g.troops.length} 人 · ${WEAPONS[g.weapon].name}${g.shields?` · 盾 ${g.shields}`:''}`,
           26 * s,
@@ -135,11 +128,12 @@ class Overlay {
           13,
         );
       } else {
-        c.fillStyle = "#102332df";
+        c.fillStyle = paper.veil;
         c.fillRect(0, 0, w, h);
         const cy = Math.max(top + 52 * s, Math.min(h * 0.26, bottom - 350 * s));
+        sheet(c,14*s,cy-58*s,w-28*s,Math.min(344*s,bottom-cy+52*s),paper.sheet,22);
         text(
-          "BLUE COMPANY / 0" + (app.level + 1),
+          `第 ${app.level+1} 条路线`,
           w / 2,
           cy - 27 * s,
           11,
@@ -218,6 +212,7 @@ class Overlay {
       }
       if(g.phase==='ready')button('career:open',`军需库 · ${app.campaign.career.data.coins} 金币`,Math.max(top,bottom-52*s));
       if(app.campaign.panel.active)this.buttons=drawCareerCanvas(c,app.campaign.panel,w,h,false,view.safeTop+10,view.safeBottom+20);
+      fitTouches(this.buttons,{x:0,y:view.safeTop,w,h:bottom-view.safeTop});
       if(entering){drawBrand(c,w,h,platform.entrance.progress);this.buttons=[];}
       this.texture.needsUpdate = true;
     }

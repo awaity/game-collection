@@ -28,7 +28,7 @@ export class World {
       if(e.kind==='airstrike'){this.shake=.45;this.flash=.15;for(let z=2;z<32;z+=4){this.rings.push({x:1+(z%3),z,age:-(z/70),radius:4});this.burst(2,z,10,'#ffc968',.65);}}
       if(e.kind==='win'){this.upgrade=3;for(let z=0;z<32;z+=4)this.burst((z%7)-3,z,14,'#f5c451',2);}
     }
-    if(this.particles.length>350)this.particles.splice(0,this.particles.length-350);
+    if(this.particles.length>16)this.particles.splice(0,this.particles.length-16);
     if(this.rings.length>32)this.rings.splice(0,this.rings.length-32);
   }
   burst(x:number,z:number,count:number,color:string,life:number){
@@ -43,7 +43,6 @@ export class World {
   draw(ctx:CanvasRenderingContext2D,g:Game,height:number,time:number){
     this.height=height;
     ctx.save();
-    if(!this.platform.reducedMotion&&this.shake>0)ctx.translate(Math.sin(time*90)*this.shake*9,Math.cos(time*77)*this.shake*6);
     this.background(ctx);
     this.road(ctx,g);
     // Props and actors share depth order; a distant zombie never covers a near one.
@@ -64,7 +63,6 @@ export class World {
     this.player(ctx,g,time);
     for(const r of this.rings){if(r.age<0)continue;const p=this.project(r.x,r.z);ctx.globalAlpha=1-r.age/.55;ctx.lineWidth=3;ctx.strokeStyle='#ffed9c';ctx.beginPath();ctx.ellipse(p.x,p.y-14*p.s,(r.age*1.7+.2)*r.radius*24*p.s,(r.age*1.7+.2)*r.radius*11*p.s,0,0,Math.PI*2);ctx.stroke();ellipse(ctx,p.x,p.y-17*p.s,Math.max(1,(.3-r.age)*100*p.s),Math.max(1,(.3-r.age)*75*p.s),'#ffe8a2');ctx.globalAlpha=1;}
     for(const fx of this.particles){const p=this.project(fx.x,fx.z);ctx.globalAlpha=clamp(fx.life/fx.max,0,1);rect(ctx,p.x,p.y-20-(1-fx.life/fx.max)*20,fx.size*p.s,fx.size*p.s,fx.color,1);ctx.globalAlpha=1;}
-    if(this.flash>0&&!this.platform.reducedMotion)rect(ctx,0,0,420,height,`rgba(255,240,187,${this.flash*2})`);
     ctx.restore();
   }
   private background(ctx:CanvasRenderingContext2D){

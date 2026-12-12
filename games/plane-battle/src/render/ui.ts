@@ -1,6 +1,7 @@
 import { DIFFICULTIES, MISSIONS } from "../core/game";
 import type { Game } from "../core/game";
-import { palette as P, text, panel, ship } from "./world";
+import { palette as P, text, ship } from "./world";
+import {keycap, sheet, paper, meter} from '@game-collection/platform/paper';
 export interface Button {
   id: string;
   label: string;
@@ -23,23 +24,7 @@ export class UI {
     selected = false,
   ) {
     this.buttons.push({ id, label, x, y, w, h });
-    panel(
-      c,
-      x,
-      y,
-      w,
-      h,
-      primary ? P.cyan : selected ? "#1c3860" : "#101c38",
-      primary ? P.cyan : selected ? P.cyan : "#34466c",
-    );
-    text(
-      c,
-      label,
-      x + w / 2,
-      y + h / 2,
-      primary ? 18 : 14,
-      primary ? P.ink : selected ? P.cyan : P.white,
-    );
+    keycap(c,{x,y,w,h},label,primary?'main':selected?'warm':'plain',primary?21:16);
   }
   draw(
     c: CanvasRenderingContext2D,
@@ -68,6 +53,7 @@ export class UI {
         ship(c, 162, top + 280, 16, P.red, true);
       }
       const y = Math.max(top + 270, bottom - 296);
+      sheet(c,18,y-47,384,305,'#fffbeecc',22);
       text(
         c,
         `最高纪录   ${s.best.toLocaleString()} 分`,
@@ -124,7 +110,7 @@ export class UI {
       );
       text(c, "拖动 / WASD 移动 · 自动开火", 210, bottom - 22, 11, P.muted);
     } else {
-      panel(c, 26, top, 368, 60, "#101a35ed", "#293c5f");
+      sheet(c,20,top,380,62,'#fffbeee8');
       text(
         c,
         String(g.score).padStart(5, "0"),
@@ -156,27 +142,26 @@ export class UI {
       );
       text(
         c,
-        `火力 Lv.${g.player.weapon}${g.player.shield ? " · 护盾" : ""}`,
+        `目标 ${g.enemies.length}  ·  Lv.${g.player.weapon}${g.player.shield ? " · 盾" : ""}`,
         224,
         top + 42,
         12,
         P.cyan,
       );
       this.button(c, "pause", "暂停", 322, top + 8, 60, 44);
+      meter(c,165,top+27,118,7,g.player.lives/g.player.maxLives);
       if (g.boss) {
-        text(c, "空域守卫", 35, top + 79, 10, P.yellow, "left");
-        c.fillStyle = "#3a2948";
-        c.fillRect(108, top + 75, 276, 6);
-        c.fillStyle = P.yellow;
-        c.fillRect(108, top + 75, (276 * g.boss.hp) / g.boss.maxHp, 6);
+        text(c, "空域守卫", 35, top + 79, 12, P.ink, "left");
+        meter(c,108,top+75,276,8,g.boss.hp/g.boss.maxHp,'#bf775c');
       }
       text(c, "拖动飞机 · 自动开火", 210, bottom - 22, 11, P.muted);
     }
     if (["paused", "cleared", "lost"].includes(g.phase)) {
-      c.fillStyle = "#090e26e8";
+      c.fillStyle = paper.veil;
       c.fillRect(0, 0, 420, h);
       this.buttons = [];
       const y = Math.max(top + 60, h / 2 - 190);
+      sheet(c,21,y-38,378,390,paper.sheet,26);
       text(
         c,
         g.phase === "paused"
@@ -240,10 +225,11 @@ export class UI {
       );
     }
     if (s.help) {
-      c.fillStyle = "#090e26fa";
+      c.fillStyle = paper.veil;
       c.fillRect(0, 0, 420, h);
       this.buttons = [];
       const y = Math.max(top + 35, h / 2 - 230);
+      sheet(c,16,y-42,388,494,paper.sheet,24);
       text(c, "飞行手册", 36, y, 32, P.white, "left");
       const lines = [
         [

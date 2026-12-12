@@ -5,6 +5,7 @@ import type { Mode, Difficulty, Input } from "./core/game";
 import { World } from "./render/world";
 import type { Arena } from "./render/world";
 import { UI } from "./render/ui";
+import {fitTouches} from '@game-collection/platform/paper';
 import { FixedClock } from "@game-collection/platform/loop";
 import type {
   Platform,
@@ -317,6 +318,8 @@ export class App {
       coins:this.career?.data.coins??0,
     });
     if(this.careerPanel?.active)this.ui.buttons=drawCareerCanvas(this.ctx,this.careerPanel,WIDTH,this.height,false,(view.safeTop/view.width)*WIDTH,(view.safeBottom/view.width)*WIDTH+12);
+    const units=WIDTH/view.width;
+    fitTouches(this.ui.buttons,{x:0,y:view.safeTop*units,w:WIDTH,h:this.height-(view.safeTop+view.safeBottom)*units},44*units);
     const signature = JSON.stringify([
       this.game.phase,
       this.help,

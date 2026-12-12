@@ -1,7 +1,7 @@
 export type Ctx = CanvasRenderingContext2D;
 export interface Rect { x: number; y: number; w: number; h: number }
-export const C = { ink: '#143e32', dark: '#1e503c', grass: '#75b945', leaf: '#b9d879', sun: '#f8ca58', wood: '#976342', paper: '#fff5d6', muted: '#62836c', white: '#fffdf3', blue: '#87bec0', red: '#d76b52' };
-export const FONT = '"Hiragino Maru Gothic ProN", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
+export const C = { ink: '#274a40', dark: '#365846', grass: '#83a85e', leaf: '#bed394', sun: '#ebc479', wood: '#976342', paper: '#fcf6de', muted: '#506957', white: '#fffdf3', blue: '#99c5c3', red: '#bd6f54' };
+export const FONT = 'Valley,"Hiragino Maru Gothic ProN","PingFang SC","Noto Sans CJK SC",sans-serif';
 export function round(ctx: Ctx, x: number, y: number, w: number, h: number, r = 12) {
   r = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();

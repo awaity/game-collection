@@ -1,5 +1,6 @@
 import {Career} from '@game-collection/platform/progression';
 import {CareerPanel,drawCareerCanvas} from '@game-collection/platform/progression-panel';
+import {fitTouches} from '@game-collection/platform/paper';
 import { adventureConfig, challengeConfig, levelConfig, CHALLENGES, CHAPTERS, LEVELS, ZOMBIES, PERKS, PLANTS, PLANT_ORDER, type GameConfig, type PerkId, type PlantKind } from './core/content';
 import { Game, STEP } from './core/game';
 import { parseSave, recordResult, SAVE_KEY, unlockedLevel } from './core/save';
@@ -49,7 +50,7 @@ export class GardenApp {
   private resize() {
     const size = this.host.size(), v = this.view;
     const availableHeight = size.height - size.safeTop - size.safeBottom;
-    this.scale = v.screen !== 'playing' && v.screen !== 'result' && availableHeight < 620 ? availableHeight / 620 : 1;
+    this.scale = !this.careerPanel?.active && v.screen !== 'playing' && v.screen !== 'result' && availableHeight < 620 ? availableHeight / 620 : 1;
     v.w = size.width / this.scale; v.h = size.height / this.scale; v.safeTop = size.safeTop / this.scale; v.safeBottom = size.safeBottom / this.scale;
     const w = Math.round(size.width * size.dpr), h = Math.round(size.height * size.dpr);
     if (this.host.canvas.width !== w) this.host.canvas.width = w;
@@ -98,6 +99,10 @@ export class GardenApp {
     this.view.coins=this.career?.data.coins??0;
     this.hits = this.renderer.render(this.view);
     if(this.careerPanel?.active)this.hits=drawCareerCanvas(this.ctx,this.careerPanel,this.view.w,this.view.h,true,this.view.safeTop,this.view.safeBottom+16);
+    const {safeTop,safeBottom,w,h}=this.view;
+    // Live board cells and pickups are world targets; only move HUD controls.
+    fitTouches(this.hits.filter(b=>!b.id.startsWith('cell:')&&!b.id.startsWith('sun:')),
+      {x:0,y:safeTop,w,h:h-safeBottom-safeTop},44/this.scale);
     const hits = this.scale === 1 ? this.hits : this.hits.map(h => ({ ...h, x: h.x * this.scale, y: h.y * this.scale, w: h.w * this.scale, h: h.h * this.scale }));
     this.host.syncControls?.(hits, id => this.action(id));
   }

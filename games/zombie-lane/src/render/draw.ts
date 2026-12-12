@@ -1,4 +1,4 @@
-export const FONT = '"PingFang SC", "Microsoft YaHei", Arial, sans-serif';
+export const FONT = 'Valley,"Noto Sans CJK SC","PingFang SC",sans-serif';
 export function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r = 10) {
   r = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);

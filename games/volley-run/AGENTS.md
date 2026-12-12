@@ -1,5 +1,7 @@
 # Prototype Instructions
 
+2026-12-13 用户指定：手绘水彩、草木绿与纸白、低对比柔光、轻量边缘 HUD，按钮热区至少 44px；保留玩法和存档，背景、图标、文字独立。
+
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
 
 Before making substantial visual changes, use the Product Design plugin's `get-context` skill when the visual source is unclear or no longer matches the current goal. When the user gives durable prototype-specific design feedback, preferences, or decisions, record them in `AGENTS.md`.

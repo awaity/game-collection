@@ -1,4 +1,5 @@
 import { Game, clamp } from '../core/game';
+import {keycap,meter,paper,sheet} from '@game-collection/platform/paper';
 import { ellipse, gun, line, poly, rect, rounded, shield, text, FONT } from './draw';
 export interface Button { id:string;label:string;x:number;y:number;w:number;h:number; }
 export interface UIState { sound:boolean;help:boolean;best:number;toast:string;toastTime:number;clock:number;safeTop:number;safeBottom:number; }
@@ -6,10 +7,7 @@ export class UI {
   buttons:Button[]=[];
   private button(ctx:CanvasRenderingContext2D,id:string,label:string,x:number,y:number,w:number,h:number,primary=false,small=false){
     this.buttons.push({id,label,x,y,w,h});
-    rect(ctx,x,y+4,w,h,primary?'#aa7934':'#163c3990',small?9:13);
-    rect(ctx,x,y,w,h,primary?'#f5c451':'#214f49',small?9:13);
-    if(primary){line(ctx,[[x+15,y+2],[x+w-15,y+2]],'#ffe89a',2);text(ctx,label,x+w/2,y+h/2,small?13:19,'#214640',900,'center');}
-    else text(ctx,label,x+w/2,y+h/2,small?12:15,'#edf1d9',700,'center');
+    keycap(ctx,{x,y,w,h},label,primary?'main':id==='route'?'warm':'plain',primary&&!small?21:small?15:16);
   }
   draw(ctx:CanvasRenderingContext2D,g:Game,h:number,state:UIState){
     this.buttons=[];
@@ -28,7 +26,7 @@ export class UI {
     shield(ctx,35,top+6,24);text(ctx,`${g.mission.name} · 最后一道防线`,56,top+6,12,'#375d50',700);
     const titleY=top+63;
     ctx.save();ctx.font=`900 75px ${FONT}`;ctx.lineJoin='round';ctx.lineWidth=8;ctx.textAlign='left';ctx.textBaseline='middle';
-    for(const [v,y] of [['尸潮',titleY],['防线',titleY+79]] as const){ctx.strokeStyle='#eff2df';ctx.strokeText(v,31,y);ctx.fillStyle='#244b3f';ctx.fillText(v,34,y+4);ctx.fillStyle='#244b3f';ctx.fillText(v,31,y);}
+    for(const [v,y] of [['尸潮',titleY],['防线',titleY+79]] as const){ctx.strokeStyle='#eff2df';ctx.strokeText(v,31,y);ctx.fillStyle='#244b3f';ctx.fillText(v,31,y);}
     ctx.restore();
     rect(ctx,34,titleY+126,41,4,'#d9a745',1);text(ctx,'左边升级，右边开火。',87,titleY+128,13,'#335e4e',800);
     // The CTA sits below the battlefield so the actual game remains visible.
@@ -42,9 +40,9 @@ export class UI {
     this.button(ctx,'sound',s.sound?'声音：开':'声音：关',282,y+78,106,34,false,true);
   }
   private hud(ctx:CanvasRenderingContext2D,g:Game,h:number,s:UIState,top:number,bottom:number){
-    rect(ctx,14,top,392,76,'#1b443fed',15);
+    sheet(ctx,14,top,392,76,'#375c50ed',17);
     shield(ctx,37,top+24,23);text(ctx,'防线',56,top+23,11,'#b8cebb');text(ctx,`${Math.ceil(g.hp)}`,88,top+23,20,g.hp<30?'#ffb29e':'#f2f2d5',900);
-    rect(ctx,27,top+49,134,8,'#567065',4);rect(ctx,27,top+49,134*g.hp/100,8,g.hp<30?'#ed8b71':'#f5c451',4);
+    meter(ctx,27,top+45,134,11,g.hp/100,g.hp<30?'#c87356':'#8ea965');
     text(ctx,'尸潮',187,top+20,10,'#adc6b3');text(ctx,`${g.wave} / 3`,218,top+20,16,'#f3f0d2',900);
     for(let i=0;i<3;i++)rect(ctx,187+i*24,top+45,18,5,i<g.wave?'#f5c451':'#527568',2);
     text(ctx,`击败 ${g.stats.kills}`,187,top+64,10,'#bed0bb',600);
@@ -60,7 +58,7 @@ export class UI {
       text(ctx,`${Math.ceil(g.boss.hp/g.boss.maxHp*100)}%`,363,top+104,10,'#ffe0b2',700,'right');
     }
     if(s.toastTime>0){
-      const y=top+(g.boss?132:91);ctx.save();ctx.globalAlpha=clamp(s.toastTime*3,0,1);rect(ctx,32,y,356,34,'#f3edd5ec',9);text(ctx,s.toast,210,y+17,12,'#36564a',800,'center');ctx.restore();
+      const y=top+(g.boss?132:91)+Math.min(1,s.toastTime)*14;ctx.save();ctx.globalAlpha=clamp(s.toastTime*2,0,1);sheet(ctx,32,y,356,34,'#fff2d5ec');text(ctx,s.toast,210,y+17,14,'#36564a',700,'center');ctx.restore();
     }else if(g.phase==='playing'&&g.hp<30){
       rect(ctx,76,top+91,268,28,'#b55143ed',7);text(ctx,'防线告急！右移清场或呼叫空袭',210,top+105,11,'#fff0cf',800,'center');
     }
@@ -79,30 +77,33 @@ export class UI {
     if(!cooldown)text(ctx,'E',377,y+18,8,'#80682f',800,'center');
     if(g.time<6&&g.phase==='playing'&&s.toastTime<=0)text(ctx,'左右拖动角色 · 自动瞄准开火',210,h*.72,12,'#f5f3d8',800,'center');
   }
-  private scrim(ctx:CanvasRenderingContext2D,h:number){rect(ctx,0,0,420,h,'#18382dd9');this.buttons=[];}
+  private scrim(ctx:CanvasRenderingContext2D,h:number){
+    rect(ctx,0,0,420,h,paper.veil);this.buttons=[];
+    sheet(ctx,18,h/2-249,384,532,paper.sheet,24);
+  }
   private pause(ctx:CanvasRenderingContext2D,h:number){
     this.scrim(ctx,h);const y=h/2-142;
-    shield(ctx,210,y,52);text(ctx,'歇口气，再开火。',210,y+62,27,'#f2f0d7',900,'center');
-    text(ctx,'战场已暂停，防线不会受到伤害。',210,y+101,12,'#b3ceba',500,'center');
+    shield(ctx,210,y,52);text(ctx,'歇口气，再开火。',210,y+62,27,'#274a40',900,'center');
+    text(ctx,'战场已暂停，防线不会受到伤害。',210,y+101,12,'#50685b',500,'center');
     this.button(ctx,'resume','继续守线',55,y+144,310,52,true);
     this.button(ctx,'retry','重新开始',55,y+213,148,42,false,true);this.button(ctx,'home','返回营地',217,y+213,148,42,false,true);
   }
   private result(ctx:CanvasRenderingContext2D,g:Game,h:number,s:UIState){
     this.scrim(ctx,h);const y=h/2-202,won=g.phase==='won';
-    shield(ctx,210,y+15,62,won?'#f5c451':'#d49c81');text(ctx,won?'防线，守住了。':'差一点，就翻盘。',210,y+89,29,'#f5f0d3',900,'center');
-    text(ctx,won?`尸王已击败，${g.mission.name}解除封锁。`:'打爆左边的门，记得回右边清场。',210,y+128,12,'#b8ceba',500,'center');
-    text(ctx,g.score.toLocaleString(),210,y+190,46,'#f5c451',900,'center');text(ctx,'本局得分',210,y+226,11,'#b8ceba',600,'center');
-    for(const [x,v,label] of [[89,g.stats.kills,'击败僵尸'],[210,g.stats.upgrades,'获得升级'],[331,g.maxCombo,'最高连击']] as const){text(ctx,String(v),x,y+272,24,'#edf0d5',900,'center');text(ctx,label,x,y+300,10,'#a6c3af',500,'center');}
+    shield(ctx,210,y+15,62,won?'#a55835':'#d49c81');text(ctx,won?'防线，守住了。':'差一点，就翻盘。',210,y+89,29,'#274a40',900,'center');
+    text(ctx,won?`尸王已击败，${g.mission.name}解除封锁。`:'打爆左边的门，记得回右边清场。',210,y+128,12,'#50685b',500,'center');
+    text(ctx,g.score.toLocaleString(),210,y+190,46,'#a55835',900,'center');text(ctx,'本局得分',210,y+226,11,'#50685b',600,'center');
+    for(const [x,v,label] of [[89,g.stats.kills,'击败僵尸'],[210,g.stats.upgrades,'获得升级'],[331,g.maxCombo,'最高连击']] as const){text(ctx,String(v),x,y+272,24,'#274a40',900,'center');text(ctx,label,x,y+300,10,'#50685b',500,'center');}
     this.button(ctx,'retry',won?'再来一局    ›':'再试一次    ›',43,y+338,334,52,true);
     this.button(ctx,'home','返回营地',123,y+406,174,35,false,true);
-    text(ctx,`个人最佳 ${s.best.toLocaleString()} 分`,210,y+471,11,'#9cbaa5',600,'center');
+    text(ctx,`个人最佳 ${s.best.toLocaleString()} 分`,210,y+471,11,'#50685b',600,'center');
   }
   private help(ctx:CanvasRenderingContext2D,h:number){
     this.scrim(ctx,h);const y=h/2-204;
-    text(ctx,'一根手指，就能开火。',210,y+9,25,'#f4f0d7',900,'center');
+    text(ctx,'一根手指，就能开火。',210,y+9,25,'#274a40',900,'center');
     const rows=[['←','左移，打装备门','自动瞄准左侧门。耐久打到 0，','立刻获得双发、伤害或新武器。'],['→','右移，挡住尸潮','自动攻击最近的僵尸。别贪升级，','僵尸越过底部黄线就会损失防线。'],['✦','危急时，呼叫空袭','点击右下角空袭，或按 E。','覆盖全部尸潮，每 28 秒可用一次。']];
-    rows.forEach(([icon,title,a,b],i)=>{const ry=y+77+i*97;rect(ctx,37,ry-15,38,38,'#54725b',10);text(ctx,icon,56,ry+4,22,'#f5c451',800,'center');text(ctx,title,91,ry-2,15,'#e7edd4',800);text(ctx,a,91,ry+25,11,'#b6cfb9',500);text(ctx,b,91,ry+44,11,'#b6cfb9',500);});
-    text(ctx,'电脑 A / D 或方向键移动，空格暂停。',210,y+366,11,'#aac4ae',500,'center');
+    rows.forEach(([icon,title,a,b],i)=>{const ry=y+77+i*97;rect(ctx,37,ry-15,38,38,'#54725b',10);text(ctx,icon,56,ry+4,22,'#a55835',800,'center');text(ctx,title,91,ry-2,15,'#274a40',800);text(ctx,a,91,ry+25,11,'#50685b',500);text(ctx,b,91,ry+44,11,'#50685b',500);});
+    text(ctx,'电脑 A / D 或方向键移动，空格暂停。',210,y+366,11,'#50685b',500,'center');
     this.button(ctx,'close-help','明白了，开始守线',44,y+402,332,51,true);
   }
 }

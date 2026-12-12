@@ -1,14 +1,14 @@
 import { WIDTH, HEIGHT } from "../core/game";
 import type { Game, GameEvent } from "../core/game";
 export const palette = {
-  ink: "#090e26",
-  cyan: "#00d4ff",
-  pink: "#ff49d2",
-  red: "#ff4770",
-  yellow: "#ffea70",
-  green: "#00ffb0",
-  muted: "#9caed2",
-  white: "#eef5ff",
+  ink: "#33564e",
+  cyan: "#38685d",
+  pink: "#b35247",
+  red: "#b04734",
+  yellow: "#f5ce82",
+  green: "#94ba72",
+  muted: "#4c655d",
+  white: "#243f3a",
 };
 export function text(
   c: CanvasRenderingContext2D,
@@ -20,7 +20,7 @@ export function text(
   align: CanvasTextAlign = "center",
   weight = 600,
 ) {
-  c.font = `${weight} ${size}px system-ui, sans-serif`;
+  c.font = `${weight} ${size}px Valley,"Noto Sans CJK SC",sans-serif`;
   c.textAlign = align;
   c.textBaseline = "middle";
   c.fillStyle = color;
@@ -65,7 +65,7 @@ export function ship(
   c.translate(x, y);
   if (enemy) c.rotate(Math.PI);
   c.shadowColor = color;
-  c.shadowBlur = 14;
+  c.shadowBlur = 0;
   c.fillStyle = color;
   c.beginPath();
   c.moveTo(0, -size);
@@ -130,7 +130,7 @@ export class World {
         });
       }
     }
-    this.particles = this.particles.slice(-350);
+    this.particles = this.particles.slice(-12);
   }
   step() {
     for (const p of this.particles) {
@@ -141,20 +141,16 @@ export class World {
     this.particles = this.particles.filter((p) => p.life > 0);
   }
   background(c: CanvasRenderingContext2D, h: number, time: number) {
-    c.fillStyle = palette.ink;
+    c.fillStyle = '#b7d8dc';
     c.fillRect(0, 0, WIDTH, h);
-    const glow = c.createRadialGradient(300, h * 0.32, 5, 220, h * 0.3, 360);
-    glow.addColorStop(0, "#191c5140");
-    glow.addColorStop(1, "#090e2600");
-    c.fillStyle = glow;
-    c.fillRect(0, 0, WIDTH, h);
-    for (let i = 0; i < 85; i++) {
-      const x = (i * 137.51) % WIDTH,
-        y = (i * 67.7 + time * (12 + (i % 4) * 5)) % h;
-      c.fillStyle = i % 4 ? "#96a9d855" : "#c4eeff";
-      c.fillRect(x, y, i % 7 === 0 ? 2 : 1, i % 7 === 0 ? 3 : 1);
+    c.fillStyle='#fffbee88';
+    for (let i = 0; i < 8; i++) {
+      const x=(i*137.51)%WIDTH,y=((i*191+time*6)%(h+128))-70;
+      c.beginPath();c.moveTo(x-112,y);
+      c.quadraticCurveTo(x-98,y-29,x-61,y-23);c.quadraticCurveTo(x-25,y-85,x+27,y-22);
+      c.quadraticCurveTo(x+78,y-44,x+102,y-1);c.quadraticCurveTo(x-23,y+14,x-112,y);c.fill();
     }
-    c.strokeStyle = "#28436a50";
+    c.strokeStyle = "#62796426";
     c.lineWidth = 1;
     c.beginPath();
     c.moveTo(16, 0);
@@ -200,7 +196,7 @@ export class World {
     }
     for (const b of [...g.bullets, ...g.enemyBullets]) {
       c.fillStyle = b.color;
-      c.shadowBlur = 9;
+      c.shadowBlur = 0;
       c.shadowColor = b.color;
       c.beginPath();
       c.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
@@ -227,7 +223,7 @@ export class World {
       c.translate(b.x, b.y);
       c.fillStyle = "#ffc34f";
       c.shadowColor = palette.yellow;
-      c.shadowBlur = 24;
+      c.shadowBlur = 0;
       c.beginPath();
       c.arc(0, 0, b.radius, 0, Math.PI * 2);
       c.fill();

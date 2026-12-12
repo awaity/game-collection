@@ -3,6 +3,7 @@ import type { Difficulty } from './core/game';
 import type { Platform, PointerInput } from './platform/types';
 import { World } from './render/world';
 import { UI } from './render/ui';
+import {fitTouches} from '@game-collection/platform/paper';
 export class App {
   game:Game;
   world:World;
@@ -125,6 +126,8 @@ export class App {
     const time=this.game.phase==='ready'?(this.platform.reducedMotion?0:this.clock):this.game.time;
     this.world.draw(this.ctx,this.game,this.height,time);
     this.ui.draw(this.ctx,this.game,this.height,{sound:this.sound,help:this.help,best:this.records[this.recordKey],toast:this.toast,toastTime:this.toastTime,clock:this.clock,safeTop:v.safeTop/v.height*this.height,safeBottom:v.safeBottom/v.height*this.height});
+    const units=420/v.width;
+    fitTouches(this.ui.buttons,{x:0,y:v.safeTop*units,w:420,h:this.height-(v.safeTop+v.safeBottom)*units},44*units);
     const signature=this.ui.buttons.map(b=>b.id+':'+b.label).join('|')+this.game.phase+this.game.tier+this.game.wave+Math.floor(this.game.hp/25);
     if(signature!==this.uiSignature){this.uiSignature=signature;this.onUIChange?.();}
   }

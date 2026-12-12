@@ -1,5 +1,6 @@
 import { CHALLENGES, CHAPTERS, GIFTS, LEVELS, PERKS, PLANTS, PLANT_ORDER, ZOMBIES, type PlantKind, type ZombieKind } from '../core/content';
 import { unlockedLevel } from '../core/save';
+import {keycap,paper,sheet} from '@game-collection/platform/paper';
 import type { Hit, View } from '../view';
 import { drawPlant, drawZombie } from './actors';
 import { C, arrow, box, ellipse, icon, label, line, star, sunIcon, wrap, type Ctx, type Rect } from './draw';
@@ -21,14 +22,11 @@ export class Renderer {
   constructor(private ctx: Ctx) {}
   private hit(id: string, rect: Rect, text: string, disabled = false) { this.hits.push({ ...rect, id, label: text, disabled }); }
   private button(id: string, text: string, r: Rect, kind: 'primary' | 'light' | 'dark' = 'light', disabled = false) {
-    const ctx = this.ctx, fill = disabled ? '#ced4b9' : kind === 'primary' ? C.sun : kind === 'dark' ? C.ink : C.paper;
-    box(ctx, { ...r, y: r.y + 4 }, kind === 'primary' ? '#b99243' : kind === 'dark' ? '#0c2b26' : '#b6c29c', 13);
-    box(ctx, r, fill, 13, disabled ? '#b7c0a2' : kind === 'dark' ? '#0b3028' : '#b2bd94', 1.5);
-    label(ctx, text, r.x + r.w / 2, r.y + r.h / 2, r.h < 48 ? 14 : 17, disabled ? '#75836c' : kind === 'dark' ? C.paper : C.ink, 700, 'center', r.w - 16);
+    keycap(this.ctx,r,text,disabled?'off':kind==='primary'?'warm':kind==='dark'?'main':'plain',r.h<48?15:18);
     this.hit(id, r, text, disabled);
   }
   private iconButton(id: string, type: Parameters<typeof icon>[1], r: Rect, name: string) {
-    box(this.ctx, r, 'rgba(255,249,222,.75)', 13, 'rgba(119,148,93,.3)', 1);
+    sheet(this.ctx,r.x,r.y,r.w,r.h,paper.sheet);
     icon(this.ctx, type, r.x + r.w / 2, r.y + r.h / 2, 21); this.hit(id, r, name);
   }
   private heading(v: View, title: string, sub?: string) {
@@ -245,7 +243,7 @@ export class Renderer {
   private veil(v: View, height: number, width = 420): Rect {
     this.hits = [];
     const ctx = this.ctx;
-    ctx.fillStyle = 'rgba(15,40,32,.58)'; ctx.fillRect(0, 0, v.w, v.h);
+    ctx.fillStyle = paper.veil; ctx.fillRect(0, 0, v.w, v.h);
     const w = Math.min(width, v.w - 32), h = Math.min(height, v.h - v.safeTop - v.safeBottom - 40), r = { x: (v.w - w) / 2, y: Math.max(v.safeTop + 20, (v.h - h) / 2), w, h };
     box(ctx, { ...r, y: r.y + 7 }, '#5b5935', 24); box(ctx, r, C.paper, 24, '#a8b386', 2);
     return r;
