@@ -20,6 +20,7 @@
     "dev:volley-run": "pnpm --filter volley-run dev --host 0.0.0.0 --port 4273",
     "dev:zombie-lane": "pnpm --filter zombie-lane dev",
     "build": "node scripts/build-site.mjs",
+    "export:ui": "node scripts/export-ui.mjs",
     "build:portable": "pnpm --filter \"...@game-collection/arcade\" --if-present build && node scripts/build-portable.mjs",
     "verify:portable": "node scripts/verify-portable.mjs",
     "verify:portable:web": "node scripts/verify-portable-web.mjs",
