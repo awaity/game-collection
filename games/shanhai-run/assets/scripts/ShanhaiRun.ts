@@ -71,7 +71,7 @@ export class ShanhaiRun extends Component {
     for(const event of s.drainEvents()){
       sound.add(event.type);
       if(event.type==='area'){this.hud.notice=`步入${AREAS[s.area].name} · 灵玉 +100`;this.noticeUntil=this.idle+3;}
-      if(event.type==='power'){this.hud.notice=({magnet:'引玉铃 · 灵玉自动靠近',shield:'玄龟符 · 抵挡一次碰撞',wind:'乘风翎 · 御风穿障',scroll:'寻回一片山海图',blocked:'玄龟符护住了你'} as Record<string,string>)[String(event.value)]??'';this.noticeUntil=this.idle+2.5;}
+      if(event.type==='power'){this.hud.notice=({magnet:'引玉铃 · 灵玉自动靠近',shield:'玄龟符 · 抵挡一次碰撞',wind:'乘风翎 · 御风穿障',scroll:'寻回一片山海图',twin:'双玉符 · 七秒内拾玉翻倍',blocked:'玄龟符护住了你'} as Record<string,string>)[String(event.value)]??'';this.noticeUntil=this.idle+2.5;}
     }
     if(settings.sound)for(const type of sound){const clip=this.clips.get(type);if(clip)this.audio.playOneShot(clip,type==='jade'?.20:.55);}
     this.art.emit(sound);

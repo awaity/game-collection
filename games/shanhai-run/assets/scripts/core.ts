@@ -8,7 +8,7 @@ export type Action = 'left' | 'right' | 'jump' | 'slide' | 'wind';
 export type Mode = 'endless' | 'trial' | 'daily' | 'training';
 export type Phase = 'ready' | 'running' | 'paused' | 'dying' | 'dead' | 'won';
 export type HazardKind = 'root' | 'lintel' | 'gap' | 'rock' | 'fire' | 'blade';
-export type PickupKind = 'jade' | 'magnet' | 'shield' | 'wind' | 'scroll';
+export type PickupKind = 'jade' | 'magnet' | 'shield' | 'wind' | 'scroll' | 'twin';
 
 export const AREAS = [
   {name: '昆仑悬道', short: '昆仑', beast: '陆吾', copy: '云海之上，沿帝之下都的旧道奔行。', sky:'#bddbd5', fog:'#a8c9bd', stone:'#c9bd99', edge:'#617d67', leaf:'#477e6c', accent:'#e3b55f'},
@@ -25,6 +25,10 @@ export const TRIALS = [
   {name:'丹崖飞渡', area:2, distance:950, difficulty:3, description:'高处无护栏，接连越过断桥。'},
   {name:'精卫引路', area:3, distance:750, difficulty:2, description:'跟随羽光，穿越海上的浮桥。'},
   {name:'山海归途', area:3, distance:1100, difficulty:3, description:'完成最后的急转与险桥，补全山海图。'},
+  {name:'玉镜回廊', area:0, distance:880, difficulty:3, description:'循双玉符穿过交错玉带。'},
+  {name:'青丘折径', area:1, distance:970, difficulty:3, description:'穿越连续折返的短林道。'},
+  {name:'赤水长歌', area:2, distance:1150, difficulty:4, description:'在长桥上交替翻越火障与门楼。'},
+  {name:'四海巡游', area:3, distance:1400, difficulty:4, description:'每三段跨入下一片山海。'},
 ] as const;
 
 export class Random {
@@ -41,6 +45,7 @@ export interface RunEvent {type:'jade'|'jump'|'slide'|'turn'|'hit'|'death'|'powe
 export interface RunStats {coins:number; jumps:number; slides:number; turns:number; dodges:number; powers:number; stumbles:number; scrolls:number; areas:number;}
 
 export class Run {
+  twin=0;
   readonly seed:number;
   readonly mode:Mode;
   readonly trial:number;
@@ -148,7 +153,7 @@ export class Run {
     if(this.jumpAge>=0){this.jumpAge+=DT;if(this.jumpAge>=JUMP_TIME)this.jumpAge=-1;}
     const wasFlying=this.wind>0;
     if(wasFlying&&this.canTurn)this.queuedTurn=true;
-    for(const field of ['slideRemaining','stumbleRemaining','invincible','magnet','shield','wind','landing','comboRemaining'] as const)this[field]=Math.max(0,this[field]-DT);
+    for(const field of ['slideRemaining','stumbleRemaining','invincible','magnet','shield','wind','twin','landing','comboRemaining'] as const)this[field]=Math.max(0,this[field]-DT);
     if(wasFlying&&this.wind<=0){
       // A power must not force a jump that ends over the next gap. Cross an
       // imminent gap first, otherwise land with actions immediately available.
@@ -194,7 +199,8 @@ export class Run {
       const attracts=pickup.kind==='jade'&&(this.magnet>0||this.wind>0);
       if(attracts||(Math.abs(pickup.lane-this.x)<.65&&Math.abs(pickup.height-(this.height+.95))<1.25&&pickup.d<=this.distance+1.2)) {
         pickup.taken=true;
-        if(pickup.kind==='jade'){this.stats.coins++;this.spirit=Math.min(100,this.spirit+3);this.events.push({type:'jade'});}
+        if(pickup.kind==='jade'){this.stats.coins+=this.twin>0?2:1;this.spirit=Math.min(100,this.spirit+3);this.events.push({type:'jade'});}
+        else if(pickup.kind==='twin'){this.twin=7;this.stats.powers++;this.events.push({type:'power',value:'twin'});}
         else if(pickup.kind==='scroll'){this.stats.scrolls++;const area=this.sample(pickup.d).area;if(!this.scrollAreas.includes(area))this.scrollAreas.push(area);this.events.push({type:'power',value:'scroll'});}
         else this.activate(pickup.kind);
       }
@@ -241,8 +247,10 @@ export class Run {
     while(!this.segments.length||this.segments[this.segments.length-1].start+this.segments[this.segments.length-1].length<this.distance+360) {
       const prior=this.segments[this.segments.length-1],id=this.generated++;
       const turn=(id===0?-1:this.random.int(2)?1:-1) as -1|1;
-      const length=id===0?116:82+this.random.int(4)*12;
-      const area=this.mode==='trial'||this.mode==='training'?this.initialArea:(this.initialArea+Math.floor(id/4))%4;
+      const special=this.mode==='trial'?this.trial:-1;
+      const length=id===0?116:special===9?74+this.random.int(3)*8:special===10?140:82+this.random.int(4)*12;
+      const area=special===11?(this.initialArea+Math.floor(id/3))%4:
+        this.mode==='trial'||this.mode==='training'?this.initialArea:(this.initialArea+Math.floor(id/4))%4;
       const segment:Segment={id,start:prior?prior.start+prior.length:0,length,x:prior?prior.x+Math.sin(prior.heading)*prior.length:0,z:prior?prior.z-Math.cos(prior.heading)*prior.length:0,heading:prior?prior.heading+prior.turn*Math.PI/2:0,turn,area};
       this.segments.push(segment);this.populate(segment);
     }
@@ -253,11 +261,13 @@ export class Run {
     const first:HazardKind[]=['root','lintel','rock','gap'];
     let ordinal=0;
     for(let offset=id===0?31:20;offset<length-24;offset+=22+this.random.int(3)*2) {
-      const kind=id===0&&(this.mode==='training'||area===0)?first[ordinal%first.length]:types[area][this.random.int(types[area].length)];
+      const kind=this.mode==='trial'&&this.trial===10?(['fire','lintel','gap','lintel'] as const)[ordinal%4]:
+        id===0&&(this.mode==='training'||area===0)?first[ordinal%first.length]:types[area][this.random.int(types[area].length)];
       const lane=id===0&&kind==='rock'?0:this.random.int(3)-1;
       this.hazards.push({id:this.nextId++,d:start+offset,kind,lane,wide:['root','lintel','gap','fire'].includes(kind),half:kind==='gap'?2.1:kind==='lintel'?1.1:.75,phase:this.random.next()*Math.PI*2,hit:false,passed:false});ordinal++;
     }
-    const lane=id===0?0:this.random.int(3)-1;
+    const lane=id===0?0:this.mode==='trial'&&this.trial===8?(id%2?-1:1):this.random.int(3)-1;
+    if(this.mode==='trial'&&this.trial>=8&&id%3===0)this.pickups.push({id:this.nextId++,d:start+8,lane:0,height:1,kind:'twin',taken:false});
     for(let offset=12;offset<length-18;offset+=2.5) {
       const d=start+offset,near=this.hazards.find(h=>Math.abs(h.d-d)<4&&(h.kind==='gap'||h.kind==='root'||h.kind==='fire'));
       const height=near?1+Math.cos((d-near.d)/4*Math.PI/2)*1.5:1;

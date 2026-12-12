@@ -39,12 +39,15 @@ export async function verify({p,native,target,viewport,state,click,advance,event
  }
  await advance(300);assert.equal((await state()).runPhase,'won');assert.equal((await state()).tutorial,true);await capture('tutorial-complete');await home();
  await click('trials');await fits();await click('trial:0');
- for(let i=0;i<8;i++){
-  assert.equal((await state()).trial,i);await play(240);await fits();if(i%2===0)await capture('area-'+Math.floor(i/2));
-  await play(15000);const s=await state();assert.equal(s.runPhase,'won',`trial ${i}`);assert.equal(s.unlocked,Math.min(8,i+2));assert.ok(s.stars[i]>0);await fits();
-  if(i<7)await click('next');
+ const trialCount=(await state()).stars.length;
+ assert.equal(trialCount,12);
+ for(let i=0;i<trialCount;i++){
+  assert.equal((await state()).trial,i);await play(240);await fits();
+  if(i>=8)await capture('trial-'+(i+1));else if(i%2===0)await capture('area-'+Math.floor(i/2));
+  await play(15000);const s=await state();assert.equal(s.runPhase,'won',`trial ${i}`);assert.equal(s.unlocked,Math.min(trialCount,i+2));assert.ok(s.stars[i]>0);await fits();
+  if(i+1<trialCount)await click('next');else assert.equal(s.controls.find(b=>b.id==='next')?.label,'开始无尽逃亡');
  }
- await capture('last-trial');await home();await click('start');await cancelGesture();
+ await capture('last-trial');await click('next');assert.equal((await state()).mode,'endless');await cancelGesture();
  // Batched rendering keeps software GPU work bounded; all 42,000 rule steps run.
  for(let i=0;i<7;i++){const s=await play(6000);assert.equal(s.runPhase,'running');assert.ok(s.renderObjects<100,'old meshes/nodes recycled');}
  const long=await state();assert.ok(long.distance>7000);assert.ok(long.stats.areas>=12);assert.ok(long.coins>4500);await capture('endless');
@@ -65,6 +68,7 @@ export async function verify({p,native,target,viewport,state,click,advance,event
  if(!native){await p.waitForFunction(()=>window.__collectionSnapshot?.controls?.length,null,{timeout:90000});await p.waitForFunction(()=>!document.querySelector('#collection-entrance'));}
  for(let n=0;n<180;n++){const s=await fresh();if(s?.controls?.some(b=>b.id==='start'))break;await p.waitForTimeout(60);}
  const loaded=await state();assert.equal(loaded.skin,'moon');assert.deepEqual(loaded.upgrades,saved.upgrades);assert.equal(loaded.coins,saved.coins);assert.equal(loaded.settings.sound,false);assert.equal(loaded.settings.quality,'low');assert.equal(loaded.tutorial,true);
+ assert.equal(loaded.unlocked,trialCount);assert.deepEqual(loaded.stars,saved.stars);assert.ok(loaded.stars.every(n=>n>0));
  await click('start');await play(150);await capture('equipped');await home();await fits();
- return ['real-gestures','touch-cancel','interactive-tutorial','eight-legal-trial-clears','four-regions','7000m-endless','bounded-scene','checkin-and-earned-currency','five-free-previews','five-outfits','four-artifacts','quests','lore','pause','paid-rescue','daily-seed','settings','persistent-restart'];
+ return ['real-gestures','touch-cancel','interactive-tutorial','twelve-legal-trial-clears','four-regions','7000m-endless','bounded-scene','checkin-and-earned-currency','five-free-previews','five-outfits','four-artifacts','quests','lore','pause','paid-rescue','daily-seed','settings','persistent-restart'];
 }

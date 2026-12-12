@@ -3,12 +3,20 @@ import assert from 'node:assert/strict';
 import {Run,pilot,TRIALS,DT} from '../assets/scripts/core';
 
 function play(run:Run,limit=100000){run.start();for(let i=0;i<limit&&run.phase==='running';i++){pilot(run);run.step();}return run;}
-test('all eight trials can be completed using ordinary player inputs',()=>{
+test('all trials can be completed using ordinary player inputs',()=>{
   for(let trial=0;trial<TRIALS.length;trial++)for(const seed of [42,91,203]){
     const run=play(new Run({mode:'trial',trial,seed}));
     assert.equal(run.phase,'won',JSON.stringify({trial,seed,...run.snapshot(),reason:run.deathReason}));
     assert.equal(run.distance,TRIALS[trial].distance);assert.ok(run.stats.jumps>0);assert.ok(run.stats.turns>0);
+    if(trial===11)assert.ok(run.stats.areas>=4);
   }
+});
+test('twin jade doubles the opening line only during its timer',()=>{
+ const run=new Run({mode:'trial',trial:8,seed:42});run.start();
+ while(run.distance<19){pilot(run);run.step();}
+ assert.ok(run.twin>0);assert.equal(run.stats.coins,run.pickups.filter(p=>p.kind==='jade'&&p.taken).length*2);
+ while(run.distance<110&&run.phase==='running'){pilot(run);run.step();}
+ assert.equal(run.twin,0);
 });
 test('missing a real corner falls off the track; correct input changes world heading',()=>{
   const missing=new Run();missing.start();

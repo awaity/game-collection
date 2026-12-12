@@ -101,7 +101,7 @@ export class ShanhaiUI {
     }else if(s.phase==='running')this.text('swipe-hint','上滑跳跃　下滑滑铲　左右转向 / 变道',0,bottom+30,12,Math.min(u.width-30,400),ink);
     if(s.spirit>=100&&s.wind<=0&&s.phase==='running')this.button('wind','御风 F',u.width/2-51,bottom+(short?143:174),82,()=>this.commands.action('wind'),true,42);
     if(s.spirit<100&&s.wind<=0&&!short){this.frame('spirit-bg',0,bottom+156,152,28,'#153d3bcc');this.text('spirit',`御风蓄能  ${Math.floor(s.spirit)}%`,0,bottom+156,12,144,gold);}
-    const power=s.wind>0?`乘风翎 ${s.wind.toFixed(1)}s`:s.magnet>0?`引玉铃 ${s.magnet.toFixed(1)}s`:s.shield>0?`玄龟符 ${s.shield.toFixed(1)}s`:'';
+    const power=s.wind>0?`乘风翎 ${s.wind.toFixed(1)}s`:s.twin>0?`双玉符 ×2 ${s.twin.toFixed(1)}s`:s.magnet>0?`引玉铃 ${s.magnet.toFixed(1)}s`:s.shield>0?`玄龟符 ${s.shield.toFixed(1)}s`:'';
     if(power)this.text('power',power,0,top-(short?(s.mode==='trial'||s.mode==='daily'?108:78):112),15,280,ink,true);
     if(s.mode==='trial')this.text('trial-goal',`${TRIALS[s.trial].name}  ${Math.min(100,Math.floor(s.distance/s.goal*100))}%`,0,top-(short?81:133),12,290,ink);
     if(s.mode==='daily')this.text('daily-label',`今日同途 · 今日最佳 ${this.journey.data.dailyBest} 分`,0,top-(short?81:133),12,290,ink);
@@ -125,7 +125,8 @@ export class ShanhaiUI {
     this.text('result-metrics',`得分 ${s.score}   拾玉 ${s.stats.coins}   最高 ${p.bestDistance} 米`,0,top-(short?151:195),12,w-30,paper);
     if(!short)this.text('result-detail',`成功转弯 ${s.stats.turns} 次　避障 ${s.stats.dodges} 次\n${this.journey.message.includes('本机存储')?'本次进度尚未保存。':'本次灵玉与任务进度已保存。'}`,0,top-243,13,w-30,soft,false,Label.HorizontalAlign.CENTER,50);
     const actions:[string,string,()=>void,boolean][]=[];
-    if(win)actions.push(['next',s.mode==='training'?'踏入无尽山海':s.trial<7?'前往下一试炼':'开始无尽逃亡',()=>this.commands.start(s.mode==='trial'&&s.trial<7?'trial':'endless',s.trial+1),true]);
+    const another=s.mode==='trial'&&s.trial+1<TRIALS.length;
+    if(win)actions.push(['next',s.mode==='training'?'踏入无尽山海':another?'前往下一试炼':'开始无尽逃亡',()=>this.commands.start(another?'trial':'endless',s.trial+1),true]);
     else if(!s.revived&&!['daily','training'].includes(s.mode))actions.push(['rescue',p.coins>=150?'还魂续跑 · 150 灵玉':'还魂需 150 灵玉',()=>this.commands.rescue(),p.coins>=150]);
     if(actions.length<2)actions.push(['retry','再跑一次',()=>this.commands.start(s.mode,s.trial),!win]);
     actions.push(['home','返回山门',()=>this.commands.home(),false]);

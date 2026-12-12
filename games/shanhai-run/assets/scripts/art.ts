@@ -224,6 +224,7 @@ export class ShanhaiArt {
     const coins=this.items.geometry;coins.reset();
     for(const item of run.pickups){if(item.taken||item.d<run.distance-2||item.d>run.distance+(quality==='low'?65:90))continue;const p=point(item.d,item.lane),y=item.height+Math.sin(decorTime*3+item.id)*.07;
       if(item.kind==='jade'){coins.ring(p.x,y,p.z,.24,.115,'#f2c861',decorTime*75+item.id*19);coins.sphere(p.x,y,p.z,.09,.11,.09,'#fff0bc',3,4);}
+      else if(item.kind==='twin'){for(const side of [-1,1])coins.ring(p.x+side*.23,y,p.z,.46,.34,side<0?'#ffce60':'#94ffe0',decorTime*16);}
       else {coins.ring(p.x,y,p.z,.65,.59,AREAS[p.area].accent,decorTime*20);coins.sphere(p.x,y,p.z,.55,.65,.55,item.kind==='shield'?'#80c6b0':item.kind==='wind'?'#e5d2b5':item.kind==='scroll'?'#ebc576':'#c38eb6',4,8);}
     }
     this.items.draw(ui,'collectibles',this.material);

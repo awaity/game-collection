@@ -42,13 +42,14 @@ const freshMetrics=():Metrics=>({distance:0,coins:0,turns:0,jumps:0,slides:0,run
 const whole=(value:unknown,max=100000000)=>typeof value==='number'&&Number.isFinite(value)?clamp(Math.floor(value),0,max):0;
 export function dateKey(date=new Date()){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
 export function daySeed(key:string){let hash=2166136261;for(const char of 'shanhai/'+key){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}return hash>>>0;}
-export function freshProfile(day=dateKey()):Profile{return {version:1,coins:0,best:0,bestDistance:0,skin:'traveler',owned:['traveler'],upgrades:{magnet:0,shield:0,wind:0,fortune:0},unlocked:1,stars:Array(8).fill(0),lore:[],totals:freshMetrics(),daily:freshMetrics(),date:day,claimed:[],achievements:[],lastCheckin:'',streak:0,serial:0,active:null,dailyBest:0,tutorial:false,settings:{sound:true,music:true,helpers:true,motion:true,quality:'high'}};}
+export function freshProfile(day=dateKey()):Profile{return {version:1,coins:0,best:0,bestDistance:0,skin:'traveler',owned:['traveler'],upgrades:{magnet:0,shield:0,wind:0,fortune:0},unlocked:1,stars:TRIALS.map(()=>0),lore:[],totals:freshMetrics(),daily:freshMetrics(),date:day,claimed:[],achievements:[],lastCheckin:'',streak:0,serial:0,active:null,dailyBest:0,tutorial:false,settings:{sound:true,music:true,helpers:true,motion:true,quality:'high'}};}
 export function normalizeProfile(raw:unknown,day=dateKey()):Profile {
   const fresh=freshProfile(day);if(!raw||typeof raw!=='object')return fresh;
   const p=raw as Partial<Profile>;if(p.version!==1)return fresh;
   for(const key of ['coins','best','bestDistance','dailyBest','serial','streak'] as const)fresh[key]=whole(p[key]);
-  fresh.streak=Math.min(7,fresh.streak);fresh.unlocked=clamp(whole(p.unlocked),1,8);
+  fresh.streak=Math.min(7,fresh.streak);fresh.unlocked=clamp(whole(p.unlocked),1,TRIALS.length);
   if(Array.isArray(p.stars))fresh.stars=fresh.stars.map((_,i)=>whole(p.stars?.[i],3));
+  if(fresh.unlocked<TRIALS.length&&fresh.stars[fresh.unlocked-1]>0)fresh.unlocked++;
   if(Array.isArray(p.lore))fresh.lore=Array.from(new Set(p.lore.filter(x=>Number.isInteger(x)&&x>=0&&x<4)));
   if(Array.isArray(p.owned))fresh.owned=Array.from(new Set(['traveler',...p.owned.filter(id=>SKINS.some(s=>s.id===id))]));
   if(typeof p.skin==='string'&&fresh.owned.includes(p.skin))fresh.skin=p.skin;
@@ -116,7 +117,7 @@ export class Journey {
           if(run.mode==='trial'){
             if(!p.stars[run.trial])reward+=150;
             p.stars[run.trial]=Math.max(p.stars[run.trial],run.stats.stumbles===0&&!run.revived?3:run.stats.stumbles<3?2:1);
-            p.unlocked=Math.max(p.unlocked,Math.min(8,run.trial+2));
+            p.unlocked=Math.max(p.unlocked,Math.min(TRIALS.length,run.trial+2));
             const area=TRIALS[run.trial].area;if(!p.lore.includes(area))p.lore.push(area);
           }
         }
