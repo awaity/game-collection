@@ -115,17 +115,19 @@ try {
       await page.waitForFunction(()=>!document.querySelector('#collection-entrance'));
       const presentRun = new URL(page.url()).pathname === `${base}games/shanhai-run/`
         && await locator.evaluate(el => el.tagName !== 'A');
-      // Zombie's semantic buttons are keyboard mirrors; real pointer input goes
-      // to Canvas at the exact same bounds. Exercise that actual user path.
-      if (
-        await locator.evaluate(
-          (el) => getComputedStyle(el).pointerEvents === "none",
-        )
-      ) {
-        const b = await locator.boundingBox();
-        assert.ok(b);
-        const x = b.x + b.width / 2,
-          y = b.y + b.height / 2;
+      // A change of possession replaces all Canvas button mirrors together.
+      // Resolve the current node and its bounds in one browser task.
+      await locator.waitFor({ state: 'visible' });
+      const targets = await locator.evaluateAll(elements => elements.map(el => {
+        if (getComputedStyle(el).pointerEvents !== 'none') return null;
+        const {x,y,width,height} = el.getBoundingClientRect();
+        return {x:x+width/2,y:y+height/2,width,height};
+      }));
+      assert.equal(targets.length, 1, `Expected one control: ${locator}`);
+      if (targets[0]) {
+        const {x,y,width,height} = targets[0];
+        assert.ok(width > 0 && height > 0, `Empty Canvas control: ${locator}`);
+        assert.ok(x >= 0 && x < size.width && y >= 0 && y < size.height, `Offscreen Canvas control: ${locator}`);
         if (size.width < 600) await page.touchscreen.tap(x, y);
         else await page.mouse.click(x, y);
       } else if (size.width < 600) await locator.tap();
