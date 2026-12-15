@@ -1,8 +1,12 @@
 {
-  "revision": "a0f61dfd7dad329bf5380b65aea9b9c7b77f01dd",
-  "builtAt": "2026-12-12T18:35:04.400Z",
+  "revision": "83410d8ae008cb89a4af1af87cf059564e8d0c35",
+  "builtAt": "2026-12-15T05:37:27.983Z",
   "base": "/game-collection/",
   "games": [
+    {
+      "slug": "citrus-isle",
+      "path": "/game-collection/games/citrus-isle/"
+    },
     {
       "slug": "tide-strike",
       "path": "/game-collection/games/tide-strike/"

@@ -12,31 +12,65 @@
     #controls button{position:absolute;color:transparent;border:0;background:none;overflow:hidden}
     #controls button:focus-visible{outline:3px solid #fff;outline-offset:-4px;box-shadow:inset 0 0 0 6px #16344b}
   </style>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2096%22%20fill%3D%22none%22%3E%3Crect%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2222%22%20fill%3D%22%23426c58%22%2F%3E%3Cpath%20class%3D%22gate-left%22%20d%3D%22M22%2022H45V33H33V74H22Z%22%20fill%3D%22white%22%2F%3E%3Cpath%20class%3D%22gate-right%22%20d%3D%22M53%2022H76V74H65V33H53Z%22%20fill%3D%22white%22%2F%3E%3Cpath%20class%3D%22gate-play%22%20d%3D%22M46%2044L63%2055L46%2066Z%22%20fill%3D%22%23f0bc78%22%2F%3E%3C%2Fsvg%3E%0A"><style>#collection-entrance{position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;background:#faf7e9;color:#294a41;font:14px/1.6 'PingFang SC','Microsoft YaHei',sans-serif;touch-action:manipulation;isolation:isolate}
-#collection-entrance .entrance-content{text-align:center;padding:24px;width:min(320px,85vw);position:relative;z-index:1}
-#collection-entrance svg{display:block;width:96px;height:96px;margin:0 auto 22px;overflow:visible}
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2096%22%20fill%3D%22none%22%3E%3Crect%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2222%22%20fill%3D%22%23426c58%22%2F%3E%3Cpath%20class%3D%22gate-left%22%20d%3D%22M22%2022H45V33H33V74H22Z%22%20fill%3D%22white%22%2F%3E%3Cpath%20class%3D%22gate-right%22%20d%3D%22M53%2022H76V74H65V33H53Z%22%20fill%3D%22white%22%2F%3E%3Cpath%20class%3D%22gate-play%22%20d%3D%22M46%2044L63%2055L46%2066Z%22%20fill%3D%22%23f0bc78%22%2F%3E%3C%2Fsvg%3E%0A"><style>#collection-entrance{position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;background:linear-gradient(#a8dfeb,#e7f6e3 55%,#b8e7da);color:#175a50;font:14px/1.6 'PingFang SC','Microsoft YaHei',sans-serif;touch-action:manipulation;isolation:isolate}
+#collection-entrance .entrance-content{text-align:center;padding:0;width:min(400px,94vw);position:relative;z-index:1}
+#collection-entrance svg{display:block;width:min(78px,10vh);height:auto;margin:0 auto 14px;overflow:visible}
 #collection-entrance .gate-left{animation:kaiju-left .7s cubic-bezier(.22,.8,.25,1) both}
 #collection-entrance .gate-right{animation:kaiju-right .7s cubic-bezier(.22,.8,.25,1) both}
 #collection-entrance .gate-play{animation:kaiju-play .7s ease both;transform-origin:54px 55px}
-#collection-entrance strong{font-size:27px;font-weight:850;letter-spacing:0;display:block}
-#collection-entrance .entrance-title{color:#426c58;margin:12px 0 0;font-size:16px;font-weight:600}
-#collection-entrance .entrance-status{color:#62746b;margin:8px 0 0;min-height:23px}
-#collection-entrance .entrance-track{height:3px;width:100px;margin:22px auto;background:#d7dfca;overflow:hidden;border-radius:3px}
-#collection-entrance .entrance-track:after{content:'';display:block;width:40px;height:100%;background:#426c58;animation:kaiju-load 1.2s ease-in-out 1}
-#collection-entrance .entrance-actions{position:absolute;bottom:max(36px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:12px;padding:12px}
-#collection-entrance button,#collection-entrance a{font:inherit;font-size:13px;border:1px solid #b8c7ab;border-radius:24px;background:#fffcf0;color:#426c58;padding:12px 20px;min-height:44px;text-decoration:none;cursor:pointer}
-#collection-entrance button:disabled{color:#62746b;cursor:wait}
-#collection-entrance :focus-visible{outline:3px solid #426c58;outline-offset:4px}
+#collection-entrance strong{font-size:clamp(24px,4.9vh,40px);font-weight:900;paint-order:stroke fill;-webkit-text-stroke:6px #fffbeb;text-shadow:0 4px #a4cab0;letter-spacing:0;display:block}
+#collection-entrance .entrance-title{color:#19675d;margin:0;font-size:17px;font-weight:600}
+#collection-entrance .entrance-status{color:#386960;margin:8px 0 0;min-height:23px}
+#collection-entrance .entrance-track{height:12px;width:55%;margin:12px auto;background:#fffbe6;overflow:hidden;border:3px solid #fffbe6;border-radius:16px;box-shadow:0 3px #538c8238}
+#collection-entrance .entrance-track:after{content:'';display:block;width:75%;height:100%;background:repeating-linear-gradient(-55deg,#43aa90 0 7px,#54b99b 7px 14px);border-radius:12px;animation:kaiju-load 1.6s ease-out both}
+#collection-entrance .entrance-actions{position:absolute;bottom:max(6px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:12px;padding:12px}
+#collection-entrance button,#collection-entrance a{font:inherit;font-size:13px;border:1px solid #b8c7ab;border-radius:24px;background:#fffcf0;color:#19675d;padding:12px 20px;min-height:44px;text-decoration:none;cursor:pointer}
+#collection-entrance button:disabled{color:#386960;cursor:wait}
+#collection-entrance :focus-visible{outline:3px solid #19675d;outline-offset:4px}
 #collection-entrance [hidden]{display:none!important}
 #collection-entrance[data-leaving]{background:transparent}
-#collection-entrance[data-leaving]:before,#collection-entrance[data-leaving]:after{content:'';position:absolute;top:0;bottom:0;width:50.1%;background:#faf7e9;animation:kaiju-door .32s cubic-bezier(.4,0,.2,1) both}
+#collection-entrance[data-leaving]:before,#collection-entrance[data-leaving]:after{content:'';position:absolute;top:0;bottom:0;width:50.1%;background:linear-gradient(#a8dfeb,#e7f6e3 55%,#b8e7da);animation:kaiju-door .32s cubic-bezier(.4,0,.2,1) both}
 #collection-entrance[data-leaving]:before{left:0;--direction:-101%}#collection-entrance[data-leaving]:after{right:0;--direction:101%}
 #collection-entrance[data-leaving] .entrance-content,#collection-entrance[data-leaving] .entrance-actions{opacity:0;transition:opacity .12s}
-@keyframes kaiju-left{from{transform:translateX(8px);opacity:0}to{transform:translateX(0);opacity:1}}@keyframes kaiju-right{from{transform:translateX(-8px);opacity:0}to{transform:translateX(0);opacity:1}}@keyframes kaiju-play{0%,25%{transform:scale(.95);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes kaiju-load{from{transform:translateX(-45px)}to{transform:translateX(105px)}}@keyframes kaiju-door{to{transform:translateX(var(--direction))}}
+@keyframes kaiju-left{from{transform:translateX(8px);opacity:0}to{transform:translateX(0);opacity:1}}@keyframes kaiju-right{from{transform:translateX(-8px);opacity:0}to{transform:translateX(0);opacity:1}}@keyframes kaiju-play{0%,25%{transform:scale(.95);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes kaiju-load{from{transform:translateX(-100%)}to{transform:translateX(0)}}@keyframes kaiju-door{to{transform:translateX(var(--direction))}}
+#collection-entrance svg.cape{width:100%;height:min(21vh,172px);margin:12px auto 0}
+@media(max-height:535px){#collection-entrance .entrance-content{transform:translateY(-28px)}#collection-entrance svg{width:38px;margin-bottom:6px}#collection-entrance svg.cape{height:16vh;margin-top:4px}#collection-entrance .entrance-track{margin:4px auto}#collection-entrance .entrance-status{margin:0}}
+@media(max-height:340px){#collection-entrance svg.cape{display:none}}
 @media(prefers-reduced-motion:reduce){#collection-entrance *,#collection-entrance:before,#collection-entrance:after{animation:none!important;transition:none!important}}
 </style><link rel="stylesheet" href="../../wash/game.css"></head>
 <body><section id="collection-entrance" role="dialog" aria-label="开局游戏入场" aria-modal="true" tabindex="-1"><div class="entrance-content"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none"><rect width="96" height="96" rx="22" fill="#426c58"/><path class="gate-left" d="M22 22H45V33H33V74H22Z" fill="white"/><path class="gate-right" d="M53 22H76V74H65V33H53Z" fill="white"/><path class="gate-play" d="M46 44L63 55L46 66Z" fill="#f0bc78"/></svg>
-<strong>开局游戏</strong><p class="entrance-title">港湾双拳</p><p class="entrance-status" role="status">正在准备游戏…</p><div class="entrance-track" aria-hidden="true"></div></div><div class="entrance-actions"><button data-skip disabled>跳过入场动画</button><button data-retry hidden>重新加载</button><a data-back hidden>返回大厅</a></div></section><script>(() => {
+<strong>开局游戏</strong><p class="entrance-title">港湾双拳</p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" class="cape" role="presentation" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+  <g fill="#fffcf0">
+    <path d="M10 76q2-12 19-10c4-28 39-27 45-7q22-4 26 12l20 3q7 5-4 5H14Z"/>
+    <path d="M269 57q7-12 24-10c3-12 16-17 28-12 14-28 49-20 50 5q13-4 19 12l7 6Z"/>
+  </g>
+  <path d="M6 118Q53 88 104 99Q150 87 197 113Q245 103 267 112Q329 83 397 110V124H6Z" fill="#99d4c1"/>
+  <path fill="#79d2cc" d="M1 119Q198 115 399 119Q402 124 346 127Q373 135 319 136Q298 148 243 148Q254 155 158 155Q99 153 123 145Q47 146 55 134Q0 132 29 125Q3 125 1 119Z"/>
+  <g fill="none" stroke="#fffbe1" stroke-width="3"><path d="M51 124h100m7 0h25m142-1h45M85 134h62m126 5h29m-18-8h44m-230 0h9m19 9h58m8 0h8m-38 10h35m36-5h35"/></g>
+  <path d="M96 118Q100 108 126 106Q146 87 184 88Q205 65 240 75Q280 77 292 101Q329 99 335 118Q287 138 156 128Z" fill="#c69365"/>
+  <path d="M93 116Q116 105 127 106Q141 90 178 83Q232 53 287 90L303 102Q331 105 334 115Q294 132 161 121Z" fill="#ffe7a5"/>
+  <path d="M120 110Q133 88 175 83Q217 58 254 71Q286 77 303 102Q263 122 120 110" fill="#83bb71"/>
+  <path d="M130 105Q150 84 189 81Q243 59 292 90Q263 110 130 105" fill="#b6d770"/>
+  <path d="M218 84Q246 84 229 94T253 105T231 126L215 126Q248 110 221 105T216 91L208 86Z" fill="#ffedb5"/>
+  <g stroke="#956447" stroke-width="2.4"><path fill="#fff6d4" d="M205 34h23l6 52q-17 6-36 0Z"/>
+  <path d="M202 49h28l2 14h-32Z" fill="#ea8960" stroke="none"/>
+  <path d="M206 32V16h21v16Z" fill="#faca6a"/><path d="M216 19v14m0-27V2"/><path d="M201 18Q215-6 232 18Z" fill="#ed8661"/>
+  <path d="M199 31h34v6h-34Z" fill="#4b8986"/><path d="M211 88V76a5.5 5.5 0 0 1 11 0v12" fill="#478a83"/></g>
+  <path d="M211 22v5" stroke="#ffffdc" stroke-width="4"/>
+  <path d="M145 103V80l24-18 22 18v23Z" fill="#ffe4a2" stroke="#ad774a" stroke-width="2"/>
+  <path d="M140 84l29-27 27 27h-10l-17-15-18 15Z" fill="#e98252" stroke="#b76743" stroke-width="3"/>
+  <path d="M162 105V90q7-11 14 0v15Z" fill="#397c72"/>
+  <g fill="#408869"><circle cx="134" cy="96" r="14"/><circle cx="257" cy="83" r="11"/><circle cx="307" cy="104" r="10"/><circle cx="286" cy="65" r="22"/></g>
+  <path d="M282 96V58m-9 12 9 11 7-16" stroke="#936041" stroke-width="6"/>
+  <g fill="#72b660"><circle cx="268" cy="56" r="15"/><circle cx="281" cy="48" r="20"/><circle cx="294" cy="54" r="15"/><circle cx="270" cy="65" r="11"/><circle cx="124" cy="96" r="10"/><circle cx="295" cy="99" r="11"/></g>
+  <g fill="#acd467"><ellipse cx="276" cy="35" rx="12" ry="6"/><circle cx="264" cy="47" r="8"/><circle cx="292" cy="43" r="7"/></g>
+  <g fill="#ffc25b" stroke="#dc7d43" stroke-width="1.5"><circle cx="278" cy="54" r="6"/><circle cx="296" cy="54" r="5"/><circle cx="264" cy="61" r="5"/></g>
+  <path d="M80 99q7-8 18 1 3-8 11-6M120 34q10-3 14 6 4-9 12-7m7-12q5-2 8 3 4-6 8-5M319 80q5-3 11 3 3-6 10-4" stroke="#458b84" stroke-width="2.8" fill="none"/>
+  <g fill="#fff8de" stroke="#a35d40" stroke-width="2.3"><path d="M79 82v47M77 90L56 118h21Zm6 2q16 12 19 27H83Z"/><path fill="#e68755" d="M79 79l14 4-14 4Z"/><path d="M54 124q27 5 54 0l-11 11H65Z" fill="#da7644"/></g>
+  <path d="M59 135h41m5 0h9m69 9h26m-36 16h42m9 0h8" stroke="#fffce5" stroke-width="3"/>
+  <g fill="#fffdf0"><circle cx="147" cy="109" r="3"/><circle cx="154" cy="111" r="2"/><circle cx="249" cy="96" r="3"/><circle cx="256" cy="94" r="2"/><circle cx="190" cy="101" r="3"/><circle cx="196" cy="99" r="2"/></g>
+</svg>
+<p class="entrance-status" role="status">正在准备游戏…</p><div class="entrance-track" aria-hidden="true"></div></div><div class="entrance-actions"><button data-skip disabled>跳过入场动画</button><button data-retry hidden>重新加载</button><a data-back hidden>返回大厅</a></div></section><script>(() => {
   const layer=document.getElementById('collection-entrance');if(!layer)return;
   const skip=layer.querySelector('[data-skip]'),status=layer.querySelector('.entrance-status'),retry=layer.querySelector('[data-retry]'),back=layer.querySelector('[data-back]');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,locked=new Map(),held=new Set();

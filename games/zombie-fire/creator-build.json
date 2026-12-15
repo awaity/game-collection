@@ -2,8 +2,8 @@
   "engine": "Cocos Creator",
   "version": "3.8.8",
   "target": "web-mobile",
-  "sourceHash": "477a7d3bd408b8f830fe317a4ccbe96b6bfebe0afbebdab963d62b3cab0eca2b",
-  "builtAt": "2026-12-12T17:54:14.934Z",
+  "sourceHash": "fd8c0cc4d932e41bfd9b5bd10d9cfdfd8cb1b9b8352dde7f3af70d446cc013ae",
+  "builtAt": "2026-12-15T05:06:00.620Z",
   "cliExitCode": 36,
   "appIdConfigured": false,
   "files": {
@@ -33,15 +33,15 @@
     },
     "assets/main/import/d3/d3967314-d435-5585-83fc-6d404c55727f.json": {
       "bytes": 798,
-      "sha256": "6c4cb815e4ddc2e470c4bc1e1fc62cd313238434701c6c53e201596abf4671c7"
+      "sha256": "4039446a846e02ecb2a03e2e86398e4ee50b229cb2d58e3ff6de194c13419891"
     },
     "assets/main/import/fd/fd8ec536-a354-4a17-9c74-4f3883c378c8.json": {
       "bytes": 480,
       "sha256": "c2eee4552a460ed97591f527e127b95c811d5f796b9448f3f705974af9beba9d"
     },
     "assets/main/index.js": {
-      "bytes": 193166,
-      "sha256": "f2475fa4c86145fcde17b90318f8878734522a504a1cb1fd0421143a353be044"
+      "bytes": 194910,
+      "sha256": "511cdd57834c3e4f72a688a5edf98391d9a81d774ecc91aefcee0bd8cdd72ded"
     },
     "assets/resources/config.json": {
       "bytes": 848,
@@ -144,8 +144,8 @@
       "sha256": "77b17b10d623680ba0fd478886cbb753f2e2488a498a181c2c29edf98e8d6eca"
     },
     "index.html": {
-      "bytes": 9760,
-      "sha256": "cf6f351afe4b1865c1b9aa6a6527000de6843cc331d38e926227c044c2e43d4b"
+      "bytes": 13976,
+      "sha256": "6daca79e55e1421144e93a7dcb7ced83adfa8fc814c1a346cbf9929d92665c6d"
     },
     "index.js": {
       "bytes": 818,
