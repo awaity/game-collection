@@ -1,5 +1,5 @@
 /** Original 开局游戏 gate/play mark. Coordinates also define the published SVG. */
-export const BRAND={name:'开局游戏',purple:'#426c58',ink:'#294a41',paper:'#faf7e9',orange:'#f0bc78',muted:'#62746b'};
+export const BRAND={name:'开局游戏',purple:'#426c58',ink:'#19594d',paper:'#d5eee4',orange:'#f0bc78',muted:'#39665c'};
 export const GATE_PATHS=[[[22,22],[45,22],[45,33],[33,33],[33,74],[22,74]],[[53,22],[76,22],[76,74],[65,74],[65,33],[53,33]],[[46,44],[63,55],[46,66]]] as const;
 
 /** A clock shared by all native renderers. Skip consumes the gesture, never starts a game. */
@@ -31,7 +31,12 @@ export function drawBrand(ctx:CanvasRenderingContext2D,w:number,h:number,progres
   ctx.save();ctx.translate(cx-size/2,cy-size/2);ctx.scale(size/96,size/96);
   ctx.fillStyle=BRAND.purple;ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(74,0);ctx.quadraticCurveTo(96,0,96,22);ctx.lineTo(96,74);ctx.quadraticCurveTo(96,96,74,96);ctx.lineTo(22,96);ctx.quadraticCurveTo(0,96,0,74);ctx.lineTo(0,22);ctx.quadraticCurveTo(0,0,22,0);ctx.fill();
   GATE_PATHS.forEach((path,i)=>{const shift=i<2?(i===0?-1:1)*Math.sin(Math.min(1,progress)*Math.PI)*3:0;ctx.fillStyle=i===2?BRAND.orange:'#ffffff';ctx.beginPath();path.forEach(([x,y],j)=>j?ctx.lineTo(x+shift,y):ctx.moveTo(x+shift,y));ctx.closePath();ctx.fill();});ctx.restore();
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=BRAND.ink;ctx.font='800 27px sans-serif';ctx.fillText(BRAND.name,cx,cy+size/2+38);
+  ctx.save();
+  ctx.translate(cx,cy-size*.24);
+  ctx.strokeStyle='#599b90';ctx.lineWidth=2.4;ctx.lineCap='round';
+  for(const d of [-1,1]){const x=size*d*.97,y=size*(d>0?-.13:.12);
+    ctx.beginPath();ctx.moveTo(x-10,y-4);ctx.quadraticCurveTo(x-3,y-5,x,y);ctx.quadraticCurveTo(x+3,y-7,x+10,y-7);ctx.stroke();}
+  ctx.restore();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=BRAND.ink;ctx.font='800 27px sans-serif';ctx.fillText(BRAND.name,cx,cy+size/2+38);
   ctx.fillStyle=BRAND.muted;ctx.font='14px sans-serif';ctx.fillText(ready?'准备好，开一局。':'正在准备游戏…',cx,cy+size/2+72);
   ctx.fillStyle=BRAND.purple;ctx.font='13px sans-serif';ctx.fillText(ready?'轻触跳过入场动画':'请稍候',cx,h-Math.max(48,h*.12));ctx.restore();
 }

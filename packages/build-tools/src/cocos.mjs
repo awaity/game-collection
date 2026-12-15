@@ -80,7 +80,7 @@ async function fingerprint(project, target, appId) {
   h.update(await readFile(fileURLToPath(import.meta.url)));
   h.update(await readFile(new URL('./cocos-verify.mjs', import.meta.url)));
   h.update(await readFile(new URL('./brand.mjs', import.meta.url)));
-  for(const file of ['entrance.js','entrance.css','brand/mark.svg'])h.update(await readFile(path.join(root,'shared',file)));
+  for(const file of ['entrance.js','entrance.css','brand/mark.svg','brand/cape.svg'])h.update(await readFile(path.join(root,'shared',file)));
   return h.digest('hex');
 }
 

@@ -4,19 +4,13 @@
   font-weight: 400 900;
   font-display: swap;
 }
-#collection-entrance {
-  font-family: Valley, 'Noto Sans CJK SC', sans-serif;
-}
-#collection-entrance:not([data-leaving]) {
-  background: #faf7e9 url(./paper.webp);
-}
 #collection-entrance:not([data-leaving])::before {
   content: '';
   position: absolute;
-  inset: auto 0 0;
-  height: min(30vh, 32vw);
-  background: url(./valley.webp) center bottom/cover;
-  mask-image: linear-gradient(transparent, #000 55%);
+  inset: 0;
+  background: url(./paper.webp);
+  opacity: .45;
+  pointer-events: none;
 }
 #collection-entrance button,
 #collection-entrance a {

@@ -173,6 +173,7 @@ export class FinalDoor extends Component {
       ui.panel('notice',0,-ui.height/2+132,Math.min(360,ui.width-24),58,'#0d2c47ef');
       ui.text('notice-text',this.notice,0,-ui.height/2+132,13,'#e6f5ff',Math.min(340,ui.width-42));
     }
+    if (this.pointer && !this.menu && this.running && !this.careerPanel.active) ui.stick(0, -ui.height/2 + ui.insets.bottom + 126, (this.sim.target-this.pointer.target)*.6, 0, true);
     ui.end({slug:'final-door',career:{skin:this.career.data.skin,upgrades:this.career.data.upgrades},skinColor:this.art.skinColor,endless:this.endless,wave:this.wave,coins:this.career.data.coins,loadout:this.sim.loadout,phase:this.menu ? 'menu' : this.ended ? 'result' : this.running ? 'playing' : 'paused',menu:this.menu,automatic:this.automatic,tick:this.sim.tick,count:this.sim.crowd.count,shots:this.sim.shots,hits:this.sim.hits,route:this.sim.route,outcome:this.sim.outcome,bossHP:this.sim.boss.hp,checksum:(globalThis as unknown as {__COLLECTION_TEST__?:boolean}).__COLLECTION_TEST__?this.sim.hash():undefined,sound:this.save.sound,quality:this.save.quality});
   }
 

@@ -13,13 +13,15 @@ export const color = (hex: string) => new Color().fromHEX(hex);
 
 /** The frame is a separate Graphics layer. Retain sharp rects only for full bleeds. */
 function frame(g:Graphics,w:number,h:number,fill:string,border:string){
-  const x=w/2,y=h/2,r=Math.min(18,y*.88,x*.88);
-  g.clear();g.fillColor=color(fill);g.strokeColor=color(border);g.lineWidth=1.15;
+  const x=w/2,y=h/2,r=Math.min(26,y*.95,x*.94);
+  g.clear();g.fillColor=color(fill);g.strokeColor=color(border);g.lineWidth=1.5;
   g.moveTo(-x+r,-y);g.quadraticCurveTo(0,-y+.8,x-r,-y);
   g.quadraticCurveTo(x,-y,x,-y+r);g.lineTo(x,y-r);g.quadraticCurveTo(x,y,x-r,y);
   g.quadraticCurveTo(-x*.35,y-.7,-x+r,y);g.quadraticCurveTo(-x,y,-x,y-r);
   g.lineTo(-x,-y+r);g.quadraticCurveTo(-x,-y,-x+r,-y);g.close();g.fill();g.stroke();
-  g.strokeColor=color('#fff8ce30');g.lineWidth=2;
+  g.strokeColor=color('#346e652c');g.lineWidth=2.7;
+  g.moveTo(-x+r,-y+2);g.quadraticCurveTo(0,-y+.2,x-r,-y+2);g.stroke();
+  g.strokeColor=color('#fff8ce54');g.lineWidth=2;
   g.moveTo(-x+r,y-4);g.quadraticCurveTo(0,y-2,x-r,y-5);g.stroke();
 }
 
@@ -241,18 +243,25 @@ export class GameView {
     }
     const selected=accent&&/^(chapter\d|skin:|route\d|item:)/.test(id);
     if (width !== button.width || height !== button.height || accent !== button.accent) {
-      frame(button.node.getComponent(Graphics)!,width,height,selected?paper.honey:accent?paper.leaf:paper.sheet,selected?'#bf955f':accent?'#38583f':paper.line);
+      frame(button.node.getComponent(Graphics)!,width,height,selected?paper.honey:accent?paper.leaf:paper.sheet,selected?'#cf9957':accent?'#155c50':paper.line);
       button.width = width; button.height = height; button.accent = accent;
       button.label.node.getComponent(UITransform)!.setContentSize(width-12,height-4);
     }
+    button.label.fontSize = Math.max(13,Math.min(accent ? 19 : 16,Math.floor(height*.37)));
+    button.label.lineHeight = Math.ceil(button.label.fontSize*1.24);
     button.label.color=color(accent&&!selected?paper.sheet:paper.ink);
     const anim=this.feedback.get(id);
     if(anim){
       const t=Math.min(1,(performance.now()-anim.start)/120);
       const s=anim.from+((anim.down?.95:1)-anim.from)*(1-(1-t)**2);
       button.node.setScale(s,s,1);
+      const opacity=button.node.getComponent(UIOpacity)??button.node.addComponent(UIOpacity);
+      opacity.opacity=Math.round(255-500*(1-s));
       if(t===1&&!anim.down)this.feedback.delete(id);
-    }else button.node.setScale(1,1,1);
+    }else {
+      button.node.setScale(1,1,1);
+      const opacity=button.node.getComponent(UIOpacity);if(opacity)opacity.opacity=255;
+    }
     button.node.active = true; button.node.setPosition(x, y, 0);
     button.node.setSiblingIndex(this.canvas.children.length - 1);
     button.label.node.active = true; button.label.string = value; button.action = action;
@@ -301,11 +310,11 @@ export class GameView {
       this.panelStyles.set(id,hex);
       bounds.setContentSize(width,height); const g=node.getComponent(Graphics)!;g.clear();
       if(background){g.fillColor=color(paper.base);g.rect(-width/2,-height/2,width,height);g.fill();}
-      else if(card)frame(g,width,height,id.includes('selected')?paper.honey:'#fffbeef8',paper.line);
-      else if(veil){g.fillColor=color('#354b4690');g.rect(-width/2,-height/2,width,height);g.fill();}
+      else if(card)frame(g,width,height,id.includes('selected')?paper.honey:'#fffbeff5',paper.line);
+      else if(veil){g.fillColor=color('#2b4e4c78');g.rect(-width/2,-height/2,width,height);g.fill();}
       else {
         const bar=!custom&&(height<=14||id==='hp-fill'||/^brand\d|crew-body|equipment-mark/.test(id));
-        const tone=/fill|day-progress/.test(id)?(/hp|boss/.test(id)?'#eaa583':'#88b791'):/^brand\d|crew-body|equipment-mark/.test(id)?'#81a788':'#c2c8b3';
+        const tone=/fill|day-progress/.test(id)?(/hp|boss/.test(id)?'#eaa583':'#43a990'):/^brand\d|crew-body|equipment-mark/.test(id)?'#428e80':'#c8ddd0';
         g.fillColor=color(bar?tone:hex);
         g.roundRect(-width/2,-height/2,width,height,Math.min(16,width/2,height/2));g.fill();
       }
@@ -313,6 +322,24 @@ export class GameView {
     node.active = true; node.setPosition(x, y, 0);
     if(card&&!background&&height>115)this.reveal(node,y,visible);
     node.setSiblingIndex(this.canvas.children.length - 1);
+  }
+
+  /** Logical up is positive Y in the Creator canvas. The knob follows the captured finger. */
+  stick(x:number,y:number,dx:number,dy:number,horizontal=false){
+    const left=-this.width/2+this.insets.left+54, right=this.width/2-this.insets.right-54;
+    const bottom=-this.height/2+this.insets.bottom+54, top=this.height/2-this.insets.top-54;
+    x=Math.min(right,Math.max(left,x));y=Math.min(top,Math.max(bottom,y));
+    const size=horizontal?48:100;
+    this.panel('stick-base',x,y,100,size,'#00000000');
+    const base=this.objects.get('panel:stick-base')!.getComponent(Graphics)!;
+    base.clear();base.fillColor=color('#255f5766');base.strokeColor=color('#fffce6da');base.lineWidth=2;
+    base.roundRect(-50,-size/2,100,size,size/2-1);base.fill();base.stroke();
+    for(const [a,b] of horizontal?[[1,0],[-1,0]]:[[1,0],[-1,0],[0,1],[0,-1]]){
+      base.moveTo(a*33-b*7,b*33+a*7);base.lineTo(a*40,b*40);base.lineTo(a*33+b*7,b*33-a*7);
+      base.lineWidth=3.5;base.stroke();
+    }
+    const length=Math.max(1,Math.hypot(dx,dy));
+    this.panel('stick-thumb',x+dx*28/length,y+dy*28/length,39,39,'#fff6d7f2');
   }
 
   end(state: Record<string, unknown>) {

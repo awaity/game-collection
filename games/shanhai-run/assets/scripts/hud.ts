@@ -91,8 +91,10 @@ export class ShanhaiUI {
       this.text('turn-distance',`路口还有 ${Math.max(0,Math.ceil(s.cornerDistance))} 米`,0,u.height*.10-19,11,260,paper);
     }
     if(this.journey.data.settings.helpers&&s.phase==='running'){
-      const width=Math.min((u.width-50)/4,68);
-      (['left','jump','slide','right'] as const).forEach((action,i)=>this.button(action,['←','跳跃','滑铲','→'][i],(i-1.5)*(width+8),bottom+35,width,()=>this.commands.action(action),false,44));
+      const width=Math.min((u.width-u.insets.left-u.insets.right-55)/4,68);
+      const side=Math.min(236,(u.width-Math.max(u.insets.left,u.insets.right)*2)/2-12)-width/2;
+      (['left','right','slide','jump'] as const).forEach((action,i)=>this.button(action,['←','→','下滑','跳跃'][i],
+        [-side,-side+width+7,side-width-7,side][i],bottom+(i===3?49:39),width,()=>this.commands.action(action),i===3,Math.min(58,width)));
     }else if(s.phase==='running')this.text('swipe-hint','上滑跳跃　下滑滑铲　左右转向 / 变道',0,bottom+30,12,Math.min(u.width-30,400),ink);
     if(s.spirit>=100&&s.wind<=0&&s.phase==='running')this.button('wind','御风 F',u.width/2-51,bottom+(short?143:174),82,()=>this.commands.action('wind'),true,42);
     if(s.spirit<100&&s.wind<=0&&!short){this.frame('spirit-bg',0,bottom+156,152,28,'#153d3bcc');this.text('spirit',`御风蓄能  ${Math.floor(s.spirit)}%`,0,bottom+156,12,144,gold);}

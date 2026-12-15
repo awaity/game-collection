@@ -115,7 +115,8 @@ this.art?.feedback.clear();this.frozen=false;this.sim=new Game(chapter,17429+(th
   const energy=w*.47;u.text('energy-caption',p.laser?(p.boost>0?'超载放电':'激光放电'):p.charging?'正在充能':p.energy>11.4?'蓄能就绪':'电能储备',-energy*.25,bottom+123,10,'#ecf7ff',energy*.7);u.text('energy-number',`${Math.round(p.energy/12*100)}%`,energy*.4,bottom+123,10,'#9be9ff',energy*.30);
   u.panel('energy-track',0,bottom+105,energy,8,'#081b3999');const fill=energy*p.energy/12;if(fill>0)u.panel('energy-fill',-(energy-fill)/2,bottom+105,fill,6,'#6ce8ff');
   u.text('hint',s.level.gates[1].state==='taken'&&s.level.bosses[0].hp>0&&p.x>1.8?'先击破左侧守关者 · 解锁金色电站':s.time<9?'左右拖动 · 自动射击':p.charging?'充能中 · 横移释放激光':'回到中央补充电能',0,bottom+76,10,'#d7e5f3',w-26);
-  [['attack','⌁ 清场',-3.12],['charge','ϟ 充能',0],['recruit','+ 扩编',3.18]].forEach(([id,label,lane],i)=>{this.button(String(id),String(label),(i-1)*w*.26,bottom+37,w*.24,()=>this.aim(Number(lane)),Math.abs(p.x-Number(lane))<1.2,38);u.buttons.get(String(id))!.label.fontSize=11});
+  [['attack','清场',-3.12],['charge','充能',0],['recruit','+ 扩编',3.18]].forEach(([id,label,lane],i)=>{this.button(String(id),String(label),(i-1)*w*.26,bottom+37,w*.24,()=>this.aim(Number(lane)),Math.abs(p.x-Number(lane))<1.2,44);u.buttons.get(String(id))!.label.fontSize=14});
+  if(this.drag)u.stick(0,bottom+205,(p.x-this.drag.origin)*.65,0,true);
   if(this.toast&&s.time<this.toastUntil)u.text('toast',this.toast,0,h-u.height*.34,13,'#fff0bd',w*.85).isBold=true;
   if(s.combo>=60&&s.comboTimer>0)u.text('combo',`${s.combo}\n连破`,w*.35,u.height*.02,24,'#ffda7b',100);
  }
