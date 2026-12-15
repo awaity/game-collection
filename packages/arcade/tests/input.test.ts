@@ -16,3 +16,12 @@ test('simultaneous pads, a short jump and held fire survive 120Hz displays',()=>
   c.key('ArrowLeft',true,1);
   assert.equal(c.read(0).pressed,Left);
 });
+
+import {stickMask,Up,Down} from '../src/input';
+test('stick has a resting zone, eight directions, and holds beyond the rim',()=>{
+ assert.equal(stickMask(6,4,64),0);
+ for(const [x,y,dir] of [[0,-1,Up],[1,0,Right],[-1,0,Left],[0,1,Down],[1,-1,Up|Right],[-1,-1,Up|Left],[1,1,Down|Right],[-1,1,Down|Left]]){
+  assert.equal(stickMask(x*50,y*50,64),dir);
+  assert.equal(stickMask(x*140,y*140,64),dir);
+ }
+});

@@ -54,6 +54,11 @@ export function text(
 type Tone = NonNullable<Parameters<typeof keycap>[3]>;
 function backdrop<T extends Round>(c: Context, w: number, h: number, app: Cabinet<T>) {
   rect(c, P.base, 0, 0, w, h);
+  // Thin streaks of light on the sea continue below the playfield.
+  for(let i=0;i<Math.ceil(w/33);i++){
+    const y=h-((i*47+25)%240),x=(i*139+17)%w;
+    sheet(c,x,y,18+(i%4)*10,3,'#fffbeaa8',1.5,'#fffbea00');
+  }
   if (app.grain?.naturalWidth) {
     for (let y = 0; y < h; y += 320)
       for (let x = 0; x < w; x += 320) c.drawImage(app.grain, x, y, 320, 320);
@@ -63,7 +68,7 @@ function backdrop<T extends Round>(c: Context, w: number, h: number, app: Cabine
     const sw = Math.min(2400, (760 * w) / height),
       sh = Math.min(760, (2400 * height) / w);
     c.save();
-    c.globalAlpha = 0.72;
+    c.globalAlpha = 0.9;
     c.drawImage(app.scenery, (2400 - sw) * 0.68, (760 - sh) * 0.68, sw, sh, 0, 0, w, height);
     c.restore();
   } else {
@@ -104,7 +109,10 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
     c.translate(x, y);
     c.scale(1 - 0.05 * p, 1 - 0.05 * p);
     c.translate(-x, -y);
-    keycap(c, box, angle === undefined && id !== 'pause' ? label : '', tone, size);
+    const direction = angle !== undefined && id.startsWith('pad:');
+    if (direction) {
+      if(tone==='warm')sheet(c,x-18,y-18,36,36,P.honey,18,'#eabe72');
+    } else keycap(c, box, angle === undefined && id !== 'pause' ? label : '', tone, size);
     if (id === 'pause') {
       c.save();
       c.translate(x - 16, y);
@@ -221,7 +229,7 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
     const area = short ? Math.min(room * 0.81, 222) : footer,
       base = bottom - area;
     const border = short ? top - 3 : base - 4;
-    sheet(c, mx - mw / 2 - 10, border, mw + 20, bottom - border + 4, '#fcf8ebf5', 24);
+    sheet(c, mx - mw / 2 - 10, border, mw + 20, bottom - border + 4, '#fffceff2', 24);
     const titleW = Math.min(mw - 88, titleSize * g.title.length);
     caption(c, g.title, mx, titleY, titleSize, titleW);
     for (const d of [-1, 1]) sprig(c, mx + d * (titleW / 2 + 8), titleY + 1, d);
@@ -262,7 +270,8 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
       hudWidth = Math.min(w - 80, 920),
       left = (w - hudWidth - 68) / 2,
       part = hudWidth / hud.length;
-    sheet(c, left, top + 5, hudWidth, header - 10, '#fffcedec', 21);
+    sheet(c, left, top + 5, hudWidth, header - 10, '#fffcedf2', 24);
+    for(let i=1;i<hud.length;i++)rect(c,P.line,left+part*i,top+header/2-(app.daily ? 16 : 8),1,16);
     hud.forEach((s, i) =>
       caption(
         c,
@@ -290,8 +299,22 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
       const dx = unit + 1,
         dy = Math.min(dx, Math.floor((slot - unit) / 2) - 1);
       const px = wings ? gutter / 2 : (w - pw) / 2 + dx + unit / 2;
-      layout.sticks.push({ x: px + inset, y: mid, r: dx + unit / 2, player: p });
-      if (rows > 1) caption(c, `${p + 1}P`, px, mid, 13, 36, p ? P.persimmon : P.ink);
+      const radius=dx+unit/2;
+      layout.sticks.push({ x: px + inset, y: mid, r: radius, player: p });
+      const mask=app.controls.held(p), ax=Number(!!(mask&Right))-Number(!!(mask&Left)),
+        ay=Number(!!(mask&Down))-Number(!!(mask&Up));
+      const rim=Math.min(radius,slot/2-2), travel=rim*.19/Math.max(1,Math.hypot(ax,ay));
+      const tx=px+travel*ax,ty=mid+travel*ay;
+      const disk=(x:number,y:number,r:number,fill:string,line:string)=>{
+        c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=fill;c.fill();c.strokeStyle=line;c.lineWidth=2;c.stroke();
+      };
+      c.save();c.translate(px,mid);c.scale(radius/rim,1);
+      disk(0,1,rim-2,'#9acdbdf0','#fffbed');
+      disk(0,0,rim*.83,'#b7ded1','#b4d9ca');c.restore();
+      disk(tx,ty+2,rim*.36,'#78ae9f','#78ae9f');
+      disk(tx,ty,rim*.36,p?P.honey:P.sheet,'#fffdf0');
+      if(rows>1)caption(c,`${p+1}P`,tx,ty,14,30,P.ink);
+      else disk(tx,ty,rim*.16,'#b0dfce','#94c9b4');
       for (const [bit, a, b, label, angle] of [
         [Left, -1, 0, '◀', Math.PI],
         [Right, 1, 0, '▶', 0],
@@ -315,15 +338,17 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
       const side = wings
         ? Math.min(94, gutter - 18)
         : Math.max(44, Math.min(82, Math.floor((pw - 3 * unit - 10) / buttons.length) - 5));
+      const arc = !wings && buttons.length===3 && slot>=122;
       const spacing = Math.min(70, Math.floor((slot - 3) / buttons.length));
       const cluster = wings && spacing < 46;
       buttons.forEach((s, i) => {
         const bit = [A, B, C][i],
           held = !!(app.controls.held(p) & bit);
-        const bx = wings
+        const reach=(w+pw)/2;
+        const bx = arc ? reach-side/2-[0,1.06,1.96][i]*side : wings
           ? w - gutter / 2 + (cluster ? (i - 1) * 45 : 0)
           : (w + pw) / 2 - side / 2 - (buttons.length - i - 1) * (side + 5);
-        const by =
+        const by = arc ? mid + [0.25,-.55,.21][i]*Math.min(side,slot*.43) :
           mid +
           (wings
             ? cluster
@@ -335,8 +360,8 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
           s,
           bx,
           by,
-          cluster ? 44 : side,
-          wings ? Math.max(44, spacing - 6) : Math.max(44, side * 0.87),
+          cluster ? 44 : arc && i>0 ? Math.max(44,side*.86) : side,
+          arc ? Math.max(44,side*(i===0?1:.86)) : wings ? Math.max(44, spacing - 6) : Math.max(44, side * 0.87),
           held ? 'warm' : i === 0 ? 'main' : i === 1 ? 'warm' : 'plain',
           17,
         );

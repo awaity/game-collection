@@ -2,7 +2,7 @@ import type {Platform,PointerInput} from '@game-collection/platform/types';
 import type {CanvasButton} from '@game-collection/platform/web-controls';
 import type {CollectionState} from '@game-collection/platform/web-state';
 import {FixedClock} from '@game-collection/platform/loop';
-import {Controllers} from './input';
+import {Controllers,stickMask} from './input';
 import {readBook,type RecordBook} from './book';
 import {DailyRun,localDay} from './daily';
 import {paint, type SurfaceLayout} from './display';
@@ -21,6 +21,7 @@ export class Cabinet<T extends Round>{
   get codeInput(){return this.history.slice(-10);}
   private timer=new FixedClock();
   private pointers=new Set<number>();
+  private stickOwners=new Map<number, number>();
   private layout:SurfaceLayout={buttons:[],sticks:[]};
   private signature='';
   private cleanups:(()=>void)[]=[];
@@ -69,7 +70,7 @@ export class Cabinet<T extends Round>{
     this.cleanups.splice(0).forEach(fn=>fn());
     this.platform.dispose?.();
   }
-  private resetInput(){this.controls.reset();this.pointers.clear();this.timer.reset();this.history=[];}
+  private resetInput(){this.controls.reset();this.pointers.clear();this.stickOwners.clear();this.timer.reset();this.history=[];}
   private step(){
     if(this.phase!=='playing')return;
     const r=this.round;
@@ -182,12 +183,18 @@ export class Cabinet<T extends Round>{
     if(type==='cancel'||type==='up'){
       this.hover='';
       for(const [key,entry] of this.pressed)if(entry.down&&entry.pointer===id)this.pressed.set(key,{time:this.platform.now(),down:false,pointer:id,from:this.pressure(key)});
-      this.pointers.delete(id);this.controls.set(id,0,0);return;
+      this.pointers.delete(id);this.stickOwners.delete(id);this.controls.set(id,0,0);return;
     }
     if(type==='move')this.hover=hit?.id??'';
     if(type==='down'&&hit)this.pressed.set(hit.id,{time:this.platform.now(),down:true,pointer:id,from:this.pressure(hit.id)});
     if(type==='down'){this.platform.unlockAudio();this.pointers.add(id);}
     if(!this.pointers.has(id))return;
+    const owner=this.stickOwners.get(id);
+    if(owner!==undefined){
+      const stick=this.layout.sticks[owner];
+      if(stick)this.controls.set(id,owner,stickMask(x-stick.x,y-stick.y,stick.r));
+      return;
+    }
     if(hit&&!hit.id.startsWith('pad:')){
       if(type==='down')this.action(hit.id);
       else this.controls.set(id,0,0);
@@ -197,12 +204,11 @@ export class Cabinet<T extends Round>{
     const [,player,mask]=hit?.id.split(':')??[];
     if(Number(mask)>=16){this.controls.set(id,Number(player),Number(mask));return;}
     for(const stick of this.layout.sticks){
-      if(hit&&stick.player!==Number(player))continue;
+      if(type!=='down'||(hit&&stick.player!==Number(player)))continue;
       const dx=x-stick.x,dy=y-stick.y;
-      if(Math.abs(dx)<=stick.r&&Math.abs(dy)<=stick.r){
-        const limit=Math.max(4,Math.max(Math.abs(dx),Math.abs(dy))*.44);
-        const mask=(dx < -limit?1:dx>limit?2:0)|(dy < -limit?4:dy>limit?8:0);
-        this.controls.set(id,stick.player,mask);return;
+      if(hit||Math.hypot(dx,dy)<=stick.r){
+        this.stickOwners.set(id,stick.player);
+        this.controls.set(id,stick.player,stickMask(dx,dy,stick.r));return;
       }
     }
     const view=this.layout.viewport;
