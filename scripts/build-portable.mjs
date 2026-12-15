@@ -23,7 +23,7 @@ await writeFile(css,(await readFile(css,'utf8')).replace('./valley.woff','data:f
 // Chromium treats adjacent file:// images as opaque origins. Keep the playfield
 // origin-clean for screenshots by sharing one data-URL bundle across cartridges.
 const art={};
-for(const file of ['paper.webp','valley.webp']){
+for(const file of ['paper.webp','coast.webp']){
   const bytes=await readFile(path.join(staging,'wash',file));
   art[file]=`data:image/webp;base64,${bytes.toString('base64')}`;
 }

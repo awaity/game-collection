@@ -1,6 +1,6 @@
 export type Ctx = CanvasRenderingContext2D;
 export interface Rect { x: number; y: number; w: number; h: number }
-export const C = { ink: '#274a40', dark: '#365846', grass: '#83a85e', leaf: '#bed394', sun: '#ebc479', wood: '#976342', paper: '#fcf6de', muted: '#506957', white: '#fffdf3', blue: '#99c5c3', red: '#bd6f54' };
+export const C = { ink: '#194e46', dark: '#187664', grass: '#83a85e', leaf: '#bed394', sun: '#ebc479', wood: '#976342', paper: '#fffbed', muted: '#506957', white: '#fffdf3', blue: '#99c5c3', red: '#bd6f54' };
 export const FONT = 'Valley,"Hiragino Maru Gothic ProN","PingFang SC","Noto Sans CJK SC",sans-serif';
 export function round(ctx: Ctx, x: number, y: number, w: number, h: number, r = 12) {
   r = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -20,6 +20,11 @@ export function line(ctx: Ctx, points: number[], color: string, width = 2) {
 }
 export function label(ctx: Ctx, str: string, x: number, y: number, size = 16, color: string = C.ink, weight: number = 500, align: CanvasTextAlign = 'left', maxWidth?: number) {
   ctx.font = `${weight} ${size}px ${FONT}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  if(size>=27){
+    ctx.save();ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#fffbed';
+    if(maxWidth)ctx.strokeText(str,x,y,maxWidth);else ctx.strokeText(str,x,y);
+    ctx.restore();
+  }
   if (maxWidth) ctx.fillText(str, x, y, maxWidth); else ctx.fillText(str, x, y);
 }
 export function wrap(ctx: Ctx, str: string, x: number, y: number, width: number, size = 15, color: string = C.muted, lineHeight = 24, maxLines = 4): number {

@@ -30,7 +30,7 @@ export async function verifySite(directory = siteDir) {
     ".nojekyll",
     "assets/collection-navigation.js",
     "wash/game.css",
-    "wash/valley.webp",
+    "wash/coast.webp",
     "wash/airship.webp",
     "wash/paper.webp",
     "wash/valley.woff",

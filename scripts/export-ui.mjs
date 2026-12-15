@@ -98,9 +98,11 @@ try {
     writeFile(path.join(output, file), Buffer.from(data.split(',')[1], 'base64'));
   await png('atlas.png', atlas);
   for (const { file, data } of sprites) await png(file, data);
-  const backgrounds = ['valley.webp', 'paper.webp', 'airship.webp'];
+  const backgrounds = ['coast.webp', 'paper.webp', 'airship.webp'];
   for (const file of backgrounds)
     await copyFile(path.join(root, 'apps/portal/public/wash', file), path.join(output, file));
+  await copyFile(path.join(root, 'shared/brand/cape.svg'), path.join(output, 'cape.svg'));
+  backgrounds.push('cape.svg');
   const manifest = {
     design: [750, 1334],
     scale: 2,

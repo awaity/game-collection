@@ -1,8 +1,8 @@
 import { WIDTH, HEIGHT } from "../core/game";
 import type { Game, GameEvent } from "../core/game";
 export const palette = {
-  ink: "#33564e",
-  cyan: "#38685d",
+  ink: "#194e46",
+  cyan: "#187664",
   pink: "#b35247",
   red: "#b04734",
   yellow: "#f5ce82",
@@ -23,6 +23,9 @@ export function text(
   c.font = `${weight} ${size}px Valley,"Noto Sans CJK SC",sans-serif`;
   c.textAlign = align;
   c.textBaseline = "middle";
+  if (size >= 34) {
+    c.save();c.strokeStyle='#fffbed';c.lineWidth=6;c.lineJoin='round';c.strokeText(label,x,y);c.restore();
+  }
   c.fillStyle = color;
   c.fillText(label, x, y);
 }

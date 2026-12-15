@@ -21,17 +21,17 @@ export class UI {
     if(state.help)this.help(ctx,h);
   }
   private home(ctx:CanvasRenderingContext2D,g:Game,h:number,s:UIState){
-    const gradient=ctx.createLinearGradient(0,0,0,300);gradient.addColorStop(0,'#e7eddce6');gradient.addColorStop(1,'#e7eddc00');ctx.fillStyle=gradient;ctx.fillRect(0,0,420,300);
+    const gradient=ctx.createLinearGradient(0,0,0,300);gradient.addColorStop(0,'#d7efe9e6');gradient.addColorStop(1,'#d7efe900');ctx.fillStyle=gradient;ctx.fillRect(0,0,420,300);
     const top=s.safeTop+24;
     shield(ctx,35,top+6,24);text(ctx,`${g.mission.name} · 最后一道防线`,56,top+6,12,'#375d50',700);
     const titleY=top+63;
     ctx.save();ctx.font=`900 75px ${FONT}`;ctx.lineJoin='round';ctx.lineWidth=8;ctx.textAlign='left';ctx.textBaseline='middle';
-    for(const [v,y] of [['尸潮',titleY],['防线',titleY+79]] as const){ctx.strokeStyle='#eff2df';ctx.strokeText(v,31,y);ctx.fillStyle='#244b3f';ctx.fillText(v,31,y);}
+    for(const [v,y] of [['尸潮',titleY],['防线',titleY+79]] as const){ctx.strokeStyle='#fffbed';ctx.strokeText(v,31,y);ctx.fillStyle='#166756';ctx.fillText(v,31,y);}
     ctx.restore();
     rect(ctx,34,titleY+126,41,4,'#d9a745',1);text(ctx,'左边升级，右边开火。',87,titleY+128,13,'#335e4e',800);
     // The CTA sits below the battlefield so the actual game remains visible.
     const y=h-151-s.safeBottom;
-    const fade=ctx.createLinearGradient(0,y-55,0,h);fade.addColorStop(0,'#24493a00');fade.addColorStop(.7,'#24493ab0');fade.addColorStop(1,'#24493ae6');ctx.fillStyle=fade;ctx.fillRect(0,y-55,420,h-y+55);
+    const fade=ctx.createLinearGradient(0,y-55,0,h);fade.addColorStop(0,'#225d5500');fade.addColorStop(.7,'#225d55b0');fade.addColorStop(1,'#225d55e6');ctx.fillStyle=fade;ctx.fillRect(0,y-55,420,h-y+55);
     this.button(ctx,'route',`${g.route+1} / 4    ${g.mission.name}    ${g.mission.hint}    ›`,32,y-77,356,38,false,true);
     text(ctx,s.best?`个人最佳  ${s.best.toLocaleString()} 分`:'一局三波 · 击败尸王就能突围',210,y-20,12,'#f2f1d6',700,'center');
     this.button(ctx,'start','开始守线    ›',32,y,356,58,true);
@@ -40,9 +40,9 @@ export class UI {
     this.button(ctx,'sound',s.sound?'声音：开':'声音：关',282,y+78,106,34,false,true);
   }
   private hud(ctx:CanvasRenderingContext2D,g:Game,h:number,s:UIState,top:number,bottom:number){
-    sheet(ctx,14,top,392,76,'#375c50ed',17);
+    sheet(ctx,14,top,392,76,'#195c54e6',17);
     shield(ctx,37,top+24,23);text(ctx,'防线',56,top+23,11,'#b8cebb');text(ctx,`${Math.ceil(g.hp)}`,88,top+23,20,g.hp<30?'#ffb29e':'#f2f2d5',900);
-    meter(ctx,27,top+45,134,11,g.hp/100,g.hp<30?'#c87356':'#8ea965');
+    meter(ctx,27,top+45,134,11,g.hp/100,g.hp<30?'#c87356':'#78c896');
     text(ctx,'尸潮',187,top+20,10,'#adc6b3');text(ctx,`${g.wave} / 3`,218,top+20,16,'#f3f0d2',900);
     for(let i=0;i<3;i++)rect(ctx,187+i*24,top+45,18,5,i<g.wave?'#f5c451':'#527568',2);
     text(ctx,`击败 ${g.stats.kills}`,187,top+64,10,'#bed0bb',600);

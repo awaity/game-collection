@@ -1,5 +1,7 @@
 # Prototype Instructions
 
+2026-12-15 用户指定海岛绘本界面，保留原有角色与战斗。移动端优先左右拖动，主操作置于拇指区。
+
 2026-12-13 用户指定：手绘水彩、草木绿与纸白、低对比柔光、轻量边缘 HUD，按钮热区至少 44px；保留玩法和存档，背景、图标、文字独立。
 
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.

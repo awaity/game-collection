@@ -12,7 +12,7 @@ body {
   display: grid;
   place-items: center;
   min-height: 100svh;
-  background: #e1ebdd;
+  background: #d5eee4;
 }
 #shell {
   position: relative;
@@ -63,14 +63,14 @@ body {
   position: absolute;
   inset: 0;
   padding: 24px;
-  background: #faf6e8;
+  background: #d5eee4;
   text-align: center;
   align-content: center;
 }
 #boot-error button {
   padding: 14px 24px;
   color: #fffbed;
-  background: #456e56;
+  background: #187664;
   border-radius: 20px;
   border: 0;
   font-weight: 700;
