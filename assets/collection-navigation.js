@@ -8,13 +8,13 @@ link.className = "collection-return";
 link.hidden = true;
 const style = document.createElement("style");
 style.textContent =
-  ".collection-return{position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;z-index:1000;padding:10px 14px;background:#fffdf3;color:#263a42;border:1px solid #d9dfd8;border-radius:24px;font:600 12px/1.4 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px #122f2c17}.collection-return[hidden]{display:none}.collection-return:hover{background:#eef0fe}.collection-return:focus-visible{outline:3px solid #645ac8;outline-offset:3px}@media(min-width:721px){.collection-return{left:20px;right:auto;top:18px}}";
+  ".collection-return{--back-left:max(14px,env(safe-area-inset-left));--back-right:max(14px,env(safe-area-inset-right));position:fixed;top:max(12px,env(safe-area-inset-top));right:var(--back-right);z-index:1000;padding:10px 14px;background:#fffdf3;color:#263a42;border:1px solid #d9dfd8;border-radius:24px;font:600 12px/1.4 system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px #122f2c17}.collection-return[hidden]{display:none}.collection-return:hover{background:#eef0fe}.collection-return:focus-visible{outline:3px solid #645ac8;outline-offset:3px}@media(min-width:721px){.collection-return{left:max(20px,env(safe-area-inset-left));right:auto;top:max(18px,env(safe-area-inset-top))}}";
 document.head.append(style);
 // The arcade pause key occupies the top right. Touch browsers may dispatch a
 // synthesized click after the canvas has already switched to the pause menu.
-style.textContent += '[data-collection-engine="arcade"] .collection-return{left:14px;right:auto}';
-style.textContent += '[data-collection-engine="cocos"] .collection-return{top:auto;left:auto;right:14px;bottom:max(88px,env(safe-area-inset-bottom));box-sizing:border-box;width:72px;height:36px;padding:8px 0;text-align:center}';
-style.textContent += '[data-collection-game="garden-guard"] .collection-return{top:auto;left:auto;right:14px;bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;width:72px;height:36px;padding:8px 0;text-align:center}';
+style.textContent += '[data-collection-engine="arcade"] .collection-return{left:var(--back-left);right:auto}';
+style.textContent += '[data-collection-engine="cocos"] .collection-return{top:auto;left:auto;right:var(--back-right);bottom:max(88px,env(safe-area-inset-bottom));box-sizing:border-box;width:72px;height:36px;padding:8px 0;text-align:center}';
+style.textContent += '[data-collection-game="garden-guard"] .collection-return{top:auto;left:auto;right:var(--back-right);bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;width:72px;height:36px;padding:8px 0;text-align:center}';
 document.body.append(link);
 style.textContent += `
 .collection-return{box-sizing:border-box;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;color:#194e46;border-color:#99baaa;background:#fffcecfa;font:600 14px/1.2 Valley,system-ui,sans-serif;transition:transform 120ms ease-out,background 120ms}
@@ -28,14 +28,15 @@ function placeMenuLink() {
   link.textContent = "← 大厅";
   const controls = [...document.querySelectorAll(garden ? '#controls button' : '.cocos-control:not([hidden])')]
     .map(button => button.getBoundingClientRect());
+  const left = "var(--back-left)", right = "var(--back-right)";
   const top = "max(12px,env(safe-area-inset-top))";
   const bottom = "max(12px,env(safe-area-inset-bottom))";
   const positions = [
-    {top:"auto", bottom:"max(88px,env(safe-area-inset-bottom))", left:"auto", right:"14px"},
-    {top, bottom:"auto", left:"12px", right:"auto"},
-    {top, bottom:"auto", left:"auto", right:"12px"},
-    {top:"auto", bottom, left:"12px", right:"auto"},
-    {top:"auto", bottom, left:"auto", right:"12px"},
+    {top:"auto", bottom:"max(88px,env(safe-area-inset-bottom))", left:"auto", right},
+    {top, bottom:"auto", left, right:"auto"},
+    {top, bottom:"auto", left:"auto", right},
+    {top:"auto", bottom, left, right:"auto"},
+    {top:"auto", bottom, left:"auto", right},
   ];
   if (garden) {
     // The garden home has stars/settings at the top. Prefer its empty footer;
@@ -43,17 +44,17 @@ function placeMenuLink() {
     const home = document.querySelector('[data-action="continue-level"]');
     positions.splice(0, positions.length,
       ...(home ? [
-        {top:'auto',bottom,left:'auto',right:'14px'},
-        {top:'160px',bottom:'auto',left:'14px',right:'auto'},
+        {top:'auto',bottom,left:'auto',right},
+        {top:'160px',bottom:'auto',left,right:'auto'},
       ] : [
-        {top,bottom:'auto',left:'auto',right:'14px'},
-        {top:'auto',bottom,left:'auto',right:'14px'},
+        {top,bottom:'auto',left:'auto',right},
+        {top:'auto',bottom,left:'auto',right},
       ]));
   }
   // Small/landscape menus may occupy both corners. Look along the edges too.
   for (let y=60; y<innerHeight-84; y+=44) {
-    positions.push({top:`${y}px`,bottom:"auto",left:"12px",right:"auto"});
-    positions.push({top:`${y}px`,bottom:"auto",left:"auto",right:"12px"});
+    positions.push({top:`${y}px`,bottom:"auto",left,right:"auto"});
+    positions.push({top:`${y}px`,bottom:"auto",left:"auto",right});
   }
   let best=positions[0],score=Infinity;
   for (const position of positions) {
