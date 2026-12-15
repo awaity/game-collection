@@ -70,7 +70,10 @@ export class Isle extends Component {
     const host=globalThis as {__COLLECTION_TEST__?:boolean;__collectionAdvance?:(count:number)=>void};
     if(host.__COLLECTION_TEST__)host.__collectionAdvance=count=>{
       if(!Number.isInteger(count)||count<0||count>14400)throw Error('Invalid steps');
-      this.frozen=true;for(let i=0;i<count;i++)this.tick();
+      this.frozen=true;
+      for(let i=0;i<count;i++)this.tick();
+      // The native host does not schedule an extra animation frame after advancing.
+      this.update(0);
     };
     try{await u.ready;this.island=new Island(u)}catch(error){this.failure='小岛载入失败';console.error(error)}
   }

@@ -49,7 +49,7 @@ Game
 
 | 文件 / Sprite 基名 | 原图像素 | 作用 |
 | --- | --- | --- |
-| `coast.webp`, `paper.webp`, `airship.webp` | 2400 × 760、320 × 320、独立透明前景 | 原创山谷、可重复纸纹、飞艇，位于 `apps/portal/public/wash/` |
+| `coast.webp`, `paper.webp`, `airship.webp` | 2400 × 760、320 × 320、独立透明前景 | 原创海岸、可重复纸纹、飞艇，位于 `apps/portal/public/wash/` |
 | `ui_sheet` | 312 × 248 | 米白弹窗框 |
 | `ui_button_main`, `plain`, `warm`, `soft`, `off`（同前缀） | 320 × 104 | 主、次、暖色选中、次级浅绿、不可用 |
 | `ui_slot_plain`, `ui_slot_warm` | 108 × 108 | 常规和选中物格 |
@@ -66,7 +66,7 @@ Game
 
 ### 生成与授权
 
-`scripts/paint-valley.py` 使用固定种子、Pillow、NumPy、SciPy 生成三张风景素材，不联网、不使用外部原画。`shared/brand/mark.svg` 是仓库已有门形品牌标记的调色版。按钮、图标与进度条来自 `packages/platform/src/paper.ts` 和 `packages/arcade/src/icons.ts`。
+`scripts/paint-coast.mjs` 绘制海岸。`scripts/paint-valley.py` 使用固定种子、Pillow、NumPy、SciPy 生成纸纹、飞艇与先前版本的山谷，不联网、不使用外部原画。`shared/brand/mark.svg` 是仓库已有门形品牌标记的调色版。按钮、图标与进度条来自 `packages/platform/src/paper.ts` 和 `packages/arcade/src/icons.ts`。
 
 站点字体 `Valley` 仅是 Web 样式别名。`valley.woff` 是 [LXGW WenKai Medium](https://github.com/lxgw/LxgwWenKai) 的网页子集，随站点保留原始 [SIL OFL 1.1 与附加许可](../apps/portal/public/wash/OFL.txt)。从原始 `fonts/TTF/LXGWWenKai-Medium.ttf` 运行 `python3 scripts/subset-valley.py <TTF 路径>`，需 fontTools；脚本核验上游 blob 标识。新增文案后重新生成。该子集仅用于网页字体交付，不作为可安装字体或原生引擎字体分发。小游戏优先使用系统可用字体；移植引擎使用系统无衬线或另外取得适当许可的字体。
 
