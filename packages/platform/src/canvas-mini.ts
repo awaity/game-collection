@@ -4,10 +4,15 @@ export interface MiniCanvas extends HTMLCanvasElement { requestAnimationFrame?: 
 export interface MiniTouch { clientX?: number; clientY?: number; x?: number; y?: number; identifier?: number }
 interface TouchEvent { changedTouches: MiniTouch[]; touches?: MiniTouch[] }
 interface Audio { src: string; volume: number; play(): void; stop(): void; destroy(): void; seek?(time: number): void; onError?(fn: () => void): void }
+interface WindowInfo {
+  windowWidth: number; windowHeight: number; pixelRatio: number;
+  safeArea?: { top: number; bottom: number; left?: number; right?: number };
+  statusBarHeight?: number;
+}
 export interface MiniAPI {
   createCanvas(): MiniCanvas;
-  getWindowInfo?(): { windowWidth: number; windowHeight: number; pixelRatio: number; safeArea?: { top: number; bottom: number }; statusBarHeight?: number };
-  getSystemInfoSync(): { windowWidth: number; windowHeight: number; pixelRatio: number; safeArea?: { top: number; bottom: number }; statusBarHeight?: number };
+  getWindowInfo?(): WindowInfo;
+  getSystemInfoSync(): WindowInfo;
   getMenuButtonBoundingClientRect?(): { bottom: number; top: number; left: number; right: number };
   getStorageSync(key: string): unknown;
   setStorageSync(key: string, value: string): void;
@@ -28,7 +33,14 @@ export function createMiniCanvasHost<Sound extends string>(api: MiniAPI,options:
   const size = (): Size => {
     const info = api.getWindowInfo?.() ?? api.getSystemInfoSync();
     let capsule = 0; try { capsule = api.getMenuButtonBoundingClientRect?.().bottom ?? 0; } catch { /* Older runtimes. */ }
-    return { width: info.windowWidth, height: info.windowHeight, dpr: Math.min(info.pixelRatio || 1, 2), safeTop: Math.max(info.safeArea?.top ?? info.statusBarHeight ?? 0, capsule), safeBottom: Math.max(0, info.windowHeight - (info.safeArea?.bottom ?? info.windowHeight)) };
+    const {windowWidth: width, windowHeight: height, safeArea} = info;
+    return {
+      width, height, dpr: Math.min(info.pixelRatio || 1, 2),
+      safeTop: Math.max(safeArea?.top ?? info.statusBarHeight ?? 0, capsule),
+      safeBottom: Math.max(0, height - (safeArea?.bottom ?? height)),
+      safeLeft: Math.max(0, safeArea?.left ?? 0),
+      safeRight: Math.max(0, width - (safeArea?.right ?? width)),
+    };
   };
   try { api.setKeepScreenOn?.({ keepScreenOn: true }); } catch { /* Optional feature. */ }
   return {

@@ -17,7 +17,9 @@ test('native adapter maps physical touch coordinates, safe areas, storage and li
     createInnerAudioContext: () => ({ get src() { return ''; }, set src(v: string) { sources.push(v); }, volume: 1, play() {}, stop() { stopped++; }, destroy() { destroyed++; } }),
   };
   let frameTime=0;Object.assign(drawing.canvas,{requestAnimationFrame:(cb:(t:number)=>void)=>{cb(frameTime);return 1;}});
-  const host = miniHost(api);host.frame(()=>{}); assert.deepEqual(host.size(), { width: 390, height: 844, dpr: 2, safeTop: 60, safeBottom: 34 });
+  const host = miniHost(api);host.frame(()=>{}); assert.deepEqual(host.size(), { width: 390, height: 844, dpr: 2, safeTop: 60, safeBottom: 34, safeLeft: 0, safeRight: 0 });
+  api.getWindowInfo = () => ({windowWidth: 844, windowHeight: 390, pixelRatio: 2, safeArea: {top: 0, bottom: 369, left: 47, right: 832}});
+  assert.deepEqual(host.size(), {width: 844, height: 390, dpr: 2, safeTop: 60, safeBottom: 21, safeLeft: 47, safeRight: 12});
   let point: number[] = [], paused = false, resized = false;
   host.onPointer((x, y) => { point = [x, y]; }); assert(touch); (touch as Parameters<MiniAPI['onTouchStart']>[0])({ changedTouches: [{ clientX: 120, clientY: 280 }] }); assert.deepEqual(point, [],'entrance consumes the first touch');
   frameTime=900;host.frame(()=>{});(touch as Parameters<MiniAPI['onTouchStart']>[0])({ changedTouches: [{ clientX: 120, clientY: 280 }] });assert.deepEqual(point,[120,280]);

@@ -59,3 +59,27 @@ test('every screen and modal keeps its controls inside supported mobile and desk
     assert(host.drawing.operations > 1000); app.destroy();
   }
 });
+
+test('notched screens use the same origin for canvas, control mirrors and field taps', () => {
+  for(const [width,height,safeTop,safeBottom,safeLeft,safeRight] of [
+    [844,390,0,21,47,12], [568,320,0,20,0,44], [667,375,48,16,40,0], [360,640,60,34,0,0],
+  ]){
+    const host=mockHost(width,height);
+    host.host.size=()=>({width,height,dpr:2,safeTop,safeBottom,safeLeft,safeRight});
+    let controls:typeof app.hits=[];
+    host.host.syncControls=hits=>{controls=hits;};
+    const app=new GardenApp(host.host);
+    const tap=(id:string)=>{
+      const b=controls.find(h=>h.id===id);assert.ok(b,id);
+      assert.ok(b.x>=safeLeft-1e-4 && b.x+b.w<=width-safeRight+1e-4,`${id} outside safe width`);
+      assert.ok(b.y>=safeTop-1e-4 && b.y+b.h<=height-safeBottom+1e-4,`${id} outside safe height`);
+      if(!id.startsWith('cell:'))assert.ok(b.w>=43.999 && b.h>=43.999,id);
+      host.tap(b.x+b.w/2,b.y+b.h/2);
+    };
+    tap('continue-level');tap('start');tap('seed:pea');tap('cell:2:2');
+    assert.equal(app.view.game!.plants[0]?.col,2);
+    tap('pause');assert.equal(app.view.modal,'pause');
+    tap('close');assert.equal(app.view.modal,null);
+    app.destroy();
+  }
+});

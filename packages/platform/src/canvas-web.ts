@@ -22,7 +22,12 @@ export function createWebCanvasHost<Sound extends string>(canvas: HTMLCanvasElem
   }
   function size(): Size {
     const style = getComputedStyle(document.documentElement);
-    return { width: document.documentElement.clientWidth, height: window.innerHeight, dpr: Math.min(window.devicePixelRatio || 1, 2), safeTop: parseFloat(style.getPropertyValue('--safe-top')) || 0, safeBottom: parseFloat(style.getPropertyValue('--safe-bottom')) || 0 };
+    const inset = (edge: string) => parseFloat(style.getPropertyValue(`--safe-${edge}`)) || 0;
+    return {
+      width: document.documentElement.clientWidth, height: window.innerHeight,
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      safeTop: inset('top'), safeBottom: inset('bottom'), safeLeft: inset('left'), safeRight: inset('right'),
+    };
   }
   return {
     canvas, size, reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,

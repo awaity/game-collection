@@ -23,6 +23,7 @@ export class GardenApp {
   private returnModal: Modal = null;
   private recorded = false;
   private scale = 1;
+  private offsetX = 0;
   private stopped = false;
 
   constructor(readonly host: Host) {
@@ -50,12 +51,22 @@ export class GardenApp {
   private resize() {
     const size = this.host.size(), v = this.view;
     const availableHeight = size.height - size.safeTop - size.safeBottom;
-    this.scale = !this.careerPanel?.active && v.screen !== 'playing' && v.screen !== 'result' && availableHeight < 620 ? availableHeight / 620 : 1;
-    v.w = size.width / this.scale; v.h = size.height / this.scale; v.safeTop = size.safeTop / this.scale; v.safeBottom = size.safeBottom / this.scale;
+    this.offsetX = size.safeLeft ?? 0;
+    const availableWidth = size.width - this.offsetX - (size.safeRight ?? 0);
+    const field = v.screen === 'playing' || v.screen === 'result';
+    // Maintain the single-row seed rack in landscape, including on short phones.
+    const fieldScale = availableWidth > availableHeight
+      ? Math.min(1, availableWidth / 701, availableHeight / 460)
+      : Math.min(1, availableHeight / 530);
+    this.scale = field ? fieldScale : this.careerPanel?.active ? 1 : Math.min(1, availableHeight / 620);
+    v.w = availableWidth / this.scale; v.h = size.height / this.scale; v.safeTop = size.safeTop / this.scale; v.safeBottom = size.safeBottom / this.scale;
     const w = Math.round(size.width * size.dpr), h = Math.round(size.height * size.dpr);
     if (this.host.canvas.width !== w) this.host.canvas.width = w;
     if (this.host.canvas.height !== h) this.host.canvas.height = h;
-    this.ctx.setTransform(size.dpr * this.scale, 0, 0, size.dpr * this.scale, 0, 0);
+    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.ctx.fillStyle = '#eaf0d8';
+    this.ctx.fillRect(0, 0, w, h);
+    this.ctx.setTransform(size.dpr * this.scale, 0, 0, size.dpr * this.scale, size.dpr * this.offsetX, 0);
     this.render();
   }
   private frame(t: number) {
@@ -103,7 +114,7 @@ export class GardenApp {
     // Live board cells and pickups are world targets; only move HUD controls.
     fitTouches(this.hits.filter(b=>!b.id.startsWith('cell:')&&!b.id.startsWith('sun:')),
       {x:0,y:safeTop,w,h:h-safeBottom-safeTop},44/this.scale);
-    const hits = this.scale === 1 ? this.hits : this.hits.map(h => ({ ...h, x: h.x * this.scale, y: h.y * this.scale, w: h.w * this.scale, h: h.h * this.scale }));
+    const hits = this.scale === 1 && this.offsetX === 0 ? this.hits : this.hits.map(h => ({ ...h, x: this.offsetX + h.x * this.scale, y: h.y * this.scale, w: h.w * this.scale, h: h.h * this.scale }));
     this.host.syncControls?.(hits, id => this.action(id));
   }
   private persist() {
@@ -111,13 +122,13 @@ export class GardenApp {
   }
   private toast(message: string) { this.view.toast = message; this.toastUntil = this.view.time + 3.5; this.host.announce?.(message); }
   pointer(x: number, y: number) {
-    x /= this.scale; y /= this.scale;
+    x = (x - this.offsetX) / this.scale; y /= this.scale;
     const hit = [...this.hits].reverse().find(h => !h.disabled && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
     if (hit) this.action(hit.id);
   }
   private move(x: number, y: number) {
     if (this.view.screen !== 'playing' || this.view.modal) return;
-    const b = boardLayout(this.view); x /= this.scale; y /= this.scale;
+    const b = boardLayout(this.view); x = (x - this.offsetX) / this.scale; y /= this.scale;
     this.view.cursor = x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h ? { row: Math.floor((y - b.y) / b.rh), col: Math.floor((x - b.x) / b.cw) } : null;
   }
   private key(key: string) {

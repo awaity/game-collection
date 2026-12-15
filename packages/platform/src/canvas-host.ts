@@ -1,8 +1,9 @@
+import type {Viewport} from './types';
 export interface CanvasHit { id: string; label: string; x: number; y: number; w: number; h: number; disabled?: boolean }
-export interface Size { width: number; height: number; dpr: number; safeTop: number; safeBottom: number }
+export type {Viewport as Size} from './types';
 export interface CanvasHost<Sound extends string = string> {
   canvas: HTMLCanvasElement;
-  size(): Size;
+  size(): Viewport;
   read(key: string): unknown;
   write(key: string, value: string): boolean;
   frame(callback: (time: number) => void): number;
