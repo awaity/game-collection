@@ -41,8 +41,9 @@ export class Controllers {
 }
 
 /** Same sectors on all aspect ratios. Let a captured thumb slide past the rim. */
-export function stickMask(x:number,y:number,r:number){
-  if(Math.hypot(x,y)<r*.16)return 0;
+export function stickMask(dx:number,dy:number,rx:number,ry=rx){
+  const x=dx/rx,y=dy/ry;
+  if(Math.hypot(x,y)<.16)return 0;
   const limit=Math.max(Math.abs(x),Math.abs(y))*.44;
   return (x < -limit?Left:x>limit?Right:0)|(y < -limit?Up:y>limit?Down:0);
 }

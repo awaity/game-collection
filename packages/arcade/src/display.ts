@@ -18,7 +18,7 @@ export { meter };
 export type Context = CanvasRenderingContext2D;
 export interface SurfaceLayout {
   buttons: CanvasButton[];
-  sticks: { x: number; y: number; r: number; player: number }[];
+  sticks: { x: number; y: number; rx: number; ry: number; player: number }[];
   viewport?: { left: number; top: number; scale: number };
 }
 const symbols: Record<string, string> = {
@@ -88,8 +88,8 @@ function backdrop<T extends Round>(c: Context, w: number, h: number, app: Cabine
 export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>): SurfaceLayout {
   const { game: g, phase, options: o, round, book } = app;
   const { height: h, safeTop, safeBottom, dpr } = v;
-  const inset = Math.max(v.safeLeft ?? 0, v.safeRight ?? 0),
-    w = v.width - 2 * inset;
+  const inset = v.safeLeft ?? 0,
+    w = v.width - inset - (v.safeRight ?? 0);
   const layout: SurfaceLayout = { buttons: [], sticks: [] };
   const button = (
     id: string,
@@ -104,14 +104,15 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
   ) => {
     const box = { id, label, x: x - bw / 2, y: y - bh / 2, w: bw, h: bh };
     layout.buttons.push({ ...box, x: box.x + inset });
-    const p = app.pressure?.(id) ?? 0;
+    const direction = angle !== undefined && id.startsWith('pad:');
+    const p = direction && tone !== 'warm' ? 0 : app.pressure?.(id) ?? 0;
     c.save();
     c.translate(x, y);
     c.scale(1 - 0.05 * p, 1 - 0.05 * p);
     c.translate(-x, -y);
-    const direction = angle !== undefined && id.startsWith('pad:');
+    const highlight = bw <= 46 ? 14 : 17;
     if (direction) {
-      if(tone==='warm')sheet(c,x-18,y-18,36,36,P.honey,18,'#eabe72');
+      if(tone==='warm')sheet(c,x-highlight,y-highlight,highlight*2,highlight*2,P.honey,highlight,'#eabe72');
     } else keycap(c, box, angle === undefined && id !== 'pause' ? label : '', tone, size);
     if (id === 'pause') {
       c.save();
@@ -123,7 +124,8 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
     }
     if (angle !== undefined) arrow(c, x, y, angle);
     if (p) {
-      outline(c, box.x, box.y, bw, bh, 18);
+      if(direction)outline(c,x-highlight,y-highlight,highlight*2,highlight*2,highlight);
+      else outline(c, box.x, box.y, bw, bh, 18);
       c.fillStyle = `rgba(44,68,51,${0.14 * p})`;
       c.fill();
     }
@@ -134,12 +136,12 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
   c.translate(inset, 0);
   const menu = phase === 'menu',
     active = phase === 'playing';
-  const top = active ? safeTop : Math.max(safeTop + 48, 60),
-    bottom = h - safeBottom - 8,
+  const bottom = h - safeBottom - 8,
+    top = active ? safeTop : Math.max(safeTop, Math.min(Math.max(safeTop + 48, 60), bottom - 204)),
     room = bottom - top;
   const short = room < 460 && w > h,
     rows = o.players;
-  const wings = active && w >= 490 && w >= 1.35 * h;
+  const wings = active && w >= 400 && (w >= 1.35 * h || (w > h && room < 400));
   const gutter = wings ? Math.max(144, Math.min(216, w * 0.21)) : 0;
   const padHeight = Math.max(102, Math.min(166, room * (rows === 1 ? 0.29 : 0.225)));
   const header = menu ? Math.min(room * 0.17, 112) : Math.max(54, Math.min(66, room * 0.15));
@@ -147,7 +149,7 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
   const cw = g.width ?? 320,
     ch = g.height ?? 192;
   const areaH = Math.max(1, short && menu ? room : room - header - footer);
-  const areaW = short && menu ? w * 0.49 : w - 2 * gutter;
+  const areaW = short && menu ? Math.min(w * 0.49, w - 228) : w - 2 * gutter;
   const scale = Math.min((areaW - (menu ? 32 : 0)) / cw, (areaH - (menu ? 20 : 0)) / ch);
   const cx = gutter + areaW / 2,
     cy = top + (short && menu ? 0 : header) + areaH / 2;
@@ -226,6 +228,7 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
       mw = short ? w - areaW - 24 : groupWidth;
     const titleY = top + (short ? room * 0.08 : header * 0.47),
       titleSize = short ? 28 : header > 91 ? 46 : 34;
+    const compact = short && room < 220;
     const area = short ? Math.min(room * 0.81, 222) : footer,
       base = bottom - area;
     const border = short ? top - 3 : base - 4;
@@ -234,16 +237,16 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
     caption(c, g.title, mx, titleY, titleSize, titleW);
     for (const d of [-1, 1]) sprig(c, mx + d * (titleW / 2 + 8), titleY + 1, d);
     const bh = 44,
-      first = base + 30,
-      last = bottom - 32,
-      optionY = last - 57;
+      first = compact ? bottom - 132 : base + 30,
+      last = bottom - (compact ? 29 : 32),
+      optionY = last - (compact ? 52 : 57);
     button('prev', '◀', mx - mw / 2 + 27, first, 50, bh, 'soft', 16, Math.PI);
     button('next', '▶', mx + mw / 2 - 27, first, 50, bh, 'soft', 16, 0);
-    caption(c, `${o.stage + 1} / ${g.stages.length}   ${g.stages[o.stage]}`, mx, first, 19, mw - 118);
+    caption(c, `${o.stage + 1} / ${g.stages.length}   ${g.stages[o.stage]}`, mx, first - (compact ? 10 : 0), 19, mw - 118);
     const stats = o.bonus
       ? (g.bonusLabel ?? '加成局')
       : `${book.cleared[o.stage] ? '已通关' : '未通关'}    最高分 ${book.best[o.stage]}`;
-    caption(c, stats, mx, (first + optionY) / 2, 14, mw, o.bonus ? P.persimmon : P.muted);
+    caption(c, stats, mx, compact ? first + 10 : (first + optionY) / 2, 14, compact ? mw - 118 : mw, o.bonus ? P.persimmon : P.muted);
     const options = [['sound', `声音：${book.sound ? '开' : '关'}`]];
     if (g.duo) options.push(['duo', o.players === 2 ? '双人合作' : '单人']);
     if (g.variants) options.push(['variant', g.variants[o.variant]]);
@@ -266,8 +269,10 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
     if (app.canDaily)
       button('daily', '每日三关', mx + (mw - dailyW) / 2, last, dailyW - 6, 51, 'warm', 17);
   } else if (active) {
+    // Very short two-player screens need the full height of both side gutters.
+    const fullWings = wings && areaH < 92 * rows;
     const hud = g.status(round),
-      hudWidth = Math.min(w - 80, 920),
+      hudWidth = Math.min((fullWings ? areaW : w) - 80, 920),
       left = (w - hudWidth - 68) / 2,
       part = hudWidth / hud.length;
     sheet(c, left, top + 5, hudWidth, header - 10, '#fffcedf2', 24);
@@ -291,20 +296,20 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
       meter(c, left + 75, y - 4, hudWidth - 91, 8, progress / 3);
     }
     for (let p = 0; p < rows; p++) {
-      const slot = wings ? areaH / rows : padHeight;
-      const mid = wings ? top + header + slot * (p + 0.5) : bottom - padHeight * (rows - p - 0.5);
+      const slot = wings ? (fullWings ? room : areaH) / rows : padHeight;
+      const mid = bottom - slot * (rows - p - 0.5);
       const pw = Math.min(w - 12, 750),
         space = wings ? gutter : pw * 0.46;
       const unit = Math.max(44, Math.min(56, Math.floor(space / 3) - 2, Math.floor(slot / 3) - 1));
       const dx = unit + 1,
         dy = Math.min(dx, Math.floor((slot - unit) / 2) - 1);
       const px = wings ? gutter / 2 : (w - pw) / 2 + dx + unit / 2;
-      const radius=dx+unit/2;
-      layout.sticks.push({ x: px + inset, y: mid, r: radius, player: p });
+      const radius = dx + unit / 2, rim = Math.min(radius, slot / 2 - 2);
+      layout.sticks.push({ x: px + inset, y: mid, rx: radius, ry: rim, player: p });
       const mask=app.controls.held(p), ax=Number(!!(mask&Right))-Number(!!(mask&Left)),
         ay=Number(!!(mask&Down))-Number(!!(mask&Up));
-      const rim=Math.min(radius,slot/2-2), travel=rim*.19/Math.max(1,Math.hypot(ax,ay));
-      const tx=px+travel*ax,ty=mid+travel*ay;
+      const travel=.19/Math.max(1,Math.hypot(ax,ay));
+      const tx=px+radius*travel*ax,ty=mid+Math.min(rim*travel,Math.max(0,dy-24))*ay;
       const disk=(x:number,y:number,r:number,fill:string,line:string)=>{
         c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=fill;c.fill();c.strokeStyle=line;c.lineWidth=2;c.stroke();
       };
@@ -338,17 +343,22 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
       const side = wings
         ? Math.min(94, gutter - 18)
         : Math.max(44, Math.min(82, Math.floor((pw - 3 * unit - 10) / buttons.length) - 5));
-      const arc = !wings && buttons.length===3 && slot>=122;
+      // Keep a full 44px hit box even when all three keys cannot fit in one row.
+      const stacked = !wings && buttons.length === 3 && pw - 2 * radius < 152;
+      const arc = !wings && !stacked && buttons.length === 3 && slot >= 122;
+      const secondary = Math.max(44, side * .86);
       const spacing = Math.min(70, Math.floor((slot - 3) / buttons.length));
       const cluster = wings && spacing < 46;
       buttons.forEach((s, i) => {
         const bit = [A, B, C][i],
           held = !!(app.controls.held(p) & bit);
         const reach=(w+pw)/2;
-        const bx = arc ? reach-side/2-[0,1.06,1.96][i]*side : wings
-          ? w - gutter / 2 + (cluster ? (i - 1) * 45 : 0)
+        const bx = stacked ? reach - (i ? 82 : 28)
+          : arc ? reach-side/2-[0,1.06*side,1.06*side+Math.max(.9*side,secondary+2)][i] : wings
+          ? w - gutter / 2 + (cluster ? (i - (buttons.length - 1) / 2) * 45 : 0)
           : (w + pw) / 2 - side / 2 - (buttons.length - i - 1) * (side + 5);
-        const by = arc ? mid + [0.25,-.55,.21][i]*Math.min(side,slot*.43) :
+        const by = stacked ? mid + [0,-24,24][i]
+          : arc ? mid + [0.25,-.55,.21][i]*Math.min(side,slot*.43) :
           mid +
           (wings
             ? cluster
@@ -360,8 +370,8 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
           s,
           bx,
           by,
-          cluster ? 44 : arc && i>0 ? Math.max(44,side*.86) : side,
-          arc ? Math.max(44,side*(i===0?1:.86)) : wings ? Math.max(44, spacing - 6) : Math.max(44, side * 0.87),
+          stacked ? (i ? 44 : 54) : cluster ? 44 : arc && i>0 ? secondary : side,
+          stacked ? (i ? 44 : 54) : arc ? (i ? secondary : side) : wings ? Math.max(44, spacing - 6) : Math.max(44, side * 0.87),
           held ? 'warm' : i === 0 ? 'main' : i === 1 ? 'warm' : 'plain',
           17,
         );
@@ -373,15 +383,16 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
     const mx = w / 2,
       my = top + room / 2,
       mw = Math.min(325, groupWidth - 20),
-      row = Math.min(62, room / 5.15);
+      row = Math.min(62, Math.max(46, room / 5.15));
+    const compact = room < 234;
     const run = app.daily,
       title = pause ? '暂停中' : won ? (run?.last ? '三关全通！' : '过关！') : '挑战结束';
     popup(mw + 30, Math.min(room, row * 5.1), my);
-    caption(c, title, mx, my - row * 1.92, Math.min(32, row * 0.63), mw);
+    caption(c, title, mx, compact ? top + 17 : my - row * 1.92, compact ? 22 : Math.min(32, row * 0.63), mw);
     const stats = run
       ? `第 ${run.index + 1}/3 关   合计 ${run.bank + round.score}   今日最佳 ${run.best}`
       : `${g.stages[o.stage]}    ${round.score} 分`;
-    caption(c, stats, mx, my - row * 1.08, 16, mw, P.muted);
+    caption(c, stats, mx, compact ? top + 42 : my - row * 1.08, 16, mw, P.muted);
     const retry = ['retry', run ? '从第一关重来' : pause ? '重新挑战' : '再来一次'];
     const actions = pause
       ? [['resume', '继续游戏'], retry]
@@ -394,7 +405,7 @@ export function paint<T extends Round>(c: Context, v: Viewport, app: Cabinet<T>)
         id,
         label,
         mx,
-        my + row * (i - 0.05),
+        compact ? bottom - 27 - row * (actions.length - 1 - i) : my + row * (i - 0.05),
         mw,
         Math.max(44, row * 0.79),
         i ? 'plain' : 'main',

@@ -20,8 +20,7 @@ export class Cabinet<T extends Round>{
   codeOpen=false;
   get codeInput(){return this.history.slice(-10);}
   private timer=new FixedClock();
-  private pointers=new Set<number>();
-  private stickOwners=new Map<number, number>();
+  private contacts=new Map<number,{player:number;stick:boolean}>();
   private layout:SurfaceLayout={buttons:[],sticks:[]};
   private signature='';
   private cleanups:(()=>void)[]=[];
@@ -70,7 +69,7 @@ export class Cabinet<T extends Round>{
     this.cleanups.splice(0).forEach(fn=>fn());
     this.platform.dispose?.();
   }
-  private resetInput(){this.controls.reset();this.pointers.clear();this.stickOwners.clear();this.timer.reset();this.history=[];}
+  private resetInput(){this.controls.reset();this.contacts.clear();this.pressed.clear();this.hover='';this.timer.reset();this.history=[];}
   private step(){
     if(this.phase!=='playing')return;
     const r=this.round;
@@ -177,46 +176,48 @@ export class Cabinet<T extends Round>{
     }else return;
     this.resetInput();platform.sound('click');this.draw();
   }
-  private pointer(e:PointerInput){
-    const {x,y,id,type}=e;
-    const hit=this.layout.buttons.find(b=>!b.disabled&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
+  private pointer({x,y,id,type}:PointerInput){
     if(type==='cancel'||type==='up'){
       this.hover='';
       for(const [key,entry] of this.pressed)if(entry.down&&entry.pointer===id)this.pressed.set(key,{time:this.platform.now(),down:false,pointer:id,from:this.pressure(key)});
-      this.pointers.delete(id);this.stickOwners.delete(id);this.controls.set(id,0,0);return;
+      this.contacts.delete(id);this.controls.set(id,0,0);return;
     }
-    if(type==='move')this.hover=hit?.id??'';
-    if(type==='down'&&hit)this.pressed.set(hit.id,{time:this.platform.now(),down:true,pointer:id,from:this.pressure(hit.id)});
-    if(type==='down'){this.platform.unlockAudio();this.pointers.add(id);}
-    if(!this.pointers.has(id))return;
-    const owner=this.stickOwners.get(id);
-    if(owner!==undefined){
-      const stick=this.layout.sticks[owner];
-      if(stick)this.controls.set(id,owner,stickMask(x-stick.x,y-stick.y,stick.r));
+    const hit=this.layout.buttons.find(b=>!b.disabled&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
+    const [,p,bit]=hit?.id.split(':')??[];
+    const player=Number(p),mask=Number(bit);
+    if(type==='move'){
+      const capture=this.contacts.get(id);
+      if(!capture){this.hover=hit?.id??'';return;}
+      // Never transfer a held thumb to the other player's pad or the pause key.
+      if(capture.stick){
+        const s=this.layout.sticks[capture.player];
+        if(s)this.controls.set(id,capture.player,stickMask(x-s.x,y-s.y,s.rx,s.ry));
+      }else{
+        this.controls.set(id,capture.player,player===capture.player&&mask>=16?mask:0);
+      }
       return;
     }
-    if(hit&&!hit.id.startsWith('pad:')){
-      if(type==='down')this.action(hit.id);
-      else this.controls.set(id,0,0);
-      return;
+    this.platform.unlockAudio();
+    if(hit){
+      this.pressed.set(hit.id,{time:this.platform.now(),down:true,pointer:id,from:this.pressure(hit.id)});
+      if(!hit.id.startsWith('pad:')){this.action(hit.id);return;}
     }
     if(this.phase!=='playing')return;
-    const [,player,mask]=hit?.id.split(':')??[];
-    if(Number(mask)>=16){this.controls.set(id,Number(player),Number(mask));return;}
-    for(const stick of this.layout.sticks){
-      if(type!=='down'||(hit&&stick.player!==Number(player)))continue;
-      const dx=x-stick.x,dy=y-stick.y;
-      if(hit||Math.hypot(dx,dy)<=stick.r){
-        this.stickOwners.set(id,stick.player);
-        this.controls.set(id,stick.player,stickMask(dx,dy,stick.r));return;
-      }
+    if(mask>=16){
+      this.contacts.set(id,{player,stick:false});
+      this.controls.set(id,player,mask);return;
+    }
+    for(const s of this.layout.sticks){
+      const dx=x-s.x,dy=y-s.y;
+      if(hit ? s.player!==player : Math.hypot(dx/s.rx,dy/s.ry)>1)continue;
+      this.contacts.set(id,{player:s.player,stick:true});
+      this.controls.set(id,s.player,stickMask(dx,dy,s.rx,s.ry));return;
     }
     const view=this.layout.viewport;
-    if(!hit&&type==='down'&&view&&this.round.tap){
+    if(view&&this.round.tap){
       this.round.tap((x-view.left)/view.scale,(y-view.top)/view.scale);
       this.storeData();
     }
-    this.controls.set(id,Number(player)||0,Number(mask)||0);
   }
   private draw(){
     const view=this.platform.viewport();
