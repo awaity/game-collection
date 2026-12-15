@@ -25,7 +25,7 @@ const genres:Record<string,string[]> = {
   '格斗':['harbor-duo','spire-guard','after-school','campus-clash','bamboo-ring'],
   '体育':['comet-kick','skyline-hoops','track-festival'],
   '角色扮演':['river-oath','jade-register','rust-bounty'],
-  '休闲益智':['gem-loom','ore-trails','spark-maze','bubble-orbit','velvet-ring'],
+  '休闲益智':['citrus-isle','gem-loom','ore-trails','spark-maze','bubble-orbit','velvet-ring'],
   '策略生存':['frost-trail','zombie-fire','garden-guard','beacon-patrol','endless-night'],
 };
 export const categories = ['全部', '同屏双人', ...Object.keys(genres).filter(name=>games.some(game=>genres[name].includes(game.slug)))];

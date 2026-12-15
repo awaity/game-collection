@@ -178,7 +178,7 @@ try {
           ? games.filter((g) => ['plane-battle', 'garden-guard', 'zombie-fire'].includes(g.slug))
           : games;
       for (const game of scenarios.filter(game => !filter || game.slug === filter)) {
-        if (['frost-trail','endless-night','zombie-fire'].includes(game.slug)) {
+        if (['citrus-isle','frost-trail','endless-night','zombie-fire'].includes(game.slug)) {
           await page.goto(`${origin}${base}games/${game.slug}/?qa=1`);
           const ready = async () => {
             await page.waitForFunction(() => window.__collectionSnapshot, null, {timeout:90000});

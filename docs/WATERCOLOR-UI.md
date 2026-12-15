@@ -1,12 +1,12 @@
-# 开局游戏 · 山谷水彩 UI 交付说明
+# 开局游戏 · 晴海绘本 UI 交付说明
 
-本次范围是大厅和 40 款游戏的界面。保留游戏原有场景、人物、规则、操作方式、存档和关卡数据。没有引入动画电影角色、截图、原画或音频。场景内容与界面分层：局内仍可见游戏原有像素画、3D 或插画；部分原有玩法包含战斗，界面换肤不等于变更整款游戏的内容评级。
+本次范围是大厅和 41 款游戏的界面。40 款原有游戏保留场景、人物、规则、操作方式、存档和关卡数据。没有引入动画电影角色、截图、原画或音频。场景内容与界面分层：局内仍可见游戏原有像素画、3D 或插画；部分原有玩法包含战斗，界面换肤不等于变更整款游戏的内容评级。
 
 ## 用法
 
 在仓库根目录安装锁定的 pnpm 依赖。`pnpm dev:portal` 预览 Vue 3、Tailwind CSS 和 TypeScript 大厅；`pnpm build` 后 `pnpm preview` 可在 `/game-collection/` 子路径预览整站。完整构建须具备本仓库指定的 Cocos Creator 3.8.8，发布前执行 `pnpm check`。离线文件版是独立目标：`pnpm build:portable` 后打开 `dist/portable/index.html`，仅含可离线运行的 30 款街机游戏。
 
-`pnpm export:ui` 使用 Playwright Chromium 执行游戏中的实际画笔，独立生成 `dist/ui-kit/`。不需要启动游戏服务器。内容为透明 PNG 单图、`atlas.png`、`sprites.json`、三张独立 WebP，不含字体和游戏世界素材。整理为 ZIP 可运行 `python3 -m zipfile -c dist/valley-ui.zip dist/ui-kit docs/WATERCOLOR-UI.md`。
+`pnpm export:ui` 使用 Playwright Chromium 执行游戏中的实际画笔，独立生成 `dist/ui-kit/`。不需要启动游戏服务器。内容为透明 PNG 单图、`atlas.png`、`sprites.json`、三张独立 WebP 和灯塔海岸 SVG，不含字体和游戏世界素材。整理为 ZIP 可运行 `python3 -m zipfile -c dist/valley-ui.zip dist/ui-kit docs/WATERCOLOR-UI.md`。
 
 ## 画布与约束
 
@@ -17,14 +17,14 @@
 | 安全区 | Web 用四边 `env(safe-area-inset-*)`，小游戏读取宿主安全区与胶囊底边。布局前先扣除遮挡，再分配 HUD、场景和操作区；浏览器回厅链接在战斗时隐藏。 |
 | 排布 | 街机竖屏顶部 HUD 54 至 66，暂停按钮 60 × 44，底部操作区每人 102 至 166。宽横屏分到左右两翼；原竖版游戏居中。弹窗遮罩暖青灰半透明，底图不带字。 |
 | 文字 | 标题和正文独立。常用正文 14 至 17，主按钮 17 至 21；Canvas `maxWidth` 留出横向内边距，Creator `Label.Overflow.SHRINK` 与换行配合。繁长译文优先断行。界面以中文为主，保留英文排版空间，不包含整套英文翻译。 |
-| 色板 | 纸 `#faf6e8`，面板 `#fffbed`，字 `#274a40`，叶 `#456e56`，线 `#a4b49a`，浅蓝 `#c6e1e2`，选中 `#efd092`，提示 `#ae5738`。机器可读值见 `sprites.json`。 |
+| 色板 | 纸 `#d5eee4`，面板 `#fffbed`，字 `#194e46`，叶 `#187664`，线 `#99baaa`，浅蓝 `#bce5e9`，选中 `#ffd38e`，提示 `#aa5131`。机器可读值见 `sprites.json`。 |
 
 ## 节点与绘制顺序
 
 ```text
 Web portal (apps/portal/src/App.vue)
   SiteHeader / BrandMark / Navigation
-  Intro / Valley(background) / Airship(img) / Title(text)
+  Intro / Coast(background) / Airship(img) / Title(text)
   Games / Search / Filters / Cover / Labels / Actions
 
 Game
@@ -49,7 +49,7 @@ Game
 
 | 文件 / Sprite 基名 | 原图像素 | 作用 |
 | --- | --- | --- |
-| `valley.webp`, `paper.webp`, `airship.webp` | 2400 × 760、320 × 320、独立透明前景 | 原创山谷、可重复纸纹、飞艇，位于 `apps/portal/public/wash/` |
+| `coast.webp`, `paper.webp`, `airship.webp` | 2400 × 760、320 × 320、独立透明前景 | 原创山谷、可重复纸纹、飞艇，位于 `apps/portal/public/wash/` |
 | `ui_sheet` | 312 × 248 | 米白弹窗框 |
 | `ui_button_main`, `plain`, `warm`, `soft`, `off`（同前缀） | 320 × 104 | 主、次、暖色选中、次级浅绿、不可用 |
 | `ui_slot_plain`, `ui_slot_warm` | 108 × 108 | 常规和选中物格 |
@@ -73,3 +73,11 @@ Game
 ### 验证边界
 
 `pnpm check` 包含站点、三端构建、游戏测试、Web 浏览器和小游戏模拟宿主测试。`pnpm verify:portable:web` 独立检查离线入口。模拟宿主不等于开发者工具、真机、内容审核或商业发行授权；上线其他平台前仍需实机复核安全区、触摸、性能和字体回退。此处的素材说明仅针对本次新增 UI，既有各游戏内容来源见各项目说明。
+
+
+## 晴海界面与橘帆小岛
+
+- `shared/brand/cape.svg` 绘制原创灯塔与小帆船。`node scripts/paint-coast.mjs` 将其与前景花草、远岸、海面组合为 2400 × 760 的 `coast.webp`。Web 的入场、标题和斜纹等待条由独立 DOM 节点组成，微信、抖音保留绘制门标的原生入口。
+- 30 款街机共享 `display.ts` 的左侧八向盘，指针抬起或取消会复位，静止区半径为盘半径的 16%。三个动作键在空间充足时呈弧形，双人分别捕获指针。跑酷左右与跳滑分开，横移游戏在拖动时显示方向反馈，布阵和点选游戏保留直接操作。
+- Creator 场景 `main.scene → 橘帆小岛 → Isle`。`World` 包含 `sea`、`shore`、`sailor`、`hen0…2`、`crop0…1`、`fruit`、`boat` 和 `marker` 网格。`HUD` 依次绘制时钟、订单、摇杆、操作键、提示。弹窗打开时切换为遮罩、米白面板和内容，背景、文字和按钮分别使用 Graphics、Label 和 UITransform，按下 120 ms 缩至 95%，面板 200 ms 淡入上移。
+- 橘帆小岛的 750 × 1334 设计稿，按逻辑像素布局。安全区内横向各留 12，上下各留 10。状态行高 44，订单行 66，横屏紧凑模式 49。摇杆 100，动作键 92 × 62。详见 [工程说明与参考记录](../games/citrus-isle/README.md)。

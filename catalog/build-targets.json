@@ -1,4 +1,11 @@
 {
+  "citrus-isle": {
+    "workspace": "citrus-isle",
+    "engine": "cocos",
+    "webDir": "games/citrus-isle/dist/web",
+    "requiredAssets": ["favicon.svg", "cocos-js/cc.js", "creator-build.json"],
+    "miniTargets": ["weixin", "douyin"]
+  },
   "tide-strike": {
     "workspace": "tide-strike",
     "engine": "arcade",

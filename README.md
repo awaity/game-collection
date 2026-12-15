@@ -4,12 +4,13 @@
 
 **在线大厅：https://awaity.github.io/game-collection/**
 
-当前源码登记 40 款游戏。新增的 **30 款原创街机游戏** 共 183 关，其中 12 款支持同屏双人；关卡、道具、每日三关及验收范围见 [街机合集与旧作扩展](docs/ARCADE-COLLECTION.md)。下表是原有十款的线上入口，新源码的构建状态与线上版本分开记录。
+当前源码登记 41 款游戏。[橘帆小岛](games/citrus-isle/README.md) 提供种植、养鸡、加工和渡船订单。新增的 **30 款原创街机游戏** 共 183 关，其中 12 款支持同屏双人；关卡、道具、每日三关及验收范围见 [街机合集与旧作扩展](docs/ARCADE-COLLECTION.md)。下表是街机系列以外十一款的线上入口，新源码的构建状态与线上版本分开记录。
 
-只试玩新增作品时，安装依赖后执行 `pnpm build:portable`，在浏览器直接打开 `dist/portable/index.html`。离线厅不依赖 Creator 或本地服务器，不替代正式全站构建。
+只试玩街机作品时，安装依赖后执行 `pnpm build:portable`，在浏览器直接打开 `dist/portable/index.html`。离线厅不依赖 Creator 或本地服务器，不替代正式全站构建。
 
 | 游戏 | 在线入口 | 共用技术 | 构建目标 |
 | --- | --- | --- | --- |
+| 橘帆小岛 | [海岛经营](https://awaity.github.io/game-collection/games/citrus-isle/) | Cocos Creator 3.8.8 + TypeScript | Web / 微信 / 抖音 |
 | 向僵尸开炮 | [守卫](https://awaity.github.io/game-collection/games/zombie-fire/) | Cocos Creator 3.8.8 + TypeScript | Web / 微信 / 抖音 |
 | 山海逃亡 | [逃亡](https://awaity.github.io/game-collection/games/shanhai-run/) | Cocos Creator 3.8.8 + TypeScript | Web / 微信 / 抖音 |
 | 无尽长夜 | [提灯](https://awaity.github.io/game-collection/games/endless-night/) | Cocos Creator 3.8.8 + TypeScript + Rapier | Web / 微信 / 抖音 |
@@ -21,7 +22,7 @@
 | 尸潮防线 | [守线](https://awaity.github.io/game-collection/games/zombie-lane/) | TypeScript + Canvas 2D | Web / 微信 / 抖音 |
 | 弹幕小队 | [出击](https://awaity.github.io/game-collection/games/volley-run/) | JavaScript + Three.js r140 | Web / 微信 / 抖音 |
 
-40 款游戏均提供独立的微信、抖音 `game.js` 构建目标。六款复杂游戏由官方 Cocos Creator 导出，弹幕小队使用 WebGL 和本地 GLB 模型。原生平台的构建、模拟宿主、开发者工具、真机是四个不同的验证阶段。**官方微信／抖音开发者工具、真机和平台审核尚未完成**。原有十款的历史记录见 [多平台验证](docs/MULTIPLATFORM-VERIFICATION.md)，新增游戏与本次扩展见 [街机合集](docs/ARCADE-COLLECTION.md)。
+41 款游戏均提供独立的微信、抖音 `game.js` 构建目标。七款复杂游戏由官方 Cocos Creator 导出，弹幕小队使用 WebGL 和本地 GLB 模型。原生平台的构建、模拟宿主、开发者工具、真机是四个不同的验证阶段。**官方微信／抖音开发者工具、真机和平台审核尚未完成**。原有十款的历史记录见 [多平台验证](docs/MULTIPLATFORM-VERIFICATION.md)，新增游戏与本次扩展见 [街机合集](docs/ARCADE-COLLECTION.md)。
 
 五款游戏的独立金币、签到、每日任务、成就、五套皮肤和三项永久强化，详见 [2026 年 10 月扩展说明](docs/EXPANSION-2026-10.md)。
 
